@@ -18,13 +18,13 @@ const routes = [
     "/",
     "index.html",
     "Attractiveness Test | Face Scorecard",
-    "Try a free attractiveness test on one photo. Get a score range and three observations about your angle, eye line and lighting, privately on your device.",
+    "Try a free attractiveness test on one photo. See an annotated face score, compare two portraits and learn how symmetry and proportions are measured. Free and private.",
   ],
   [
     "/method/",
     "method/index.html",
     "Scoring Method | Face Scorecard",
-    "See how the Face Scorecard photo test measures face angle, eye line and lighting, calculates its score range and handles difficult portraits.",
+    "See how the Face Scorecard photo test measures facial symmetry and proportions, calculates the score range and checks portrait quality.",
   ],
   [
     "/privacy/",
@@ -83,8 +83,10 @@ for (const [route, file, title, description] of routes) {
     FAQ: faqHtml,
     STUDIO_BAND: band(samples.studio),
     SIDE_BAND: band(samples.sidelight),
-    STUDIO_LO: ((samples.studio.low - 1) / 9) * 100,
-    STUDIO_HI: ((samples.studio.high - 1) / 9) * 100,
+    STUDIO_SYMMETRY: escapeText(samples.studio.symmetry),
+    STUDIO_SPACING: escapeText(samples.studio.spacing),
+    STUDIO_PROPORTION: escapeText(samples.studio.proportion),
+    STUDIO_INSIGHT: escapeText(samples.studio.insight),
   };
   content = content.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
   const head = [
@@ -116,7 +118,9 @@ for (const [route, file, title, description] of routes) {
     );
     if (indexable) {
       head.push(
-        '<meta property="og:image" content="' + base + '/assets/studio.webp">',
+        '<meta property="og:image" content="' +
+          base +
+          '/assets/studio-measured.webp">',
       );
       const data = {
         "@context": "https://schema.org",
@@ -163,7 +167,7 @@ await mkdir(join(dist, "vendor/models"), { recursive: true });
 await cp(join(dep, "dist/face-api.esm.js"), join(dist, "vendor/vision.js"));
 for (const name of await readdir(join(dep, "model"))) {
   if (
-    /^(tiny_face_detector_model|face_landmark_68_tiny_model)(\.bin|-weights_manifest\.json)$/.test(
+    /^(tiny_face_detector_model|face_landmark_68_model)(\.bin|-weights_manifest\.json)$/.test(
       name,
     )
   )

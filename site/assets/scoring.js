@@ -135,48 +135,151 @@ export function inspectPixels(data, width, height, landmarks) {
   };
 }
 
-export function makeScorecard({ tilt, imbalance }, { lightDifference }) {
-  const balance = clamp(1 - imbalance / 0.55);
-  const level = clamp(1 - tilt / 30);
-  const light = clamp(1 - lightDifference / 0.85);
-  const center = 1 + 9 * (0.4 * balance + 0.3 * level + 0.3 * light);
-  const low = Math.max(1, Math.min(9, Math.round((center - 0.5) * 2) / 2));
-  const notes = [
+const midpoint = (a, b) => meanPoint([a, b]);
+const length = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const SYMMETRIC_PAIRS = [
+  [2, 14],
+  [4, 12],
+  [6, 10],
+  [18, 25],
+  [20, 23],
+  [31, 35],
+  [48, 54],
+];
+
+export function measureFace(points) {
+  const { leftEye, rightEye, distance } = pointGeometry(points);
+  const origin = midpoint(leftEye, rightEye);
+  const ux = (rightEye.x - leftEye.x) / distance;
+  const uy = (rightEye.y - leftEye.y) / distance;
+  const project = (p) => ({
+    x: (p.x - origin.x) * ux + (p.y - origin.y) * uy,
+    y: (p.y - origin.y) * ux - (p.x - origin.x) * uy,
+  });
+  const at = (p) => ({
+    x: origin.x + p.x * ux - p.y * uy,
+    y: origin.y + p.x * uy + p.y * ux,
+  });
+  const nose = project(points[33]),
+    chin = project(points[8]),
+    lips = project(points[62]);
+  const axis = (nose.x + chin.x + lips.x) / 4;
+  const error =
+    SYMMETRIC_PAIRS.reduce((sum, [a, b]) => {
+      const l = project(points[a]),
+        r = project(points[b]);
+      return sum + Math.hypot(l.x + r.x - 2 * axis, l.y - r.y);
+    }, 0) /
+    (SYMMETRIC_PAIRS.length * distance);
+  const eyeWidth =
+    (length(points[36], points[39]) + length(points[42], points[45])) / 2;
+  const eyeGap = length(points[39], points[42]) / eyeWidth;
+  const lowerFace = (lips.y - nose.y) / (chin.y - nose.y);
+  return [
     {
-      title: "Face angle",
-      value: balance > 0.72 ? "Close to front-on" : "Turned from center",
-      text:
-        balance > 0.72
-          ? "Your nose sits near the midpoint between your eyes in this view."
-          : "Your nose appears closer to one eye in this view. Turning toward the lens can change that distance.",
+      id: "symmetry",
+      label: "Left–right balance",
+      value: error,
+      target: 0,
+      score: clamp(1 - error / 0.3),
+      lines: [
+        [at({ x: axis, y: -distance * 0.32 }), at({ x: axis, y: chin.y })],
+        ...SYMMETRIC_PAIRS.map(([a, b]) => [points[a], points[b]]),
+      ],
     },
     {
-      title: "Eye line",
-      value: level > 0.77 ? "Nearly level" : "Noticeable tilt",
-      text:
-        "The line between your eyes sits about " +
-        Math.round(tilt) +
-        "° from horizontal. " +
-        (level > 0.77
-          ? "Both eyes sit at a similar height in the frame."
-          : "Level the camera and your head to compare another shot."),
+      id: "spacing",
+      label: "Eye spacing",
+      value: eyeGap,
+      target: 1,
+      score: clamp(1 - Math.abs(eyeGap - 1) / 0.95),
+      lines: [
+        [points[36], points[39]],
+        [points[39], points[42]],
+        [points[42], points[45]],
+      ],
     },
     {
-      title: "Lighting",
-      value:
-        lightDifference < 0.25
-          ? "Even on both sides"
-          : lightDifference < 0.7
-            ? "Soft side light"
-            : "Strong side shadow",
-      text:
-        "Brightness differs by about " +
-        Math.round(lightDifference * 100) +
-        "% between the two cheek samples, relative to their average. " +
-        (lightDifference < 0.25
-          ? "The light reads evenly in this photo."
-          : "Face the light source to bring the two readings closer."),
+      id: "proportion",
+      label: "Lower-face proportion",
+      value: lowerFace,
+      target: 1 / 3,
+      score: clamp(1 - Math.abs(lowerFace - 1 / 3) / 0.32),
+      lines: [
+        [at({ x: nose.x, y: nose.y }), at({ x: nose.x, y: lips.y })],
+        [at({ x: nose.x, y: lips.y }), at({ x: nose.x, y: chin.y })],
+      ],
     },
   ];
-  return { low, high: low + 1, notes };
+}
+
+export const describeValue = (id, value) =>
+  id === "spacing" ? value.toFixed(2) + "×" : Math.round(value * 100) + "%";
+
+const metricText = {
+  symmetry:
+    "Average mismatch between paired features, as a share of the distance between the eyes. Smaller is closer to a mirror match.",
+  spacing:
+    "The gap between the inner eye corners, in average eye widths. The scorecard uses one eye width as its reference.",
+  proportion:
+    "The nose-to-mouth segment as a share of the nose-to-chin distance. The scorecard compares it with one third.",
+};
+const weights = [0.5, 0.25, 0.25];
+const blend = (metrics) =>
+  1 +
+  9 * metrics.reduce((sum, metric, i) => sum + metric.score * weights[i], 0);
+export function makeScorecard(passes, { lightDifference, tilt, turn }) {
+  const scores = passes.map(blend);
+  const low = Math.max(1, Math.floor(Math.min(...scores) * 2) / 2);
+  const high = Math.min(10, Math.ceil(Math.max(...scores) * 2) / 2);
+  const metrics = passes[0].map(({ id, label, value, lines }, i) => ({
+    id,
+    label,
+    value,
+    lines,
+    text: metricText[id],
+    spread: Math.abs(passes[1][i].value - value),
+  }));
+  const shadow = lightDifference >= 0.72;
+  const turned = turn >= 0.33;
+  const rotated = tilt >= 9;
+  const variable = Math.max(...scores) - Math.min(...scores) >= 0.75;
+  let quality = {
+    label: "Clear enough to measure",
+    text: "For a useful comparison, use the same distance and a relaxed expression.",
+    caution: false,
+  };
+  if (shadow)
+    quality = {
+      label: "Strong side shadow",
+      text: "Face a window or another soft light source and compare again.",
+      caution: true,
+    };
+  else if (turned)
+    quality = {
+      label: "Face slightly turned",
+      text: "Look straight at the lens with both cheeks visible before comparing.",
+      caution: true,
+    };
+  else if (rotated)
+    quality = {
+      label: "Camera tilt corrected",
+      text: "Try a more level shot to check the reading.",
+      caution: true,
+    };
+  else if (variable)
+    quality = {
+      label: "Readings vary between crops",
+      text: "Try a clearer, front-facing shot with room around the chin and cheeks.",
+      caution: true,
+    };
+
+  const mirrorGap = metrics[0].value;
+  const insight =
+    mirrorGap < 0.09
+      ? "Your left and right features line up closely in this photo."
+      : mirrorGap < 0.16
+        ? "Paired features show a small left-to-right offset in this photo."
+        : "The overlay shows visible left-to-right differences in this photo.";
+  return { low, high, metrics, quality, insight };
 }

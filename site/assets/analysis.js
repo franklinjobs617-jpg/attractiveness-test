@@ -3,6 +3,7 @@ import {
   checkFaceCount,
   pointGeometry,
   inspectPixels,
+  measureFace,
   makeScorecard,
 } from "./scoring.js";
 
@@ -38,7 +39,7 @@ function engine() {
       const api = await runtime();
       await Promise.all([
         api.nets.tinyFaceDetector.loadFromUri(MODEL_PATH),
-        api.nets.faceLandmark68TinyNet.loadFromUri(MODEL_PATH),
+        api.nets.faceLandmark68Net.loadFromUri(MODEL_PATH),
       ]);
       return api;
     })().catch((error) => {
@@ -118,16 +119,46 @@ export async function analyze(canvas) {
       "small_face",
       "Your face occupies too little of the photo. Crop closer and leave your whole face visible.",
     );
-  // Run landmarks on the same detected crop without a second face scan.
+  const clipped = box.clipAtImageBorders(canvas.width, canvas.height);
   const [face] = await api.extractFaces(canvas, [faces[0]]);
-  const landmarks = await api.nets.faceLandmark68TinyNet.detectLandmarks(face);
-  const points = landmarks.positions;
-  const geometry = pointGeometry(points);
-  if (geometry.imbalance > 0.76 || geometry.tilt > 40)
+  const net = api.nets.faceLandmark68Net;
+  const first = (await net.detectLandmarks(face)).positions;
+  const initial = pointGeometry(first);
+  if (initial.imbalance > 0.68 || initial.tilt > 34)
     throw new PhotoIssue(
       "pose",
-      "We need a more front-facing view. Keep both eyes visible and hold the camera level.",
+      "Face the camera straight on. Keep both eyes visible and hold the phone upright.",
     );
+
+  const radians = Math.atan2(
+    initial.rightEye.y - initial.leftEye.y,
+    initial.rightEye.x - initial.leftEye.x,
+  );
+  function normalizedCrop(scale, offset) {
+    const frame = document.createElement("canvas");
+    frame.width = 192;
+    frame.height = 192;
+    const ctx = frame.getContext("2d");
+    ctx.fillStyle = "#888";
+    ctx.fillRect(0, 0, frame.width, frame.height);
+    const factor = (192 / Math.max(face.width, face.height)) * scale;
+    ctx.translate(96 + offset, 96);
+    ctx.rotate(-radians);
+    ctx.scale(factor, factor);
+    ctx.translate(-face.width / 2, -face.height / 2);
+    const inverse = ctx.getTransform().inverse();
+    ctx.drawImage(canvas, -clipped.x, -clipped.y);
+    return { frame, inverse };
+  }
+  const crops = [normalizedCrop(1, 0), normalizedCrop(0.9, 3)];
+  const reads = [];
+  for (const { frame, inverse } of crops) {
+    const points = (await net.detectLandmarks(frame)).positions.map((p) =>
+      inverse.transformPoint(p),
+    );
+    reads.push(points);
+  }
+  const geometry = pointGeometry(reads[0]);
   const patch = document.createElement("canvas");
   patch.width = 176;
   patch.height = Math.max(1, Math.round((face.height * 176) / face.width));
@@ -148,12 +179,27 @@ export async function analyze(canvas) {
       distance: (geometry.distance * patch.width) / face.width,
     },
   );
-  const clipped = box.clipAtImageBorders(canvas.width, canvas.height);
-  const markers = [geometry.leftEye, geometry.rightEye, geometry.nose].map(
-    (p) => ({
-      x: (p.x + clipped.x) / canvas.width,
-      y: (p.y + clipped.y) / canvas.height,
-    }),
+  const measures = reads.map(measureFace);
+  const agreement = measures.every((pass) =>
+    pass.every((m) => Number.isFinite(m.value + m.score)),
   );
-  return { ...makeScorecard(geometry, pixels), markers };
+  if (!agreement)
+    throw new PhotoIssue(
+      "unclear_features",
+      "We couldn’t measure the eyes, lips and chin consistently. Try a clearer, straight-on portrait.",
+    );
+  const result = makeScorecard(measures, {
+    ...pixels,
+    tilt: initial.tilt,
+    turn: geometry.imbalance,
+  });
+  for (const item of result.metrics) {
+    item.lines = item.lines.map((line) =>
+      line.map((point) => ({
+        x: (point.x + clipped.x) / canvas.width,
+        y: (point.y + clipped.y) / canvas.height,
+      })),
+    );
+  }
+  return result;
 }

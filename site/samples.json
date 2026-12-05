@@ -1,1 +1,11 @@
-{"studio":{"low":7.5,"high":8.5},"sidelight":{"low":6.5,"high":7.5}}
+{
+  "studio": {
+    "low": 7.5,
+    "high": 8,
+    "symmetry": "3%",
+    "spacing": "1.59×",
+    "proportion": "29%",
+    "insight": "Left and right features line up closely in this photo."
+  },
+  "sidelight": { "low": 7.5, "high": 8.5 }
+}

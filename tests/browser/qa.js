@@ -128,6 +128,13 @@ async function run() {
       (c) => c.drawImage(src, 0, 0, 550, 690),
       "image/jpeg",
     );
+    const rotated = await imgFile(720, 900, (c) => {
+      c.fillStyle = "#45432d";
+      c.fillRect(0, 0, 720, 900);
+      c.translate(360, 450);
+      c.rotate(-Math.PI / 15);
+      c.drawImage(src, -360, -450, 720, 900);
+    });
     for (const width of [1280, 390]) {
       iframe.width = width;
       iframe.height = width === 390 ? 844 : 900;
@@ -163,17 +170,29 @@ async function run() {
             el("observations").children.length === 3,
           {
             range: el("band").textContent,
-            light: el("observations").lastElementChild?.innerText,
-            points: doc().querySelectorAll(".point").length,
+            quality: el("quality-label").textContent,
           },
         );
+        const art = () =>
+          el("result-picture").querySelector("canvas").toDataURL();
+        const before = art();
+        el("observations").children[1].querySelector("button").click();
+        const eyeLines = art();
         el("marks").click();
         record(
-          name + " " + sample + " marker toggle",
-          win().getComputedStyle(doc().querySelector(".point")).display ===
-            "block",
+          name + " " + sample + " switches and hides lines",
+          before !== eyeLines &&
+            eyeLines !== art() &&
+            el("marks").getAttribute("aria-pressed") === "false",
         );
       }
+      record(
+        name + " sample pair preserved",
+        !el("comparison").hidden &&
+          el("compare-portraits").children.length === 2 &&
+          el("compare-summary").textContent.includes("stayed close") &&
+          el("quality-label").textContent === "Strong side shadow",
+      );
       result.ranges[name] = readings;
       const printedBands = [...doc().querySelectorAll(".example p")].map(
         (e) => e.textContent.split(" /")[0],
@@ -195,6 +214,14 @@ async function run() {
             el("result-heading").getBoundingClientRect().top,
           ),
         },
+      );
+      doc().querySelector('[data-sample="pair"]').click();
+      await outcome();
+      record(
+        name + " one-action demo pair",
+        events("sample_complete").length === 4 &&
+          el("compare-portraits").children.length === 2 &&
+          !events("test_complete").length,
       );
       const t = performance.now();
       emitFile({ name: "independent-photo.png", blob: astro });
@@ -226,7 +253,8 @@ async function run() {
         const actual = events("test_error").at(-1)?.reason;
         record(
           name + " " + label,
-          el("report").hidden &&
+          !el("report").hidden &&
+            el("comparison").hidden &&
             (Array.isArray(reason)
               ? reason.includes(actual)
               : reason === actual),
@@ -239,7 +267,8 @@ async function run() {
         name + " drag and retry",
         state === "Scorecard ready." &&
           events("test_retry").length >= 1 &&
-          events("test_complete").length === 2,
+          events("test_complete").length === 2 &&
+          !el("comparison").hidden,
         {
           state,
           completes: events("test_complete").length,
@@ -251,6 +280,27 @@ async function run() {
       record(
         name + " no duplicate on toggle",
         events("test_complete").length === 2,
+      );
+      emitFile({ name: "studio.webp", blob: studio });
+      await outcome();
+      const original = el("band").textContent;
+      emitFile({ name: "rotated.png", blob: rotated });
+      await outcome();
+      record(
+        name + " rotated portrait",
+        el("band").textContent === original &&
+          el("quality-label").textContent === "Camera tilt corrected" &&
+          el("compare-summary").textContent.includes("stayed close"),
+        [original, el("band").textContent, el("quality-label").textContent],
+      );
+      const pair = el("compare-portraits").textContent;
+      emitFile({ name: "gray.png", blob: blank });
+      await outcome();
+      record(
+        name + " failed retake preserves both",
+        !el("comparison").hidden &&
+          pair === el("compare-portraits").textContent &&
+          events("test_complete").length === 4,
       );
       el("remove").click();
       record(

@@ -1,11 +1,61 @@
-<main id="main" class="wrap reading"><a class="back" href="/">Attractiveness test</a><h1>How the score <em>works.</em></h1>
-<p class="lede">The scorecard describes one photograph. A face detector locates the eyes and nose, and three visible signals determine the range.</p>
-<h2>Three things we measure</h2>
-<dl class="method-list"><dt>Face angle <span>40%</span></dt><dd>We project the nose onto the line joining the centers of the eyes. A nose near the midpoint reads as more front-facing. Both head position and individual facial features can affect this measurement.</dd>
-<dt>Eye line <span>30%</span></dt><dd>We measure the angle of the line joining the eyes against the horizontal edge of the picture. Tilting your head or rotating the camera changes the result.</dd>
-<dt>Lighting <span>30%</span></dt><dd>We compare the brightness of two small cheek areas relative to their average. The comparison looks at the difference between the two sides and uses no target skin tone.</dd></dl>
-<h2>How the range is made</h2><p>Each signal starts at full strength and falls linearly as its measurement moves away from the reference. The angle signal reaches zero when the nose is displaced by 27.5% of the eye-to-eye distance from the midpoint. The eye-line signal reaches zero at 30° of tilt. The lighting signal reaches zero when the difference between the cheek patches is 85% of their average brightness.</p>
-<p>We combine the three signals using the weights above, rescale the result to 1–10 and display a one-point band in half-point increments. The band is a display convention. It has no statistical confidence level or population percentile. People’s preferences, expressions and personalities extend well beyond these three measurements.</p>
-<h2>Why a photo can be rejected</h2><p>We look for one clear face before scoring. When a face is too small, strongly turned, poorly exposed or blurred around the eyes, the tool gives a retake suggestion. Face detection can miss faces. If a clear shot fails, try a tighter crop in even light.</p>
-<h2>Reproduce the example</h2><p>Our original sample is an AI-generated adult portrait. We made a second version by shading one side, keeping the pose and crop fixed. Both go through the same detector, checks and formula as your own photo. On the result, turn on the eye and nose points to inspect what the detector found.</p>
-<p><a class="text-link" href="/#photo-tips">Compare the two sample photos</a></p></main>
+<main id="main" class="wrap reading">
+  <a class="back" href="/">Attractiveness test</a>
+  <h1>How the score <em>works.</em></h1>
+  <p class="lede">
+    Face Scorecard compares three measurements from a front-facing photo with a
+    set of geometric references. Everyone is scored against the same references.
+  </p>
+  <h2>Three measurements you can see</h2>
+  <dl class="method-list">
+    <dt>Left–right balance <span>50%</span></dt>
+    <dd>
+      We level the photo along your eye line and fit a centerline from the eyes,
+      nose, mouth and chin. Then we reflect seven paired points along the brows,
+      nose, mouth and jaw. The mismatch is expressed as a fraction of the
+      distance between the eyes.
+    </dd>
+    <dt>Eye spacing <span>25%</span></dt>
+    <dd>
+      We divide the distance between the inner corners by the average width of
+      both eyes. The tool uses one eye width as its reference. The overlay marks
+      both eye widths and the gap.
+    </dd>
+    <dt>Lower-face proportion <span>25%</span></dt>
+    <dd>
+      We measure the vertical distance from the base of the nose to the mouth as
+      a share of the nose-to-chin distance. One third is the reference.
+      Expression can affect this reading.
+    </dd>
+  </dl>
+  <h2>How to read the range</h2>
+  <p>
+    Each measurement starts at full weight at its reference. It drops linearly
+    to zero at a reference difference of 30 percentage points for left–right
+    mismatch, 0.95 eye widths for eye spacing, and 32 percentage points for
+    lower-face share. The three weighted values are mapped to 1–10.
+  </p>
+  <p>
+    We remeasure using a second, slightly wider crop of the same photo. The
+    result spans the lower and higher readings, rounded outward to half-points.
+    Treat the range as a crop-sensitivity check. These reference choices
+    describe facial geometry and have no population ranking or human preference
+    calibration.
+  </p>
+  <h2>How photo quality is handled</h2>
+  <p>
+    Brightness and camera roll do not earn or subtract points. We use them to
+    flag photo conditions and level the crop before reading landmarks. Heavy
+    blur, clipped lighting, a sharply turned face, or multiple detectable faces
+    can prevent a reading. Pose, expression and camera perspective can still
+    change the geometry the detector sees.
+  </p>
+  <h2>Compare two versions of one photo</h2>
+  <p>
+    Our original sample is a generated adult portrait. The second version adds
+    shade to one side while keeping the pose and crop fixed. Both run the same
+    detector and formula used for your photo. The comparison labels a movement
+    larger than the two crops’ observed variation and a small display floor. To
+    judge a retake, use similar camera distance and expression.
+  </p>
+  <p><a class="text-link" href="/#photo-tips">Compare the sample photos</a></p>
+</main>

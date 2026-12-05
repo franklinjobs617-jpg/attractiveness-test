@@ -1,18 +1,18 @@
 [
   {
     "question": "What does my face rating mean?",
-    "answer": "It’s a 1–10 range for the way your face appears in this picture. The test measures where your eyes and nose appear and how light falls on your cheeks. Personal taste and in-person attraction are outside this scale."
+    "answer": "It reflects how closely three measurements from your photo align with this tool’s geometric references. Select a measurement to see the lines, the value and what it means. The score is one way to describe a portrait, and personal taste varies."
   },
   {
     "question": "Can this answer “how attractive am I”?",
-    "answer": "It can show how one portrait reads under a consistent set of rules. Try a second photo with a different camera angle or lighting to see which observation changes."
+    "answer": "The test reads the part of photographic appearance that is visible as symmetry and proportion. It uses a fixed geometry method with no human preference calibration. Expression, styling and how people see you in person go beyond the scorecard."
   },
   {
     "question": "Which photo works best?",
-    "answer": "Choose a sharp solo portrait with both eyes visible and room around your chin. A group shot, heavy blur, or strong shadow can prevent a reliable reading. You can retry for free."
+    "answer": "Choose a sharp solo portrait with both eyes visible and room around your chin. Use soft light and keep the camera at eye level. The tool offers a specific retake tip when a photo cannot be read clearly."
   },
   {
     "question": "Do I need an account or have to upload my photo?",
-    "answer": "No account is required. Your browser processes the image on your device. Each test and retry is free, and clearing the photo or leaving the page discards the working copy."
+    "answer": "No account is required, and each test is free. Your browser processes both photos on your device. Use Clear results or leave the page to discard the two working copies."
   }
 ]

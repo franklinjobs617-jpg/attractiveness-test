@@ -155,6 +155,39 @@ async function run() {
           actionByDomReadyMs: Math.round(nav.domContentLoadedEventEnd),
         },
       );
+      await wait(() => !el("replay-scan").hidden, "sample data loaded");
+      const stage = el("scan-stage"),
+        overlay = el("scan-overlay");
+      const image = () => overlay.toDataURL();
+      await wait(
+        () => !stage.classList.contains("scanning"),
+        "animation settles",
+      );
+      const finalOverlay = image();
+      el("replay-scan").click();
+      const reduces = win().matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      if (!reduces) {
+        await wait(
+          () => image() !== finalOverlay,
+          "animation draws different frames",
+        );
+        await wait(
+          () => !stage.classList.contains("scanning"),
+          "replay finishes",
+        );
+      }
+      record(
+        name + " scan playback",
+        finalOverlay === image() &&
+          el("scan-label").textContent === "Sample scorecard",
+      );
+      record(
+        name + " workflow has three linked steps",
+        el("how-it-works").querySelectorAll("li").length === 3 &&
+          el("how-it-works").querySelectorAll("a,button").length === 3,
+      );
       const readings = [];
       for (const sample of ["studio", "sidelight"]) {
         const t = performance.now();
@@ -222,6 +255,38 @@ async function run() {
         events("sample_complete").length === 4 &&
           el("compare-portraits").children.length === 2 &&
           !events("test_complete").length,
+      );
+      const cards = [...doc().querySelectorAll(".portrait-case")];
+      for (const card of cards) {
+        const button = card.querySelector("button");
+        button.click();
+        const state = await outcome();
+        const shown = card
+          .querySelector(".case-top > span")
+          .textContent.split(" /")[0]
+          .trim();
+        const active = el("observations").querySelector(
+          '[aria-expanded="true"]',
+        )?.textContent;
+        const names = {
+          symmetry: "Left–right balance",
+          spacing: "Eye spacing",
+          proportion: "Lower-face proportion",
+        };
+        record(
+          name + " example " + card.querySelector("h3").textContent,
+          state === "Scorecard ready." &&
+            el("band").textContent === shown &&
+            !events("test_complete").length &&
+            el("comparison").hidden &&
+            active?.startsWith(names[button.dataset.metric]),
+          { state, shown, result: el("band").textContent, active },
+        );
+      }
+      record(
+        name + " shows all four distinct portraits",
+        cards.length === 4 &&
+          new Set(cards.map((c) => c.querySelector("img").src)).size === 4,
       );
       const t = performance.now();
       emitFile({ name: "independent-photo.png", blob: astro });
@@ -342,6 +407,66 @@ async function run() {
             doc().activeElement.matches("summary"),
         );
       }
+    }
+    const routes = [...doc().querySelectorAll(".guide-grid h3 a")].map((a) =>
+      a.getAttribute("href"),
+    );
+    for (const route of routes) {
+      await loadPage(route);
+      record(
+        "guide " + route,
+        !!doc().querySelector("main h1") &&
+          !!doc().querySelector(
+            'main a[href^="https://pubmed.ncbi.nlm.nih.gov/"]',
+          ) &&
+          !!doc().querySelector('main .button[href^="/#"]') &&
+          doc().documentElement.scrollWidth <=
+            doc().documentElement.clientWidth + 1,
+      );
+    }
+    await loadPage();
+    const media = win().navigator.mediaDevices;
+    const original = media.getUserMedia;
+    media.getUserMedia = async () => {
+      throw new (win().DOMException)("permission denied", "NotAllowedError");
+    };
+    el("open-camera").click();
+    await wait(
+      () => el("camera-status").textContent.includes("camera is unavailable"),
+      "camera fallback",
+    );
+    record(
+      "camera denied suggests choosing a photo",
+      el("capture-photo").disabled && el("camera-dialog").open,
+    );
+    el("camera-dialog").close();
+    await sleep(75);
+    const frame = doc().createElement("canvas");
+    frame.width = 720;
+    frame.height = 900;
+    const ctx = frame.getContext("2d");
+    const stream = frame.captureStream(4);
+    const draw = setInterval(() => ctx.drawImage(src, 0, 0, 720, 900), 120);
+    media.getUserMedia = async () => stream;
+    try {
+      el("open-camera").click();
+      await wait(() => !el("capture-photo").disabled, "mock camera frame");
+      el("capture-photo").click();
+      await outcome();
+      await wait(
+        () => stream.getTracks().every((t) => t.readyState === "ended"),
+        "camera released",
+      );
+      record(
+        "mock camera capture produces a local result and stops stream",
+        el("report").hidden === false &&
+          !el("camera-dialog").open &&
+          events("test_complete").length === 1,
+      );
+    } finally {
+      clearInterval(draw);
+      stream.getTracks().forEach((t) => t.stop());
+      media.getUserMedia = original;
     }
     for (const path of ["method/", "privacy/"]) {
       await loadPage("/" + path);

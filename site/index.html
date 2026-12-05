@@ -1,87 +1,117 @@
 <main id="main">
-  <section class="wrap hero" aria-labelledby="title">
-    <div class="hero-copy">
-      <h1 id="title">Attractiveness <em>Test</em></h1>
-      <p class="lede">
-        See how your facial features line up in one photo. Get a score range you
-        can trace to real measurements of symmetry and proportion.
-      </p>
-      <div id="upload" class="upload">
-        <p class="upload-caption">
-          <span class="frame-icon" aria-hidden="true"></span> Start with one
-          clear, front-facing photo.
+  <div class="hero-background">
+    <section class="wrap hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">Attractiveness <em>Test</em></h1>
+        <p class="lede">
+          See what shapes your face score. Get a private, annotated scorecard
+          for symmetry and proportions, then compare a second photo to see what
+          changes.
         </p>
-        <div class="start-actions">
-          <label class="button primary file-button"
-            ><span class="upload-icon" aria-hidden="true"></span>Choose a
-            photo<input
-              id="photo"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              aria-label="Choose a photo"
-              aria-describedby="file-help"
-          /></label>
-          <button type="button" class="button secondary" data-sample="studio">
-            Try a sample
-          </button>
-        </div>
-        <p id="file-help" class="file-help">
-          <span class="drag-copy">Or drop a file here. </span>JPG, PNG or WebP ·
-          up to 10 MB
-        </p>
-        <div class="tool-terms">
-          <span class="lock" aria-hidden="true"></span
-          ><span
-            >Free · No sign-up ·
-            <a href="/privacy/">Photos stay on your device</a></span
+        <div id="upload" class="upload">
+          <div class="start-actions">
+            <label class="button primary file-button"
+              ><span class="upload-icon" aria-hidden="true"></span>Choose a
+              photo<input
+                id="photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Choose a photo"
+                aria-describedby="file-help"
+            /></label>
+            <button type="button" class="button secondary" data-sample="studio">
+              Try a sample
+            </button>
+          </div>
+          <p id="file-help" class="file-help">
+            <span class="drag-copy">Drag a portrait here · </span>JPG, PNG or
+            WebP · up to 10 MB
+          </p>
+          <div class="tool-terms">
+            <span class="lock" aria-hidden="true"></span
+            ><span
+              >Free · No sign-up ·
+              <a href="/privacy/">Photos stay on your device</a></span
+            >
+          </div>
+          <p id="feedback" role="status" tabindex="-1"></p>
+          <noscript
+            ><p>
+              Enable JavaScript to test a photo. The samples, formula and guides
+              remain readable below.
+            </p></noscript
           >
         </div>
-        <p id="feedback" role="status" tabindex="-1"></p>
-        <noscript
-          ><p>
-            Enable JavaScript to measure a photo on this device. You can read
-            the sample scorecard and measurements below.
-          </p></noscript
-        >
-      </div>
-      <a class="text-link hero-tip" href="#photo-tips"
-        >How to take a test photo</a
-      >
-    </div>
-    <figure class="sample-card evidence-card">
-      <figcaption class="sample-head">
-        <strong>Sample scorecard</strong><span>Geometry preview</span>
-      </figcaption>
-      <div class="evidence-body">
-        <img
-          src="/assets/studio-measured.webp"
-          width="720"
-          height="900"
-          fetchpriority="high"
-          alt="Sample portrait with a centerline and paired facial landmarks marked across the brows, nose, lips and jaw"
-        />
-        <div class="sample-reading">
-          <span class="micro">Face balance range</span>
-          <strong class="hero-band">{{STUDIO_BAND}}<small> / 10</small></strong>
-          <dl class="sample-measures">
-            <div>
-              <dt>Left–right offset</dt>
-              <dd>{{STUDIO_SYMMETRY}}</dd>
-            </div>
-            <div>
-              <dt>Eye spacing</dt>
-              <dd>{{STUDIO_SPACING}}</dd>
-            </div>
-            <div>
-              <dt>Lower-face proportion</dt>
-              <dd>{{STUDIO_PROPORTION}}</dd>
-            </div>
-          </dl>
+        <div class="hero-links">
+          <button class="text-button" id="open-camera" type="button" hidden>
+            Use camera</button
+          ><a class="text-link hero-tip" href="#how-it-works">How it works</a>
         </div>
       </div>
-      <p class="sample-insight">{{STUDIO_INSIGHT}}</p>
-    </figure>
-  </section>
+      <figure class="scan-card" aria-labelledby="scan-title">
+        <figcaption class="scan-head">
+          <strong id="scan-title">Live sample preview</strong
+          ><button type="button" id="replay-scan" hidden>Replay scan</button>
+        </figcaption>
+        <div class="scan-body">
+          <div class="scan-portrait" id="scan-stage">
+            <img
+              src="/assets/studio.webp"
+              width="720"
+              height="900"
+              fetchpriority="high"
+              alt="Original studio portrait for the sample scan"
+            />
+            <canvas
+              id="scan-overlay"
+              width="720"
+              height="900"
+              aria-hidden="true"
+            ></canvas>
+          </div>
+          <div class="scan-reading">
+            <span class="scan-label" id="scan-label">Sample scorecard</span>
+            <strong class="hero-band"
+              >{{STUDIO_BAND}}<small> / 10</small></strong
+            >
+            <dl class="scan-measures">
+              <div>
+                <dt>Left–right offset</dt>
+                <dd>{{STUDIO_SYMMETRY}}</dd>
+              </div>
+              <div>
+                <dt>Eye spacing</dt>
+                <dd>{{STUDIO_SPACING}}</dd>
+              </div>
+              <div>
+                <dt>Lower-face proportion</dt>
+                <dd>{{STUDIO_PROPORTION}}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <div class="scan-footer">
+          <p>{{STUDIO_INSIGHT}}</p>
+          <a href="#examples">View examples</a>
+        </div>
+      </figure>
+    </section>
+  </div>
+  <dialog id="camera-dialog" aria-labelledby="camera-title">
+    <form method="dialog">
+      <button class="text-button camera-close" type="submit">Close</button>
+    </form>
+    <h2 id="camera-title">Take a test photo</h2>
+    <p>
+      Look straight at the lens with both cheeks visible. The camera runs on
+      this device while this window is open.
+    </p>
+    <video id="camera-video" playsinline muted></video>
+    <p id="camera-status" role="status"></p>
+    <button id="capture-photo" class="button primary" type="button" disabled>
+      Take photo and test
+    </button>
+  </dialog>
 
   <section id="report" class="report" aria-labelledby="result-heading" hidden>
     <div class="wrap">
@@ -158,6 +188,79 @@
     </div>
   </section>
 
+  <section id="how-it-works" class="wrap workflow" aria-labelledby="work-title">
+    <div class="section-heading">
+      <h2 id="work-title">How the test works</h2>
+      <p>From one photo to a score you can inspect and compare.</p>
+    </div>
+    <ol class="workflow-list">
+      <li>
+        <div class="process-visual process-photo">
+          <img
+            src="/assets/studio.webp"
+            width="720"
+            height="900"
+            loading="lazy"
+            alt="Straight-on sample portrait with the entire face visible"
+          />
+        </div>
+        <h3>Choose a clear portrait</h3>
+        <p>
+          Use a single face, at eye level and in even light. The photo stays on
+          your device.
+        </p>
+        <a href="/guides/take-a-test-photo/">See the photo checklist</a>
+      </li>
+      <li>
+        <div class="process-visual process-points">
+          <img
+            src="/assets/studio-measured.webp"
+            width="720"
+            height="900"
+            loading="lazy"
+            alt="Sample with its symmetry axis and paired landmarks drawn on the portrait"
+          />
+        </div>
+        <h3>See the measurements</h3>
+        <p>
+          We locate 68 facial landmarks and check the image. Open any result row
+          to see its lines drawn on your own photo.
+        </p>
+        <a href="/method/">Read the measurement method</a>
+      </li>
+      <li>
+        <div class="process-visual process-result">
+          <div>
+            <span>Sample range</span
+            ><strong>{{STUDIO_BAND}} <small>/ 10</small></strong
+            ><span>Two crops of one photo</span>
+          </div>
+        </div>
+        <h3>Read your scorecard</h3>
+        <p>
+          See which features line up, what may be affecting the reading and what
+          changes on a retake.
+        </p>
+        <button class="text-button" type="button" data-sample="pair">
+          Try the lighting comparison
+        </button>
+      </li>
+    </ol>
+  </section>
+
+  <section id="examples" class="case-section" aria-labelledby="case-title">
+    <div class="wrap">
+      <div class="section-heading">
+        <h2 id="case-title">Explore real sample results</h2>
+        <p>
+          Each original generated portrait runs through the same test as your
+          own. Open a scorecard to inspect the measurements behind its range.
+        </p>
+      </div>
+      <div class="case-grid">{{PORTRAIT_CASES}}</div>
+    </div>
+  </section>
+
   <section class="examples" id="photo-tips" aria-labelledby="tips-title">
     <div class="wrap examples-grid">
       <div class="example-intro">
@@ -212,6 +315,76 @@
     </div>
   </section>
 
+  <section id="guides" class="guides" aria-labelledby="guide-title">
+    <div class="wrap">
+      <div class="section-heading">
+        <h2 id="guide-title">The evidence behind the score</h2>
+        <p>
+          Learn what affects a portrait, what the test can measure, and how to
+          make a fair comparison.
+        </p>
+      </div>
+      <div class="guide-grid">
+        <article>
+          <div class="guide-visual guide-photo">
+            <img
+              loading="lazy"
+              src="/assets/sidelight.webp"
+              width="720"
+              height="900"
+              alt="Portrait with shadow on one side"
+            />
+          </div>
+          <div>
+            <h3>
+              <a href="/guides/take-a-test-photo/">How to take a test photo</a>
+            </h3>
+            <p>
+              Camera distance, window light and how to prevent the most common
+              retake errors.
+            </p>
+          </div>
+        </article>
+        <article>
+          <div class="guide-visual guide-marks">
+            <img
+              loading="lazy"
+              src="/assets/studio-measured.webp"
+              width="720"
+              height="900"
+              alt="The fitted centerline and landmarks on one face"
+            />
+          </div>
+          <div>
+            <h3>
+              <a href="/guides/facial-symmetry/"
+                >What facial symmetry measures</a
+              >
+            </h3>
+            <p>
+              Follow the actual centerline and learn where the left–right offset
+              comes from.
+            </p>
+          </div>
+        </article>
+        <article>
+          <div class="guide-visual guide-reading">
+            <span>Studio light <strong>{{STUDIO_BAND}}</strong></span
+            ><span>Side shadow <strong>{{SIDE_BAND}}</strong></span>
+          </div>
+          <div>
+            <h3>
+              <a href="/guides/read-your-score/">How to read a score range</a>
+            </h3>
+            <p>
+              Understand overlapping results, compare two photos and interpret a
+              change.
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
   <section class="wrap faq" aria-labelledby="faq-title">
     <div>
       <h2 id="faq-title">Before you <em>test.</em></h2>

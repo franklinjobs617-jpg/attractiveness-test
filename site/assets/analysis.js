@@ -193,13 +193,11 @@ export async function analyze(canvas) {
     tilt: initial.tilt,
     turn: geometry.imbalance,
   });
-  for (const item of result.metrics) {
-    item.lines = item.lines.map((line) =>
-      line.map((point) => ({
-        x: (point.x + clipped.x) / canvas.width,
-        y: (point.y + clipped.y) / canvas.height,
-      })),
-    );
-  }
-  return result;
+  const toPhotoPoint = (point) => ({
+    x: (point.x + clipped.x) / canvas.width,
+    y: (point.y + clipped.y) / canvas.height,
+  });
+  for (const item of result.metrics)
+    item.lines = item.lines.map((line) => line.map(toPhotoPoint));
+  return { ...result, landmarks: reads[0].map(toPhotoPoint) };
 }

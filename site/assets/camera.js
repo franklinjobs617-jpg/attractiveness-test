@@ -1,0 +1,75 @@
+export function setupCamera(onPhoto) {
+  const opener = document.getElementById("open-camera");
+  const dialog = document.getElementById("camera-dialog");
+  const video = document.getElementById("camera-video");
+  const status = document.getElementById("camera-status");
+  const capture = document.getElementById("capture-photo");
+  if (!dialog.showModal) return;
+  let request = 0;
+  function release() {
+    request++;
+    video.srcObject?.getTracks().forEach((track) => track.stop());
+    video.srcObject = null;
+    capture.disabled = true;
+  }
+  dialog.addEventListener("close", release);
+  window.addEventListener("pagehide", release);
+  opener.hidden = false;
+  opener.addEventListener("click", async () => {
+    const attempt = ++request;
+    status.textContent = "Starting your camera…";
+    video.hidden = false;
+    dialog.showModal();
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw Error("No camera API");
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 960 } },
+        audio: false,
+      });
+      if (!dialog.open || attempt !== request) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      video.srcObject = stream;
+      await video.play();
+      if (!dialog.open || attempt !== request) return;
+      status.textContent =
+        "Hold still with both eyes and your chin in the frame.";
+      capture.disabled = false;
+    } catch {
+      if (!dialog.open || attempt !== request) return;
+      release();
+      video.hidden = true;
+      status.textContent =
+        "The camera is unavailable. Close this window and choose a photo from your device.";
+    }
+  });
+  capture.addEventListener("click", () => {
+    if (!video.videoWidth || !video.videoHeight) return;
+    capture.disabled = true;
+    const attempt = request;
+    const output = document.createElement("canvas");
+    const scale = Math.min(
+      1,
+      960 / Math.max(video.videoWidth, video.videoHeight),
+    );
+    output.width = Math.round(video.videoWidth * scale);
+    output.height = Math.round(video.videoHeight * scale);
+    output.getContext("2d").drawImage(video, 0, 0, output.width, output.height);
+    output.toBlob(
+      (photo) => {
+        if (!dialog.open || attempt !== request) return;
+        if (!photo) {
+          capture.disabled = false;
+          status.textContent =
+            "This frame could not be saved. Take the photo again or choose a file.";
+          return;
+        }
+        dialog.close();
+        onPhoto(photo);
+      },
+      "image/jpeg",
+      0.9,
+    );
+  });
+}

@@ -27,6 +27,24 @@ const routes = [
     "See how the Face Scorecard photo test measures facial symmetry and proportions, calculates the score range and checks portrait quality.",
   ],
   [
+    "/guides/take-a-test-photo/",
+    "guides/take-a-test-photo/index.html",
+    "How to Take a Good Test Photo | Face Scorecard",
+    "Use camera distance, even light and a clear eye line to take a better photo for your face test.",
+  ],
+  [
+    "/guides/facial-symmetry/",
+    "guides/facial-symmetry/index.html",
+    "What a Facial Symmetry Reading Means | Face Scorecard",
+    "See how facial symmetry is measured from paired landmarks, what research says and when to retake.",
+  ],
+  [
+    "/guides/read-your-score/",
+    "guides/read-your-score/index.html",
+    "How to Read Your Face Score Range | Face Scorecard",
+    "Interpret your score range, compare two portraits and understand when a difference comes from the photo.",
+  ],
+  [
     "/privacy/",
     "privacy/index.html",
     "Photo Privacy | Face Scorecard",
@@ -42,7 +60,11 @@ const routes = [
 const samples = JSON.parse(await read("site/samples.json"));
 const faq = JSON.parse(await read("site/faq.json"));
 const escapeText = (s) =>
-  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  s
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 const faqHtml = faq
   .map(
     ({ question, answer }) =>
@@ -54,6 +76,19 @@ const faqHtml = faq
   )
   .join("\n");
 const band = ({ low, high }) => low.toFixed(1) + "–" + high.toFixed(1);
+const cases = Object.entries(samples.portraits ?? {})
+  .map(
+    ([id, item]) => `
+  <article class="portrait-case">
+    <img src="/assets/${id}.webp" loading="lazy" width="480" height="600" alt="${escapeText(item.alt)}">
+    <div class="case-body">
+      <div class="case-top"><h3>${escapeText(item.label)}</h3><span>${band(item)} <small>/ 10</small></span></div>
+      <p>${escapeText(item.note)}</p>
+      <button type="button" class="text-button" data-sample="${id}" data-label="${escapeText(item.label)}" data-metric="${escapeText(item.metric)}">Open ${escapeText(item.label)} scorecard</button>
+    </div>
+  </article>`,
+  )
+  .join("");
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(dir("site/assets"), join(dist, "assets"), { recursive: true });
@@ -64,8 +99,9 @@ for (const [route, file, title, description] of routes) {
   const home = route === "/";
   const indexable = production && route !== "/404";
   const nav = [
-    ["/", "Test"],
-    ["/#photo-tips", "Photo tips"],
+    ["/#how-it-works", "How it works"],
+    ["/#examples", "Examples"],
+    ["/#guides", "Guides"],
     ["/method/", "Method"],
   ]
     .map(
@@ -81,6 +117,7 @@ for (const [route, file, title, description] of routes) {
     .join("");
   const values = {
     FAQ: faqHtml,
+    PORTRAIT_CASES: cases,
     STUDIO_BAND: band(samples.studio),
     SIDE_BAND: band(samples.sidelight),
     STUDIO_SYMMETRY: escapeText(samples.studio.symmetry),
@@ -96,6 +133,7 @@ for (const [route, file, title, description] of routes) {
     '<meta name="theme-color" content="#faf8f2">',
     '<link rel="icon" href="/assets/icon.png" type="image/png">',
     '<link rel="stylesheet" href="/assets/site.css">',
+    '<link rel="stylesheet" href="/assets/editorial.css">',
     '<script type="module" src="/assets/interaction.js"></script>',
   ];
   if (indexable)
@@ -115,6 +153,7 @@ for (const [route, file, title, description] of routes) {
     head.push(
       '<link rel="preload" href="/assets/instrument.woff2" as="font" type="font/woff2" crossorigin>',
       '<script type="module" src="/assets/tool.js"></script>',
+      '<script type="module" src="/assets/demo.js"></script>',
     );
     if (indexable) {
       head.push(
@@ -223,7 +262,7 @@ await writeFile(
 );
 await writeFile(
   join(dist, "_headers"),
-  "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n" +
+  "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(self), microphone=(), geolocation=()\n" +
     (production ? "" : "  X-Robots-Tag: noindex, nofollow\n"),
 );
 console.log(

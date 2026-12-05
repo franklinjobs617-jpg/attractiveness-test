@@ -1,3 +1,4 @@
+import { setupCamera } from "./camera.js";
 import { readPhoto, analyze } from "./analysis.js";
 import { PhotoIssue, describeValue } from "./scoring.js";
 
@@ -195,7 +196,10 @@ function render() {
   select("quality").classList.toggle("caution", data.quality.caution);
   const observations = select("observations");
   observations.replaceChildren();
-  let active = 0;
+  let active = Math.max(
+    0,
+    data.metrics.findIndex((metric) => metric.id === latest.metric),
+  );
   marks.setAttribute("aria-pressed", "true");
   marks.textContent = "Hide measurement lines";
   drawResult = () => {
@@ -227,9 +231,9 @@ function render() {
     reading.textContent = describeValue(metric.id, metric.value);
     detail.textContent = metric.text;
     detail.id = "metric-detail-" + i;
-    detail.hidden = i !== 0;
+    detail.hidden = i !== active;
     button.type = "button";
-    button.setAttribute("aria-expanded", String(i === 0));
+    button.setAttribute("aria-expanded", String(i === active));
     button.setAttribute("aria-controls", detail.id);
     button.append(name, reading);
     item.append(button, detail);
@@ -257,6 +261,7 @@ async function loadSample(name) {
   return response.blob();
 }
 const sampleLabels = { studio: "Studio light", sidelight: "Side shadow" };
+setupCamera((photo) => start([{ file: () => photo }], "photo"));
 
 async function start(entries, kind, fromReport = false) {
   const run = ++generation,
@@ -282,6 +287,8 @@ async function start(entries, kind, fromReport = false) {
           data: await analyze(canvas),
           kind,
           label: entry.label,
+          group: entry.group,
+          metric: entry.metric,
         });
       }
       return measured;
@@ -293,7 +300,14 @@ async function start(entries, kind, fromReport = false) {
     results =
       measured.length === 2
         ? measured
-        : [...(previous?.kind === kind ? [previous] : []), ...measured];
+        : [
+            ...(previous?.kind === kind &&
+            (kind !== "sample" ||
+              (previous.group && previous.group === measured[0].group))
+              ? [previous]
+              : []),
+            ...measured,
+          ];
     if (kind === "photo") photoFailed = false;
     render();
     showMessage(status, "Scorecard ready.");
@@ -358,7 +372,9 @@ document.querySelectorAll("[data-sample]").forEach((button) =>
     start(
       names.map((name) => ({
         file: () => loadSample(name),
-        label: sampleLabels[name],
+        label: sampleLabels[name] ?? button.dataset.label,
+        group: sampleLabels[name] ? "lighting" : undefined,
+        metric: button.dataset.metric,
       })),
       "sample",
     );

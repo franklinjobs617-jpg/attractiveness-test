@@ -12,8 +12,23 @@ export function setupCamera(onPhoto) {
     video.srcObject = null;
     capture.disabled = true;
   }
-  dialog.addEventListener("close", release);
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) release();
+  });
   window.addEventListener("pagehide", release);
+  function enableCapture() {
+    if (
+      !dialog.open ||
+      !video.srcObject ||
+      video.readyState < 2 ||
+      !video.videoWidth
+    )
+      return;
+    status.textContent =
+      "Hold still with both eyes and your chin in the frame.";
+    capture.disabled = false;
+  }
+  video.addEventListener("loadeddata", enableCapture);
   opener.hidden = false;
   opener.addEventListener("click", async () => {
     const attempt = ++request;
@@ -33,9 +48,7 @@ export function setupCamera(onPhoto) {
       video.srcObject = stream;
       await video.play();
       if (!dialog.open || attempt !== request) return;
-      status.textContent =
-        "Hold still with both eyes and your chin in the frame.";
-      capture.disabled = false;
+      enableCapture();
     } catch {
       if (!dialog.open || attempt !== request) return;
       release();
@@ -45,7 +58,10 @@ export function setupCamera(onPhoto) {
     }
   });
   capture.addEventListener("click", () => {
-    if (!video.videoWidth || !video.videoHeight) return;
+    if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
+      status.textContent = "Wait for the camera preview, then try again.";
+      return;
+    }
     capture.disabled = true;
     const attempt = request;
     const output = document.createElement("canvas");
@@ -55,7 +71,17 @@ export function setupCamera(onPhoto) {
     );
     output.width = Math.round(video.videoWidth * scale);
     output.height = Math.round(video.videoHeight * scale);
-    output.getContext("2d").drawImage(video, 0, 0, output.width, output.height);
+    try {
+      output
+        .getContext("2d")
+        .drawImage(video, 0, 0, output.width, output.height);
+    } catch {
+      capture.disabled = false;
+      status.textContent =
+        "This frame could not be read. Try again or choose a photo.";
+      return;
+    }
+    status.textContent = "Preparing the photo…";
     output.toBlob(
       (photo) => {
         if (!dialog.open || attempt !== request) return;

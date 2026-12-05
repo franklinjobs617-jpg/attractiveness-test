@@ -445,12 +445,17 @@ async function run() {
     frame.width = 720;
     frame.height = 900;
     const ctx = frame.getContext("2d");
+    ctx.drawImage(src, 0, 0, 720, 900);
     const stream = frame.captureStream(4);
     const draw = setInterval(() => ctx.drawImage(src, 0, 0, 720, 900), 120);
     media.getUserMedia = async () => stream;
     try {
       el("open-camera").click();
-      await wait(() => !el("capture-photo").disabled, "mock camera frame");
+      await wait(
+        () =>
+          !el("capture-photo").disabled && el("camera-video").videoWidth > 0,
+        "mock camera frame",
+      );
       el("capture-photo").click();
       await outcome();
       await wait(

@@ -1,0 +1,17 @@
+{
+  "name": "face-scorecard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "qa:prepare": "node scripts/prepare-browser-checks.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.2.8",
+    "@fontsource/instrument-serif": "5.2.8",
+    "@tensorflow/tfjs-backend-wasm": "4.22.0",
+    "@vladmandic/face-api": "1.7.15"
+  }
+}

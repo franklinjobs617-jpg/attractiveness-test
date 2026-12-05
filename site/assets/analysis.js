@@ -1,0 +1,159 @@
+import {
+  PhotoIssue,
+  checkFaceCount,
+  pointGeometry,
+  inspectPixels,
+  makeScorecard,
+} from "./scoring.js";
+
+export const LIMIT = 10 * 1024 * 1024;
+const MODEL_PATH = "/vendor/models";
+let runtimePromise, enginePromise;
+function runtime() {
+  if (!runtimePromise)
+    runtimePromise = (async () => {
+      const api = await import("/vendor/vision.js");
+      let accelerated = false;
+      if (typeof WebAssembly !== "undefined") {
+        try {
+          api.tf.setWasmPaths("/vendor/wasm/");
+          api.tf.setThreadsCount(1);
+          accelerated = await api.tf.setBackend("wasm");
+        } catch {
+          /* Use the same model on the CPU when WASM is unavailable. */
+        }
+      }
+      if (!accelerated) await api.tf.setBackend("cpu");
+      await api.tf.ready();
+      return api;
+    })().catch((error) => {
+      runtimePromise = undefined;
+      throw error;
+    });
+  return runtimePromise;
+}
+function engine() {
+  if (!enginePromise) {
+    enginePromise = (async () => {
+      const api = await runtime();
+      await Promise.all([
+        api.nets.tinyFaceDetector.loadFromUri(MODEL_PATH),
+        api.nets.faceLandmark68TinyNet.loadFromUri(MODEL_PATH),
+      ]);
+      return api;
+    })().catch((error) => {
+      enginePromise = undefined;
+      throw error;
+    });
+  }
+  return enginePromise;
+}
+
+export async function readPhoto(file) {
+  if (file.size > LIMIT)
+    throw new PhotoIssue(
+      "file_size",
+      "This file is over 10 MB. Export a smaller copy and choose it again.",
+    );
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const matches = (at, label) =>
+    [...label].every((char, i) => bytes[at + i] === char.charCodeAt(0));
+  if (
+    !(
+      (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) ||
+      (bytes[0] === 137 && matches(1, "PNG")) ||
+      (matches(0, "RIFF") && matches(8, "WEBP"))
+    )
+  ) {
+    throw new PhotoIssue(
+      "file_type",
+      "Choose a JPG, PNG or WebP image. For an iPhone HEIC photo, export a JPEG first.",
+    );
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    try {
+      await img.decode();
+    } catch {
+      throw new PhotoIssue(
+        "decode",
+        "This image could not be opened. Export a fresh JPG or PNG and try again.",
+      );
+    }
+    if (Math.min(img.naturalWidth, img.naturalHeight) < 160)
+      throw new PhotoIssue(
+        "small_image",
+        "This image is too small. Choose an original photo at least 160 pixels on each side.",
+      );
+    const ratio = Math.min(
+      1,
+      960 / Math.max(img.naturalWidth, img.naturalHeight),
+    );
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * ratio);
+    canvas.height = Math.round(img.naturalHeight * ratio);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function analyze(canvas) {
+  const api = await engine();
+  const options = new api.TinyFaceDetectorOptions({
+    inputSize: 512,
+    scoreThreshold: 0.36,
+  });
+  const faces = await api.detectAllFaces(canvas, options);
+  checkFaceCount(faces.length);
+  const { box } = faces[0];
+  if (box.width < 72 || box.height < 72)
+    throw new PhotoIssue(
+      "small_face",
+      "Your face occupies too little of the photo. Crop closer and leave your whole face visible.",
+    );
+  // Run landmarks on the same detected crop without a second face scan.
+  const [face] = await api.extractFaces(canvas, [faces[0]]);
+  const landmarks = await api.nets.faceLandmark68TinyNet.detectLandmarks(face);
+  const points = landmarks.positions;
+  const geometry = pointGeometry(points);
+  if (geometry.imbalance > 0.76 || geometry.tilt > 40)
+    throw new PhotoIssue(
+      "pose",
+      "We need a more front-facing view. Keep both eyes visible and hold the camera level.",
+    );
+  const patch = document.createElement("canvas");
+  patch.width = 176;
+  patch.height = Math.max(1, Math.round((face.height * 176) / face.width));
+  const ctx = patch.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(face, 0, 0, patch.width, patch.height);
+  const scalePoint = (p) => ({
+    x: (p.x * patch.width) / face.width,
+    y: (p.y * patch.height) / face.height,
+  });
+  const pixels = inspectPixels(
+    ctx.getImageData(0, 0, patch.width, patch.height).data,
+    patch.width,
+    patch.height,
+    {
+      leftEye: scalePoint(geometry.leftEye),
+      rightEye: scalePoint(geometry.rightEye),
+      nose: scalePoint(geometry.nose),
+      distance: (geometry.distance * patch.width) / face.width,
+    },
+  );
+  const clipped = box.clipAtImageBorders(canvas.width, canvas.height);
+  const markers = [geometry.leftEye, geometry.rightEye, geometry.nose].map(
+    (p) => ({
+      x: (p.x + clipped.x) / canvas.width,
+      y: (p.y + clipped.y) / canvas.height,
+    }),
+  );
+  return { ...makeScorecard(geometry, pixels), markers };
+}

@@ -1,0 +1,45 @@
+<main id="main">
+<section class="wrap hero" aria-labelledby="title">
+  <div class="hero-copy">
+    <h1 id="title">Attractiveness <em>Test</em></h1>
+    <p class="lede">See how your face comes across in a photo. Get a score range and three observations about your angle, eye line and lighting.</p>
+    <div id="upload" class="upload">
+      <p class="upload-caption"><span class="frame-icon" aria-hidden="true"></span> Start with one clear, front-facing photo.</p>
+      <div class="start-actions">
+        <label class="button primary file-button"><span class="upload-icon" aria-hidden="true"></span>Choose a photo<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo" aria-describedby="file-help"></label>
+        <button type="button" class="button secondary" data-sample="studio">Try a sample</button>
+      </div>
+      <p id="file-help" class="file-help"><span class="drag-copy">Or drop a file here. </span>JPG, PNG or WebP · up to 10 MB</p>
+      <div class="tool-terms"><span class="lock" aria-hidden="true"></span><span>Free · No sign-up · <a href="/privacy/">Photos stay on your device</a></span></div>
+      <p id="feedback" role="status" tabindex="-1"></p>
+      <noscript><p>Turn on JavaScript to test a photo on this device. You can explore the sample readings below.</p></noscript>
+    </div>
+  </div>
+  <figure class="sample-card">
+    <div class="cover-photo"><img src="/assets/studio.webp" width="720" height="900" fetchpriority="high" alt="Original sample portrait facing the camera, with soft light and an olive backdrop"><span class="viewfinder" aria-hidden="true"></span></div>
+    <figcaption><div><span class="micro">Sample scorecard</span><strong>{{STUDIO_BAND}}<small> / 10</small></strong></div><div class="scale" aria-hidden="true"><i style="--lo:{{STUDIO_LO}}%;--hi:{{STUDIO_HI}}%"></i></div></figcaption>
+  </figure>
+</section>
+<section id="report" class="report" aria-labelledby="result-heading" hidden><div class="wrap">
+  <div class="result-title"><h2 id="result-heading" tabindex="-1">Your scorecard</h2><span class="band-pill"><strong id="band"></strong> / 10</span></div>
+  <p class="report-intro">This range describes how this portrait presents your face. Another angle or light can change the reading.</p>
+  <div class="report-grid">
+    <figure id="report-figure"><div id="result-picture"></div><figcaption><label><input type="checkbox" id="marks"> Show eye and nose points</label></figcaption></figure>
+    <div><ol id="observations"></ol><a class="text-link" href="/method/">How this range is calculated</a></div>
+  </div>
+  <div class="result-actions"><button id="replace" class="button primary">Choose another photo</button><button id="remove" class="button secondary">Clear photo</button></div>
+</div></section>
+<section class="examples" id="photo-tips" aria-labelledby="tips-title"><div class="wrap examples-grid">
+  <div class="example-intro"><h2 id="tips-title">Same face.<br><em>Different light.</em></h2>
+    <p>Only the light changes between these two versions of our sample portrait. Open either one to see what the test picks up.</p>
+    <p class="tip"><strong>Try it with your photo</strong>Keep your phone at eye level. Take one shot facing a window, then turn slightly away and compare the lighting note.</p>
+  </div>
+  <div class="photo-pair">
+    <article class="example"><img loading="lazy" src="/assets/studio.webp" width="720" height="900" alt="Sample portrait with light across both cheeks"><div><h3>Studio light</h3><p>{{STUDIO_BAND}} / 10</p><button class="text-button" data-sample="studio">Test studio light</button></div></article>
+    <article class="example"><img loading="lazy" src="/assets/sidelight.webp" width="720" height="900" alt="Same sample portrait with one side of the face digitally shaded"><div><h3>Side shadow</h3><p>{{SIDE_BAND}} / 10</p><button class="text-button" data-sample="sidelight">Test side shadow</button></div></article>
+  </div>
+</div></section>
+<section class="wrap faq" aria-labelledby="faq-title"><div><h2 id="faq-title">Before you <em>test.</em></h2><a class="text-link" href="/method/">Read the scoring method</a></div>
+  <dl>{{FAQ}}</dl>
+</section>
+</main>

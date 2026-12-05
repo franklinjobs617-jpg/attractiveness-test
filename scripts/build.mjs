@@ -1,0 +1,230 @@
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+const root = fileURLToPath(new URL("../", import.meta.url));
+const dir = (path) => join(root, path);
+const read = (path) => readFile(dir(path), "utf8");
+const dist = dir("dist");
+const base = process.env.SITE_URL?.replace(/\/$/, "");
+if (base && base !== "https://facescorecard.com")
+  throw new Error(
+    "SITE_URL must be https://facescorecard.com or empty for a preview.",
+  );
+const production =
+  base &&
+  (!process.env.CF_PAGES_BRANCH || process.env.CF_PAGES_BRANCH === "main");
+const routes = [
+  [
+    "/",
+    "index.html",
+    "Attractiveness Test | Face Scorecard",
+    "Try a free attractiveness test on one photo. Get a score range and three observations about your angle, eye line and lighting, privately on your device.",
+  ],
+  [
+    "/method/",
+    "method/index.html",
+    "Scoring Method | Face Scorecard",
+    "See how the Face Scorecard photo test measures face angle, eye line and lighting, calculates its score range and handles difficult portraits.",
+  ],
+  [
+    "/privacy/",
+    "privacy/index.html",
+    "Photo Privacy | Face Scorecard",
+    "See what happens when you choose a photo, how to clear it and which files Face Scorecard downloads to run on your device.",
+  ],
+  [
+    "/404",
+    "404.html",
+    "Page not found | Face Scorecard",
+    "Return to the Face Scorecard attractiveness test.",
+  ],
+];
+const samples = JSON.parse(await read("site/samples.json"));
+const faq = JSON.parse(await read("site/faq.json"));
+const escapeText = (s) =>
+  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const faqHtml = faq
+  .map(
+    ({ question, answer }) =>
+      "<dt>" +
+      escapeText(question) +
+      "</dt><dd>" +
+      escapeText(answer) +
+      "</dd>",
+  )
+  .join("\n");
+const band = ({ low, high }) => low.toFixed(1) + "–" + high.toFixed(1);
+await rm(dist, { recursive: true, force: true });
+await mkdir(dist, { recursive: true });
+await cp(dir("site/assets"), join(dist, "assets"), { recursive: true });
+const header = await read("templates/header.html"),
+  footer = await read("templates/footer.html");
+for (const [route, file, title, description] of routes) {
+  let content = await read("site/" + file);
+  const home = route === "/";
+  const indexable = production && route !== "/404";
+  const nav = [
+    ["/", "Test"],
+    ["/#photo-tips", "Photo tips"],
+    ["/method/", "Method"],
+  ]
+    .map(
+      ([url, label]) =>
+        '<a href="' +
+        url +
+        '"' +
+        (url === route ? ' aria-current="page"' : "") +
+        ">" +
+        label +
+        "</a>",
+    )
+    .join("");
+  const values = {
+    FAQ: faqHtml,
+    STUDIO_BAND: band(samples.studio),
+    SIDE_BAND: band(samples.sidelight),
+    STUDIO_LO: ((samples.studio.low - 1) / 9) * 100,
+    STUDIO_HI: ((samples.studio.high - 1) / 9) * 100,
+  };
+  content = content.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
+  const head = [
+    '<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
+    "<title>" + title + "</title>",
+    '<meta name="description" content="' + description + '">',
+    '<meta name="theme-color" content="#faf8f2">',
+    '<link rel="icon" href="/assets/icon.png" type="image/png">',
+    '<link rel="stylesheet" href="/assets/site.css">',
+    '<script type="module" src="/assets/interaction.js"></script>',
+  ];
+  if (indexable)
+    head.push(
+      '<link rel="canonical" href="' + base + route + '">',
+      '<meta property="og:url" content="' + base + route + '">',
+    );
+  else head.push('<meta name="robots" content="noindex, nofollow">');
+  head.push(
+    '<meta property="og:title" content="' +
+      title +
+      '"><meta property="og:description" content="' +
+      description +
+      '"><meta property="og:type" content="website">',
+  );
+  if (home) {
+    head.push(
+      '<link rel="preload" href="/assets/instrument.woff2" as="font" type="font/woff2" crossorigin>',
+      '<script type="module" src="/assets/tool.js"></script>',
+    );
+    if (indexable) {
+      head.push(
+        '<meta property="og:image" content="' + base + '/assets/studio.webp">',
+      );
+      const data = {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            name: "Face Scorecard",
+            url: base + "/",
+            applicationCategory: "MultimediaApplication",
+            operatingSystem: "Web browser",
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          },
+          {
+            "@type": "FAQPage",
+            mainEntity: faq.map(({ question, answer }) => ({
+              "@type": "Question",
+              name: question,
+              acceptedAnswer: { "@type": "Answer", text: answer },
+            })),
+          },
+        ],
+      };
+      head.push(
+        '<script type="application/ld+json">' +
+          JSON.stringify(data).replaceAll("<", "\\u003c") +
+          "</script>",
+      );
+    }
+  }
+  const path = join(dist, file);
+  await mkdir(join(path, ".."), { recursive: true });
+  await writeFile(
+    path,
+    head.join("\n") +
+      "</head><body>" +
+      header.replaceAll("{{NAV}}", nav) +
+      content +
+      footer +
+      "</body></html>\n",
+  );
+}
+const dep = dir("node_modules/@vladmandic/face-api");
+await mkdir(join(dist, "vendor/models"), { recursive: true });
+await cp(join(dep, "dist/face-api.esm.js"), join(dist, "vendor/vision.js"));
+for (const name of await readdir(join(dep, "model"))) {
+  if (
+    /^(tiny_face_detector_model|face_landmark_68_tiny_model)(\.bin|-weights_manifest\.json)$/.test(
+      name,
+    )
+  )
+    await cp(join(dep, "model", name), join(dist, "vendor/models", name));
+}
+await cp(join(dep, "LICENSE"), join(dist, "vendor/FACE-API-LICENSE.txt"));
+await cp(dir("licenses"), join(dist, "vendor/licenses"), { recursive: true });
+await mkdir(join(dist, "vendor/wasm"), { recursive: true });
+const wasm = dir("node_modules/@tensorflow/tfjs-backend-wasm/dist");
+for (const name of await readdir(wasm)) {
+  if (name.startsWith("tfjs-backend-wasm") && name.endsWith(".wasm"))
+    await cp(join(wasm, name), join(dist, "vendor/wasm", name));
+}
+for (const [pkg, files] of [
+  [
+    "@fontsource-variable/dm-sans",
+    [["dm-sans-latin-wght-normal.woff2", "sans.woff2"]],
+  ],
+  [
+    "@fontsource/instrument-serif",
+    [
+      ["instrument-serif-latin-400-normal.woff2", "instrument.woff2"],
+      ["instrument-serif-latin-400-italic.woff2", "instrument-italic.woff2"],
+    ],
+  ],
+]) {
+  for (const [from, to] of files)
+    await cp(
+      dir("node_modules/" + pkg + "/files/" + from),
+      join(dist, "assets", to),
+    );
+  await cp(
+    dir("node_modules/" + pkg + "/LICENSE"),
+    join(dist, "assets", pkg.split("/")[1] + "-LICENSE.txt"),
+  );
+}
+const siteMap = routes
+  .filter(([r]) => r !== "/404")
+  .map(([r]) => "<url><loc>" + base + r + "</loc></url>")
+  .join("");
+if (production)
+  await writeFile(
+    join(dist, "sitemap.xml"),
+    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      siteMap +
+      "</urlset>\n",
+  );
+await writeFile(
+  join(dist, "robots.txt"),
+  production
+    ? "User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml\n"
+    : "User-agent: *\nDisallow: /\n",
+);
+await writeFile(
+  join(dist, "_headers"),
+  "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n" +
+    (production ? "" : "  X-Robots-Tag: noindex, nofollow\n"),
+);
+console.log(
+  "Built " +
+    routes.length +
+    " routes for " +
+    (production ? base : "private preview (noindex)"),
+);

@@ -1,0 +1,332 @@
+const iframe = document.getElementById("frame"),
+  log = document.getElementById("log");
+const result = { checks: [], times: [], ranges: {}, overall: "RUNNING" };
+const record = (name, ok, info) => {
+  result.checks.push([name, !!ok, info]);
+  log.textContent = JSON.stringify(result, null, 1);
+};
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function wait(fn, label) {
+  const at = performance.now();
+  while (performance.now() - at < 30000) {
+    if (fn()) return;
+    await sleep(40);
+  }
+  throw Error("Timeout " + label);
+}
+const win = () => iframe.contentWindow,
+  doc = () => iframe.contentDocument,
+  el = (id) => doc().getElementById(id);
+const readFile = async (name) => {
+  const res = await fetch(name);
+  if (!res.ok) throw Error("Fixture missing " + name);
+  return await res.blob();
+};
+function emitFile(file, drop = false) {
+  const w = win(),
+    dt = new w.DataTransfer();
+  dt.items.add(
+    new w.File([file.blob], file.name, { type: file.type || file.blob.type }),
+  );
+  if (drop) {
+    el("upload").dispatchEvent(
+      new w.DragEvent("drop", {
+        dataTransfer: dt,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  } else {
+    el("photo").files = dt.files;
+    el("photo").dispatchEvent(new w.Event("change", { bubbles: true }));
+  }
+}
+async function imgFrom(blob) {
+  const img = new Image(),
+    url = URL.createObjectURL(blob);
+  img.src = url;
+  await img.decode();
+  URL.revokeObjectURL(url);
+  return img;
+}
+async function imgFile(w, h, draw, type = "image/png") {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d"));
+  return await new Promise((done) => c.toBlob(done, type, 0.9));
+}
+async function loadPage(url = "/") {
+  await new Promise((resolve, reject) => {
+    iframe.onload = resolve;
+    iframe.onerror = reject;
+    iframe.src = url;
+  });
+  await doc().fonts.ready;
+  await sleep(75);
+}
+function events(name) {
+  return (win().dataLayer || []).filter((e) => e.event === name);
+}
+async function outcome() {
+  const before =
+    events("test_complete").length + events("sample_complete").length;
+  await wait(
+    () =>
+      el("feedback").textContent === "Scorecard ready." ||
+      el("feedback").classList.contains("error"),
+    "result",
+  );
+  if (!el("report").hidden) {
+    const until = performance.now() + 2300;
+    while (
+      performance.now() < until &&
+      events("test_complete").length + events("sample_complete").length <=
+        before
+    )
+      await sleep(45);
+  }
+  return el("feedback").textContent;
+}
+async function run() {
+  try {
+    document.body.classList.add("testing");
+    const studio = await readFile("/assets/studio.webp"),
+      src = await imgFrom(studio),
+      astro = await readFile("astronaut.png");
+    const blank = await imgFile(500, 450, (c) => {
+      c.fillStyle = "#999";
+      c.fillRect(0, 0, 500, 450);
+    });
+    const group = await imgFile(
+      1000,
+      620,
+      (c) => {
+        c.drawImage(src, 0, 0, 496, 620);
+        c.drawImage(src, 504, 0, 496, 620);
+      },
+      "image/jpeg",
+    );
+    const blur = await imgFile(
+      720,
+      900,
+      (c) => {
+        c.filter = "blur(14px)";
+        c.drawImage(src, 0, 0, 720, 900);
+      },
+      "image/jpeg",
+    );
+    const tiny = await imgFile(
+      72,
+      90,
+      (c) => c.drawImage(src, 0, 0, 72, 90),
+      "image/jpeg",
+    );
+    const jpg = await imgFile(
+      550,
+      690,
+      (c) => c.drawImage(src, 0, 0, 550, 690),
+      "image/jpeg",
+    );
+    for (const width of [1280, 390]) {
+      iframe.width = width;
+      iframe.height = width === 390 ? 844 : 900;
+      await loadPage();
+      const name = width + "px",
+        nav = win().performance.getEntriesByType("navigation")[0];
+      const bbox = doc().querySelector(".file-button").getBoundingClientRect();
+      record(
+        name + " first screen",
+        bbox.top >= 0 &&
+          bbox.bottom < Number(iframe.height) &&
+          doc().documentElement.scrollWidth <=
+            doc().documentElement.clientWidth + 1,
+        {
+          client: doc().documentElement.clientWidth,
+          scroll: doc().documentElement.scrollWidth,
+          buttonY: Math.round(bbox.y),
+          actionByDomReadyMs: Math.round(nav.domContentLoadedEventEnd),
+        },
+      );
+      const readings = [];
+      for (const sample of ["studio", "sidelight"]) {
+        const t = performance.now();
+        doc()
+          .querySelector('[data-sample="' + sample + '"]')
+          .click();
+        const state = await outcome();
+        readings.push(el("band").textContent);
+        result.times.push([name, sample, Math.round(performance.now() - t)]);
+        record(
+          name + " " + sample,
+          state === "Scorecard ready." &&
+            el("observations").children.length === 3,
+          {
+            range: el("band").textContent,
+            light: el("observations").lastElementChild?.innerText,
+            points: doc().querySelectorAll(".point").length,
+          },
+        );
+        el("marks").click();
+        record(
+          name + " " + sample + " marker toggle",
+          win().getComputedStyle(doc().querySelector(".point")).display ===
+            "block",
+        );
+      }
+      result.ranges[name] = readings;
+      const printedBands = [...doc().querySelectorAll(".example p")].map(
+        (e) => e.textContent.split(" /")[0],
+      );
+      record(
+        name + " printed vs live",
+        printedBands.join("|") === readings.join("|"),
+        printedBands,
+      );
+      record(
+        name + " sample events",
+        events("sample_complete").length === 2 &&
+          !events("test_complete").length,
+        {
+          sample: events("sample_complete").length,
+          real: events("test_complete").length,
+          documentVisible: doc().visibilityState,
+          headingTop: Math.round(
+            el("result-heading").getBoundingClientRect().top,
+          ),
+        },
+      );
+      const t = performance.now();
+      emitFile({ name: "independent-photo.png", blob: astro });
+      let state = await outcome();
+      record(
+        name + " independent PNG",
+        state === "Scorecard ready." &&
+          el("result-heading").textContent === "Your photo scorecard",
+        { state, band: el("band").textContent },
+      );
+      result.times.push([
+        name,
+        "independent PNG",
+        Math.round(performance.now() - t),
+      ]);
+      for (const [label, file, reason] of [
+        ["group JPEG", group, "multiple_faces"],
+        ["gray PNG", blank, "no_face"],
+        ["blurred JPEG", blur, ["blur", "no_face"]],
+        ["tiny JPEG", tiny, "small_image"],
+        [
+          "wrong format",
+          new Blob(["invalid"], { type: "image/gif" }),
+          "file_type",
+        ],
+      ]) {
+        emitFile({ name: "case", blob: file });
+        state = await outcome();
+        const actual = events("test_error").at(-1)?.reason;
+        record(
+          name + " " + label,
+          el("report").hidden &&
+            (Array.isArray(reason)
+              ? reason.includes(actual)
+              : reason === actual),
+          { actual, state },
+        );
+      }
+      emitFile({ name: "portrait.jpg", blob: jpg }, true);
+      state = await outcome();
+      record(
+        name + " drag and retry",
+        state === "Scorecard ready." &&
+          events("test_retry").length >= 1 &&
+          events("test_complete").length === 2,
+        {
+          state,
+          completes: events("test_complete").length,
+          retries: events("test_retry").length,
+        },
+      );
+      el("marks").click();
+      await sleep(80);
+      record(
+        name + " no duplicate on toggle",
+        events("test_complete").length === 2,
+      );
+      el("remove").click();
+      record(
+        name + " clears image",
+        el("report").hidden && !el("result-picture").children.length,
+      );
+      const sensitive = (win().dataLayer || []).some((e) =>
+        Object.keys(e).some(
+          (k) => !["event", "duration_ms", "tool_id", "reason"].includes(k),
+        ),
+      );
+      record(name + " event fields", !sensitive);
+      const requests = win()
+        .performance.getEntriesByType("resource")
+        .map((v) => v.name)
+        .filter((s) => /^https?:/.test(s));
+      record(
+        name + " first party resources",
+        requests.every((v) => new URL(v).origin === location.origin),
+        { count: requests.length },
+      );
+      await loadPage();
+      record(
+        name + " refresh no success",
+        !events("test_complete").length && el("report").hidden,
+      );
+      if (width === 390) {
+        doc().querySelector(".nav-menu summary").click();
+        record("mobile menu opens", doc().querySelector(".nav-menu").open);
+        doc().dispatchEvent(
+          new (win().KeyboardEvent)("keydown", {
+            key: "Escape",
+            bubbles: true,
+          }),
+        );
+        record(
+          "Escape returns focus",
+          !doc().querySelector(".nav-menu").open &&
+            doc().activeElement.matches("summary"),
+        );
+      }
+    }
+    for (const path of ["method/", "privacy/"]) {
+      await loadPage("/" + path);
+      record(
+        path + " mobile content and navigation",
+        !!doc().querySelector("h1") &&
+          doc().documentElement.scrollWidth <=
+            doc().documentElement.clientWidth + 1 &&
+          doc().querySelector(".site-footer").querySelectorAll("a").length >= 4,
+      );
+    }
+    await loadPage();
+    result.overall = result.checks.every((v) => v[1]) ? "PASS" : "FAIL";
+  } catch (e) {
+    result.overall = "ERROR: " + e.message;
+  }
+  document.body.classList.remove("testing");
+  log.textContent = JSON.stringify(result);
+  console.log(log.textContent);
+}
+document.getElementById("run").onclick = () => {
+  document.getElementById("run").disabled = true;
+  run();
+};
+document.getElementById("mobile").onclick = async () => {
+  iframe.width = 390;
+  iframe.height = 844;
+  await loadPage();
+  iframe.scrollIntoView({ block: "start" });
+};
+document.getElementById("mobileResult").onclick = async () => {
+  iframe.width = 390;
+  iframe.height = 844;
+  await loadPage();
+  doc().querySelector("[data-sample]").click();
+  await outcome();
+  iframe.scrollIntoView({ block: "start" });
+};

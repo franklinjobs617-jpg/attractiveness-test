@@ -100,16 +100,13 @@ function comparison(before, after) {
     recommendation.textContent = "Use the " + clearer + " photo to measure.";
     advice.textContent = previousClear
       ? after.data.quality.text
-      : "The latest photo cleared the earlier quality warning: " +
-        before.data.quality.label.toLowerCase() +
-        ".";
+      : "The latest photo passed the quality check.";
   } else if (previousClear) {
-    recommendation.textContent = "Both photos are clear enough to measure.";
-    advice.textContent =
-      "For your next comparison, keep the distance and expression the same and change one thing at a time.";
+    recommendation.textContent = "Use either photo for measurement.";
+    advice.textContent = "Both photos passed the quality check.";
   } else {
-    recommendation.textContent = "Take a clearer comparison photo.";
-    advice.textContent = after.data.quality.text;
+    recommendation.textContent = after.data.quality.text;
+    advice.textContent = "Both photos have quality warnings.";
   }
   summary.textContent = moved.length
     ? "The largest observable changes were in " + moved.join(", ") + "."
@@ -168,8 +165,12 @@ function render() {
   viewScorecard.hidden = false;
   select("band").textContent = rangeLabel(data);
   select("insight").textContent = data.insight;
-  select("quality-label").textContent = data.quality.label;
-  select("quality-text").textContent = data.quality.text;
+  const qualityLabel = select("quality-label");
+  qualityLabel.textContent = data.quality.label;
+  qualityLabel.hidden = !data.quality.caution;
+  select("quality-text").textContent = data.quality.caution
+    ? data.quality.text
+    : "This photo is clear enough to use for measurement.";
   select("quality").classList.toggle("caution", data.quality.caution);
   const observations = select("observations");
   observations.replaceChildren();

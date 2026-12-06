@@ -316,6 +316,19 @@ async function run() {
             quality: el("quality-label").textContent,
           },
         );
+        const next = el("quality-text");
+        record(
+          name + " " + sample + " shows the action before the readings",
+          el("result-heading").nextElementSibling === next.parentElement &&
+            next.parentElement.firstElementChild === next &&
+            (sample === "studio"
+              ? next.textContent ===
+                  "This photo is clear enough to use for measurement." &&
+                el("quality-label").hidden
+              : next.textContent.includes("soft light source, then retake") &&
+                !el("quality-label").hidden),
+          next.textContent,
+        );
         const art = () =>
           el("result-picture").querySelector("canvas").toDataURL();
         const before = art();
@@ -465,6 +478,13 @@ async function run() {
       );
       emitFile({ name: "studio.webp", blob: studio });
       await outcome();
+      record(
+        name + " both clear photos can be used for measurement",
+        el("compare-recommendation").textContent ===
+          "Use either photo for measurement." &&
+          el("compare-advice").textContent ===
+            "Both photos passed the quality check.",
+      );
       const original = el("band").textContent;
       emitFile({ name: "rotated.png", blob: rotated });
       await outcome();
@@ -538,6 +558,9 @@ async function run() {
           !el("comparison").hidden &&
           el("compare-recommendation").textContent ===
             "Use the latest photo to measure." &&
+          el("compare-summary").parentElement ===
+            el("compare-recommendation").parentElement &&
+          el("compare-summary").textContent.includes("stayed close") &&
           el("compare-portraits").textContent.includes("Original photo") &&
           el("compare-portraits").textContent.includes("Retake") &&
           events("photo_retake_compared").at(-1)?.cleared_warning === true,
@@ -765,6 +788,18 @@ async function run() {
         el("compare-portraits").children.length === 2 &&
           el("compare-portraits").textContent.includes("Sofia in even light") &&
           el("compare-portraits").textContent.includes("Sofia in side light"),
+      );
+      doc().querySelector('[data-sample="sidelight"]').click();
+      await outcome();
+      record(
+        width +
+          "px both flagged photos lead with a specific retake instruction",
+        el("compare-recommendation").textContent.includes(
+          "soft light source, then retake",
+        ) &&
+          el("compare-advice").textContent ===
+            "Both photos have quality warnings.",
+        el("compare-recommendation").textContent,
       );
       for (const link of links) {
         await loadPage(link);

@@ -255,8 +255,12 @@
   <section id="report" class="report" aria-labelledby="result-heading" hidden>
     <div class="wrap">
       <div class="result-title">
-        <div>
+        <div class="result-overview">
           <h2 id="result-heading" tabindex="-1">Your photo scorecard</h2>
+          <div id="quality" class="quality">
+            <strong id="quality-text"></strong>
+            <span id="quality-label" hidden></span>
+          </div>
           <p id="result-sample" class="result-sample" hidden></p>
           <p id="insight" class="report-intro"></p>
         </div>
@@ -267,9 +271,6 @@
             Symmetry and proportions measured from this photo.
           </p>
         </div>
-      </div>
-      <div id="quality" class="quality">
-        <strong id="quality-label"></strong><span id="quality-text"></span>
       </div>
       <div class="report-grid">
         <figure id="report-figure">
@@ -321,6 +322,7 @@
         <div class="comparison-takeaway">
           <h4 id="compare-recommendation"></h4>
           <p id="compare-advice"></p>
+          <p id="compare-summary"></p>
         </div>
         <div class="comparison-actions">
           <button id="compare-next" type="button" class="button primary">
@@ -334,7 +336,6 @@
             >Try another sample</a
           >
         </div>
-        <p id="compare-summary"></p>
         <p class="compare-interpretation">
           Each range shows how the geometry score varies between two crops of
           that photo. The quality labels reflect the lighting, pose and clarity

@@ -242,25 +242,25 @@ export function inspectQuality(passes, { lightDifference, tilt, turn }) {
   if (shadow)
     quality = {
       label: "Strong side shadow",
-      text: "Face a window or another soft light source and compare again.",
+      text: "Face a window or another soft light source, then retake the photo.",
       caution: true,
     };
   else if (turned)
     quality = {
       label: "Face slightly turned",
-      text: "Look straight at the lens with both cheeks visible before comparing.",
+      text: "Look straight at the lens with both cheeks visible, then retake the photo.",
       caution: true,
     };
   else if (rotated)
     quality = {
       label: "Camera tilt corrected",
-      text: "Try a more level shot to check the reading.",
+      text: "Hold the camera level at eye height and retake the photo.",
       caution: true,
     };
   else if (variable)
     quality = {
       label: "Readings vary between crops",
-      text: "Try a clearer, front-facing shot with room around the chin and cheeks.",
+      text: "Retake a clear, front-facing photo with room around your chin and cheeks.",
       caution: true,
     };
 

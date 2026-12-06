@@ -76,6 +76,41 @@ function showMessage(element, text, error = false) {
 const rangeLabel = ({ low, high }) =>
   low === high ? low.toFixed(1) : low.toFixed(1) + "–" + high.toFixed(1);
 
+const metricTips = {
+  symmetry: "For a repeat reading, face the camera straight on so both sides are equally visible.",
+  spacing: "Keep the camera at eye level and at the same distance for comparisons.",
+  proportion: "Keep your lips relaxed and leave your whole chin in the frame.",
+};
+
+function measurementDetails(metric, index, expanded) {
+  const detail = document.createElement("div");
+  detail.className = "measurement-details";
+  detail.id = "metric-detail-" + index;
+  detail.hidden = !expanded;
+  const explanation = document.createElement("p");
+  explanation.textContent = metric.text;
+  const readings = document.createElement("dl");
+  for (const [label, value] of [
+    ["First crop", describeValue(metric.id, metric.value)],
+    ["Second crop", describeValue(metric.id, metric.alternateValue)],
+    ["Formula reference", describeValue(metric.id, metric.target)],
+    ["Score weight", Math.round(metric.weight * 100) + "%"],
+  ]) {
+    const row = document.createElement("div");
+    const term = document.createElement("dt");
+    const reading = document.createElement("dd");
+    term.textContent = label;
+    reading.textContent = value;
+    row.append(term, reading);
+    readings.append(row);
+  }
+  const tip = document.createElement("p");
+  tip.className = "measurement-tip";
+  tip.textContent = metricTips[metric.id];
+  detail.append(explanation, readings, tip);
+  return detail;
+}
+
 function comparison(before, after) {
   const summary = select("compare-summary"),
     figures = select("compare-portraits"),
@@ -173,6 +208,7 @@ function render() {
     results.length === 2 ? "#compare-heading" : "#result-heading";
   viewScorecard.hidden = false;
   select("band").textContent = rangeLabel(data);
+  select("result-landmarks").textContent = data.landmarks.length + " landmarks";
   select("insight").textContent = data.insight;
   const qualityLabel = select("quality-label");
   qualityLabel.textContent = data.quality.label;
@@ -212,13 +248,10 @@ function render() {
     const item = document.createElement("li"),
       button = document.createElement("button");
     const name = document.createElement("span"),
-      reading = document.createElement("strong"),
-      detail = document.createElement("p");
+      reading = document.createElement("strong");
+    const detail = measurementDetails(metric, i, i === active);
     name.textContent = metric.label;
     reading.textContent = describeValue(metric.id, metric.value);
-    detail.textContent = metric.text;
-    detail.id = "metric-detail-" + i;
-    detail.hidden = i !== active;
     button.type = "button";
     button.setAttribute("aria-expanded", String(i === active));
     button.setAttribute("aria-controls", detail.id);

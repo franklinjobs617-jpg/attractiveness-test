@@ -275,10 +275,13 @@ export function makeScorecard(
   const scores = passes.map(blend);
   const low = Math.max(1, Math.floor(Math.min(...scores) * 2) / 2);
   const high = Math.min(10, Math.ceil(Math.max(...scores) * 2) / 2);
-  const metrics = passes[0].map(({ id, label, value, lines }, i) => ({
+  const metrics = passes[0].map(({ id, label, value, lines, target }, i) => ({
     id,
     label,
     value,
+    target,
+    alternateValue: passes[1][i].value,
+    weight: weights[i],
     lines,
     text: metricText[id],
     spread: Math.abs(passes[1][i].value - value),

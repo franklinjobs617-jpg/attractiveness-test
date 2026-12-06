@@ -178,7 +178,7 @@ export function measureFace(points) {
   return [
     {
       id: "symmetry",
-      label: "Left–right balance",
+      label: "Left–right difference",
       value: error,
       target: 0,
       score: clamp(1 - error / 0.3),

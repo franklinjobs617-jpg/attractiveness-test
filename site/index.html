@@ -4,9 +4,9 @@
       <div class="hero-copy">
         <h1 id="title">Attractiveness <em>Test</em></h1>
         <p class="lede">
-          Want to see what your selfie shows? Check the photo, get an
-          explainable face score, and compare a retake if the lighting or angle
-          gets in the way.
+          Use a selfie to see a face score based on symmetry and proportions.
+          Open any measurement to see where it comes from, and compare a retake
+          if the light or angle gets in the way.
         </p>
         <div id="upload" class="upload">
           <div class="start-actions">
@@ -20,20 +20,28 @@
                 aria-describedby="file-help"
             /></label>
             <button
+              class="text-button hero-camera"
+              id="open-camera"
               type="button"
-              class="button secondary"
-              id="try-hero-sample"
-              data-sample="{{HERO_ID}}"
-              data-label="{{HERO_LABEL}}"
+              hidden
             >
-              Try a sample
+              Use camera
             </button>
           </div>
           <p id="file-help" class="file-help">
             <span class="drag-copy">Drag a portrait here · </span>JPG, PNG or
             WebP · up to 10 MB
           </p>
-          <p id="feedback" role="status" tabindex="-1"></p>
+          <div class="hero-feedback">
+            <p id="feedback" role="status" tabindex="-1"></p>
+            <a
+              id="view-scorecard"
+              class="text-link"
+              href="#result-heading"
+              hidden
+              >View scorecard</a
+            >
+          </div>
           <noscript
             ><p>
               Enable JavaScript to test a photo. Read the examples and method
@@ -79,11 +87,6 @@
             <p id="retake-feedback" role="status" tabindex="-1"></p>
           </div>
         </section>
-        <div class="hero-links">
-          <button class="text-button" id="open-camera" type="button" hidden>
-            Use camera</button
-          ><a href="#report-preview" class="text-link">See a sample report</a>
-        </div>
         <div class="tool-terms">
           <span class="lock" aria-hidden="true"></span
           ><span
@@ -91,6 +94,15 @@
             <a href="/privacy/">Photos stay on your device</a></span
           >
         </div>
+        <section
+          class="hero-samples"
+          id="try-samples"
+          aria-labelledby="try-samples-title"
+        >
+          <h2 id="try-samples-title" tabindex="-1">Try a sample</h2>
+          <p>Choose a portrait to see its scorecard.</p>
+          <div class="sample-photo-row">{{QUICK_SAMPLES}}</div>
+        </section>
       </div>
       <figure
         class="portrait-study"
@@ -108,7 +120,7 @@
           <div
             class="study-people"
             role="group"
-            aria-label="Choose a sample portrait"
+            aria-label="Choose a lighting example"
           >
             {{HERO_CHOICES}}
           </div>
@@ -162,7 +174,7 @@
             id="measure-hero-pair"
             data-sample="hero-pair"
           >
-            <span>Measure both photos</span><span aria-hidden="true">→</span>
+            <span>Compare both photos</span><span aria-hidden="true">→</span>
           </button>
           <button type="button" id="show-landmarks" hidden>
             Show landmarks
@@ -245,11 +257,15 @@
       <div class="result-title">
         <div>
           <h2 id="result-heading" tabindex="-1">Your photo scorecard</h2>
+          <p id="result-sample" class="result-sample" hidden></p>
           <p id="insight" class="report-intro"></p>
         </div>
         <div class="score-summary">
-          <span>Face balance range</span><strong id="band"></strong
+          <span>Face geometry score</span><strong id="band"></strong
           ><small> / 10</small>
+          <p class="score-meaning">
+            Symmetry and proportions measured from this photo.
+          </p>
         </div>
       </div>
       <div id="quality" class="quality">
@@ -284,11 +300,17 @@
         <button id="replace" type="button" class="button primary">
           Compare another photo
         </button>
+        <a
+          id="another-sample"
+          class="text-link"
+          href="#try-samples-title"
+          hidden
+          >Try another sample</a
+        >
         <button id="remove" type="button" class="button secondary">
           Clear results
         </button>
       </div>
-      <p id="compare-feedback" role="status" tabindex="-1"></p>
       <section
         id="comparison"
         class="comparison"
@@ -299,6 +321,18 @@
         <div class="comparison-takeaway">
           <h4 id="compare-recommendation"></h4>
           <p id="compare-advice"></p>
+        </div>
+        <div class="comparison-actions">
+          <button id="compare-next" type="button" class="button primary">
+            Compare another photo
+          </button>
+          <a
+            id="compare-samples"
+            class="text-link"
+            href="#try-samples-title"
+            hidden
+            >Try another sample</a
+          >
         </div>
         <p id="compare-summary"></p>
         <p class="compare-interpretation">
@@ -321,6 +355,7 @@
           <tbody id="compare-metrics"></tbody>
         </table>
       </section>
+      <p id="compare-feedback" role="status" tabindex="-1"></p>
     </div>
   </section>
 
@@ -331,7 +366,7 @@
   >
     <div class="section-heading report-preview-heading">
       <div>
-        <h2 id="report-preview-title">Go beyond the number.</h2>
+        <h2 id="report-preview-title">What a scorecard shows</h2>
         <p>
           A complete sample scorecard shows what was measured, how to read it
           and what to try next.
@@ -359,7 +394,7 @@
         </figure>
         <dl>
           <div>
-            <dt>Left–right offset</dt>
+            <dt>Left–right difference</dt>
             <dd>{{STUDIO_SYMMETRY}}</dd>
           </div>
           <div>

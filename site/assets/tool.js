@@ -19,6 +19,7 @@ let visionQueue = Promise.resolve();
 const photoCheck = select("photo-check");
 const checkActions = select("photo-check-actions");
 const retakeFeedback = select("retake-feedback");
+const viewScorecard = select("view-scorecard");
 let photoFailed = false;
 let pickerRoute = "initial";
 let pendingPhoto;
@@ -149,8 +150,22 @@ function comparison(before, after) {
 function render() {
   const latest = results.at(-1);
   const { data, canvas, kind, label } = latest;
-  select("result-heading").textContent =
-    kind === "sample" ? "Sample scorecard" : "Your photo scorecard";
+  const isSample = kind === "sample";
+  select("result-heading").textContent = isSample
+    ? "Sample scorecard"
+    : "Your photo scorecard";
+  const identity = select("result-sample");
+  identity.hidden = !isSample || !label;
+  identity.textContent = isSample && label ? "Sample portrait · " + label : "";
+  for (const id of ["replace", "compare-next"])
+    select(id).textContent = isSample
+      ? "Test my photo"
+      : "Compare another photo";
+  for (const id of ["another-sample", "compare-samples"])
+    select(id).hidden = !isSample;
+  viewScorecard.href =
+    results.length === 2 ? "#compare-heading" : "#result-heading";
+  viewScorecard.hidden = false;
   select("band").textContent = rangeLabel(data);
   select("insight").textContent = data.insight;
   select("quality-label").textContent = data.quality.label;
@@ -256,8 +271,10 @@ function showPhotoCheck(candidate) {
 }
 
 function setBusy(busy) {
-  if (busy) drop.setAttribute("aria-busy", "true");
-  else drop.removeAttribute("aria-busy");
+  if (busy) {
+    drop.setAttribute("aria-busy", "true");
+    viewScorecard.hidden = true;
+  } else drop.removeAttribute("aria-busy");
   checkActions.disabled = busy;
 }
 
@@ -505,9 +522,14 @@ select("remove").addEventListener("click", () => {
   ])
     select(id).textContent = "";
   showMessage(compareFeedback, "");
+  viewScorecard.hidden = true;
   report.hidden = true;
   showMessage(feedback, "Results cleared. You can choose another photo.");
   input.focus({ preventScroll: true });
   drop.scrollIntoView({ block: "center" });
 });
-select("replace").addEventListener("click", () => chooseFrom("compare"));
+for (const id of ["replace", "compare-next"]) {
+  select(id).addEventListener("click", () => {
+    chooseFrom(results.at(-1)?.kind === "sample" ? "initial" : "compare");
+  });
+}

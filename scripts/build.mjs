@@ -133,9 +133,23 @@ const heroChoices = [featured, samples.studio]
       `<button type="button" data-portrait="${escapeText(item.id)}" data-person="${escapeText(item.label)}" data-shadow="${escapeText(item.shadow)}" data-pair="${escapeText(item.pair)}" data-score="${band(item)}" data-symmetry="${escapeText(item.symmetry)}" data-spacing="${escapeText(item.spacing)}" data-proportion="${escapeText(item.proportion)}" aria-pressed="${index === 0}" disabled>${escapeText(item.label)}</button>`,
   )
   .join("");
+const quickSamples = [
+  [featured.id, featured],
+  [samples.studio.id, samples.studio],
+  ["maya", samples.portraits.maya],
+  ["kai", samples.portraits.kai],
+]
+  .map(
+    ([id, item]) => `
+  <button type="button" class="sample-photo" data-sample="${escapeText(id)}" data-label="${escapeText(item.label)}" aria-label="Try ${escapeText(item.label)} sample">
+    <img src="/assets/${escapeText(id)}.webp" width="64" height="64" decoding="async" alt="">
+    <span>${escapeText(item.label)}</span>
+  </button>`,
+  )
+  .join("");
 const referenceValues = [
   {
-    label: "Left–right offset",
+    label: "Left–right difference",
     observed: samples.studio.symmetry,
     reference: "0%",
     extent: 30,
@@ -210,7 +224,7 @@ for (const [route, file, title, description] of routes) {
     FAQ: faqHtml,
     REFERENCE_ROWS: referenceRows,
     HERO_ID: escapeText(featured.id),
-    HERO_LABEL: escapeText(featured.label),
+    QUICK_SAMPLES: quickSamples,
     HERO_CHOICES: heroChoices,
     HERO_BAND: band(featured),
     HERO_SYMMETRY: featured.symmetry,

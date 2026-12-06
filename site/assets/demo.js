@@ -73,7 +73,7 @@ const studyImages = [
   panel.querySelector(".study-original"),
   panel.querySelector(".study-shadow"),
 ];
-const singleSample = document.querySelector("#try-hero-sample");
+const sampleButtons = document.querySelectorAll(".sample-photo");
 const pairSample = document.querySelector("#measure-hero-pair");
 const explanation = document.querySelector("#scan-description");
 const viewButtons = [...panel.querySelectorAll("[data-lens]")];
@@ -240,8 +240,6 @@ async function enable() {
       button.querySelector("strong").textContent =
         choice.dataset[button.dataset.lens];
     });
-    singleSample.dataset.sample = portrait;
-    singleSample.dataset.label = person;
     pairSample.dataset.sample = pair;
     resetLens();
     cancelAnimationFrame(frame);
@@ -345,7 +343,7 @@ async function enable() {
     lightingSlider.focus({ preventScroll: true });
   });
   replay.addEventListener("click", playLandmarks);
-  for (const control of [lightingSlider, singleSample, pairSample]) {
+  for (const control of [lightingSlider, pairSample, ...sampleButtons]) {
     control.addEventListener("pointerdown", stopDemo);
     control.addEventListener("focus", stopDemo);
   }

@@ -223,7 +223,7 @@ async function run() {
         );
         if (width === 1280) {
           await wait(
-            () => el("try-hero-sample").dataset.sample === "studio",
+            () => el("measure-hero-pair").dataset.sample === "pair",
             "automatic switch to Sofia",
           );
           record(
@@ -237,7 +237,7 @@ async function run() {
       }
       doc().querySelector('[data-portrait="atlas"]').click();
       await wait(
-        () => el("try-hero-sample").dataset.sample === "atlas",
+        () => el("measure-hero-pair").dataset.sample === "hero-pair",
         "return to Arun",
       );
       record(
@@ -386,7 +386,7 @@ async function run() {
           '[aria-expanded="true"]',
         )?.textContent;
         const names = {
-          symmetry: "Left–right balance",
+          symmetry: "Left–right difference",
           spacing: "Eye spacing",
           proportion: "Lower-face proportion",
         };
@@ -650,10 +650,46 @@ async function run() {
         width + "px all three free tools have separate URLs",
         new Set(links).size === 3,
       );
+      const starters = [
+        ...doc().querySelectorAll("#try-samples .sample-photo"),
+      ];
+      await wait(
+        () =>
+          starters.every(
+            (button) => button.querySelector("img").naturalWidth > 0,
+          ),
+        "quick sample portraits load",
+      );
+      record(
+        width + "px four directly visible sample portraits",
+        starters.length === 4 &&
+          new Set(starters.map((button) => button.dataset.sample)).size === 4 &&
+          starters.every(
+            (button) =>
+              button.getBoundingClientRect().bottom <= Number(iframe.height),
+          ),
+      );
+      for (const button of starters.filter((button) =>
+        ["maya", "kai"].includes(button.dataset.sample),
+      )) {
+        button.click();
+        await outcome();
+        record(
+          width +
+            "px selects sample " +
+            button.dataset.label +
+            " with its own scorecard",
+          el("result-sample").textContent.endsWith(button.dataset.label) &&
+            el("replace").textContent === "Test my photo" &&
+            !el("another-sample").hidden &&
+            el("view-scorecard").hash === "#result-heading" &&
+            !el("view-scorecard").hidden,
+        );
+      }
       await wait(() => !el("show-landmarks").hidden, "sample data loaded");
       doc().querySelector('[data-portrait="atlas"]').click();
       await wait(
-        () => el("try-hero-sample").dataset.sample === "atlas",
+        () => el("measure-hero-pair").dataset.sample === "hero-pair",
         "select Arun",
       );
       const heroReadings = [
@@ -682,15 +718,37 @@ async function run() {
           el("compare-advice").textContent.includes("soft light"),
         el("compare-portraits").textContent,
       );
+      const compareAction = el("compare-next").getBoundingClientRect();
+      record(
+        width + "px sample comparison shows a contextual next action",
+        el("compare-next").textContent === "Test my photo" &&
+          compareAction.top >= 0 &&
+          compareAction.bottom <= Number(iframe.height) &&
+          !el("compare-samples").hidden &&
+          el("view-scorecard").hash === "#compare-heading",
+        Math.round(compareAction.top),
+      );
+      el("compare-next").click();
+      emitFile({ name: "from-sample.webp", blob: sideLight });
+      await wait(
+        () => !el("photo-check").hidden && !el("photo-check-actions").disabled,
+        "photo from sample opens photo check",
+      );
+      record(
+        width + "px sample to own photo checks quality before scoring",
+        el("photo-check-title").textContent === "Strong side shadow" &&
+          el("view-scorecard").hidden,
+      );
+      el("discard-photo").click();
       doc().querySelector('[data-portrait="studio"]').click();
       await wait(
-        () => el("try-hero-sample").dataset.sample === "studio",
+        () => el("measure-hero-pair").dataset.sample === "pair",
         "select Sofia",
       );
       const studioReadings = [
         ...doc().querySelectorAll("[data-lens] strong"),
       ].map((value) => value.textContent);
-      el("try-hero-sample").click();
+      doc().querySelector('.sample-photo[data-sample="studio"]').click();
       await outcome();
       record(
         width + "px Sofia sample matches live readings",

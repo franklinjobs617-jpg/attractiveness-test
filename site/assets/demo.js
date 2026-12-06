@@ -77,6 +77,14 @@ const sampleButtons = document.querySelectorAll(".sample-photo");
 const pairSample = document.querySelector("#measure-hero-pair");
 const explanation = document.querySelector("#scan-description");
 const viewButtons = [...panel.querySelectorAll("[data-lens]")];
+const steps = [...panel.querySelectorAll("[data-walkthrough]")];
+const walkTitle = document.querySelector("#walkthrough-title");
+const walkNote = document.querySelector("#walkthrough-note");
+const stories = [
+  ["Strong side shadow", "One side of the face is hard to see."],
+  ["Turn toward soft light", "Face a window, keep the phone at eye level and retake."],
+  ["Use the evenly lit photo", "Both eyes, the nose and the chin are easy to see."],
+];
 const lensNotes = {
   symmetry:
     "Follow the centerline and the pairs across the brows, nose, mouth and jaw.",
@@ -151,7 +159,7 @@ async function enable() {
   const loaded = new Map();
   let current = portraits[0];
   let selection = 0;
-  let demoRun = 0;
+  let timer;
   let demoPlaying = false;
   let hasStarted = false;
   let points, metrics;
@@ -196,22 +204,40 @@ async function enable() {
 
   function mode(view) {
     panel.dataset.view = view;
-    canvas.hidden = view === "lighting";
-    lightingSlider.hidden = view === "measurements";
-    showLighting.hidden = view !== "measurements";
+    canvas.hidden = view !== "measurements";
+    lightingSlider.hidden = view !== "lighting";
+    showLighting.hidden = view === "lighting";
+    if (view === "lighting")
+      steps.forEach((step) => step.setAttribute("aria-pressed", "false"));
+  }
+
+  function showStep(index, animate = false) {
+    const [title, note] = stories[index];
+    walkTitle.textContent = title;
+    walkNote.textContent = note;
+    panel.dataset.step = String(index);
+    steps.forEach((step, i) =>
+      step.setAttribute("aria-pressed", String(i === index)),
+    );
+    cancelAnimationFrame(frame);
+    mode(index === 2 ? "measurements" : "walkthrough");
+    setLighting(index === 0 ? 100 : 0, false);
+    if (index !== 2) return;
+    if (!animate || reduced.matches) return draw(points, 1);
+    const start = performance.now();
+    function tick(now) {
+      const progress = Math.min(1, (now - start) / 850);
+      draw(points, progress);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
   }
 
   function stopDemo() {
     hasStarted = true;
-    ++demoRun;
-    ++selection;
+    clearTimeout(timer);
     demoPlaying = false;
-    motion.textContent = "Play demo";
-    if (panel.dataset.view === "demo") {
-      mode("lighting");
-      setLighting(lightingSlider.value);
-      draw(points, 1);
-    }
+    motion.textContent = "Play walkthrough";
   }
 
   async function selectPortrait(choice) {
@@ -236,55 +262,30 @@ async function enable() {
       button.setAttribute("aria-pressed", String(button === choice)),
     );
     document.querySelector("#study-band").textContent = choice.dataset.score;
+    document.querySelector("#walkthrough-band").textContent = choice.dataset.score + " / 10";
     viewButtons.forEach((button) => {
-      button.querySelector("strong").textContent =
-        choice.dataset[button.dataset.lens];
+      const lens = button.dataset.lens;
+      button.querySelector("strong").textContent = choice.dataset[lens];
+      document.querySelector("#walkthrough-" + lens).textContent = choice.dataset[lens];
     });
     pairSample.dataset.sample = pair;
     resetLens();
     cancelAnimationFrame(frame);
-    mode("lighting");
-    setLighting(56);
-    draw(points, 1);
+    showStep(2);
     return true;
   }
 
-  function sweep(run) {
-    const start = performance.now();
-    return new Promise((done) => {
-      function tick(now) {
-        if (demoRun !== run) return done();
-        const progress = Math.min(1, (now - start) / 2950);
-        const travel = Math.sin(progress * 2 * Math.PI);
-        setLighting(Math.round((56 - 38 * travel) / 2) * 2, false);
-        draw(points, Math.max(0, (progress - 0.13) / 0.6));
-        if (progress < 1) requestAnimationFrame(tick);
-        else done();
-      }
-      requestAnimationFrame(tick);
-    });
-  }
-
-  async function playDemo() {
+  function playDemo() {
     if (demoPlaying || reduced.matches) return;
     hasStarted = true;
     demoPlaying = true;
-    const run = ++demoRun;
-    motion.textContent = "Pause demo";
-    cancelAnimationFrame(frame);
-    try {
-      for (const choice of [
-        current,
-        ...portraits.filter((button) => button !== current),
-      ]) {
-        if (!(await selectPortrait(choice)) || demoRun !== run) return;
-        mode("demo");
-        await sweep(run);
-        if (demoRun !== run) return;
-      }
-    } finally {
-      if (demoRun === run) stopDemo();
+    motion.textContent = "Pause walkthrough";
+    function advance(index) {
+      showStep(index, true);
+      if (index === 2) stopDemo();
+      else timer = setTimeout(() => advance(index + 1), index === 0 ? 1750 : 2300);
     }
+    advance(0);
   }
 
   function playLandmarks() {
@@ -307,15 +308,20 @@ async function enable() {
   await selectPortrait(current);
   replay.hidden = false;
   motion.hidden = reduced.matches;
-  motion.textContent = "Play demo";
+  steps[0].parentElement.hidden = false;
+  for (const step of steps)
+    step.addEventListener("click", () => {
+      stopDemo();
+      showStep(Number(step.dataset.walkthrough));
+    });
   portraits.forEach((button) => {
     button.disabled = false;
     button.addEventListener("click", () => {
       stopDemo();
       if (button === current) {
-        mode("lighting");
+        ++selection;
         resetLens();
-        cancelAnimationFrame(frame);
+        showStep(2);
         return;
       }
       selectPortrait(button).catch(() => {
@@ -337,8 +343,12 @@ async function enable() {
     });
   }
   showLighting.addEventListener("click", () => {
+    stopDemo();
     cancelAnimationFrame(frame);
     mode("lighting");
+    setLighting(50);
+    walkTitle.textContent = "Compare the lighting";
+    walkNote.textContent = "Drag across the portrait to reveal the shadow.";
     resetLens();
     lightingSlider.focus({ preventScroll: true });
   });
@@ -349,7 +359,7 @@ async function enable() {
   }
   motion.addEventListener("click", () => {
     if (demoPlaying) stopDemo();
-    else playDemo().catch(stopDemo);
+    else playDemo();
   });
   reduced.addEventListener("change", () => {
     stopDemo();
@@ -370,7 +380,7 @@ async function enable() {
       if (!entry.isIntersecting) {
         if (demoPlaying) stopDemo();
       } else if (!hasStarted && !reduced.matches && !document.hidden) {
-        playDemo().catch(stopDemo);
+        playDemo();
       }
     },
     { threshold: 0.3 },

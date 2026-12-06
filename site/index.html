@@ -4,9 +4,9 @@
       <div class="hero-copy">
         <h1 id="title">Attractiveness <em>Test</em></h1>
         <p class="lede">
-          Use a selfie to see a face score based on symmetry and proportions.
-          Open any measurement to see where it comes from, and compare a retake
-          if the light or angle gets in the way.
+          Use one selfie to measure facial symmetry, eye spacing and lower-face
+          proportions. Get a scorecard that shows what we measured and how to
+          take a clearer photo if you need to.
         </p>
         <div id="upload" class="upload">
           <div class="start-actions">
@@ -15,7 +15,7 @@
               photo<input
                 id="photo"
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
                 aria-label="Choose a photo"
                 aria-describedby="file-help"
             /></label>
@@ -30,7 +30,7 @@
           </div>
           <p id="file-help" class="file-help">
             <span class="drag-copy">Drag a portrait here · </span>JPG, PNG or
-            WebP · up to 10 MB
+            WebP · up to 10 MB<br />HEIC on compatible browsers
           </p>
           <div class="hero-feedback">
             <p id="feedback" role="status" tabindex="-1"></p>
@@ -108,23 +108,30 @@
         class="portrait-study"
         aria-labelledby="scan-title"
         data-demo="{{HERO_ID}}"
-        data-view="lighting"
+        data-view="measurements"
       >
         <figcaption class="study-heading">
-          <strong id="scan-title">Same face. Different light.</strong>
+          <strong id="scan-title">See a sample scorecard</strong>
           <button class="study-motion" type="button" id="study-motion" hidden>
-            Pause demo
+            Play walkthrough
           </button>
         </figcaption>
-        <div class="study-selector">
-          <div
-            class="study-people"
-            role="group"
-            aria-label="Choose a lighting example"
-          >
-            {{HERO_CHOICES}}
+        <div class="walkthrough-preview">
+          <div class="walkthrough-message">
+            <strong id="walkthrough-title">Use the evenly lit photo</strong>
+            <p id="walkthrough-note">Both eyes, the nose and the chin are easy to see.</p>
           </div>
-          <span>Drag to compare</span>
+          <dl aria-label="Preview of the evenly lit photo’s scorecard">
+            <div><dt>Geometry score in even light</dt><dd id="walkthrough-band">{{HERO_BAND}} / 10</dd></div>
+            <div><dt>Left–right difference</dt><dd id="walkthrough-symmetry">{{HERO_SYMMETRY}}</dd></div>
+            <div><dt>Eye spacing</dt><dd id="walkthrough-spacing">{{HERO_SPACING}}</dd></div>
+            <div><dt>Lower-face share</dt><dd id="walkthrough-proportion">{{HERO_PROPORTION}}</dd></div>
+          </dl>
+        </div>
+        <div class="walkthrough-controls" role="group" aria-label="Walkthrough steps" hidden>
+          <button type="button" data-walkthrough="0" aria-pressed="false">Check photo</button>
+          <button type="button" data-walkthrough="1" aria-pressed="false">Retake</button>
+          <button type="button" data-walkthrough="2" aria-pressed="true">Read result</button>
         </div>
         <p id="portrait-status" class="sr-only" role="status"></p>
         <div class="study-stage" id="scan-stage">
@@ -161,11 +168,21 @@
             min="0"
             max="100"
             step="2"
-            value="56"
+            value="0"
             aria-label="Reveal the side-lit portrait"
-            aria-valuetext="56% side light shown"
+            aria-valuetext="0% side light shown"
             disabled
           />
+        </div>
+        <div class="study-selector">
+          <div
+            class="study-people"
+            role="group"
+            aria-label="Choose a lighting example"
+          >
+            {{HERO_CHOICES}}
+          </div>
+          <span>Generated sample portraits</span>
         </div>
         <div class="study-actions">
           <button
@@ -174,13 +191,13 @@
             id="measure-hero-pair"
             data-sample="hero-pair"
           >
-            <span>Compare both photos</span><span aria-hidden="true">→</span>
+            Run this photo comparison
           </button>
           <button type="button" id="show-landmarks" hidden>
             Show landmarks
           </button>
           <button type="button" id="show-lighting" hidden>
-            Return to lighting
+            Drag to compare light
           </button>
         </div>
         <details class="study-details">
@@ -250,10 +267,61 @@
     <button id="capture-photo" class="button primary" type="button" disabled>
       Take photo and test
     </button>
+    <button id="camera-file" class="button secondary" type="button" hidden>
+      Choose a photo instead
+    </button>
   </dialog>
 
   <section id="report" class="report" aria-labelledby="result-heading" hidden>
     <div class="wrap">
+      <section
+        id="comparison"
+        class="comparison"
+        aria-labelledby="compare-heading"
+        hidden
+      >
+        <h2 id="compare-heading" tabindex="-1">Compare two photos</h2>
+        <div class="comparison-takeaway">
+          <h3 id="compare-recommendation"></h3>
+          <p id="compare-advice"></p>
+          <p id="compare-summary"></p>
+        </div>
+        <table>
+          <caption class="sr-only">
+            Measurements from both portraits
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Measurement</th>
+              <th scope="col">Previous</th>
+              <th scope="col">Latest</th>
+              <th scope="col">Change</th>
+            </tr>
+          </thead>
+          <tbody id="compare-metrics"></tbody>
+        </table>
+        <div class="comparison-actions">
+          <button id="compare-next" type="button" class="button primary">
+            Compare another photo
+          </button>
+          <a
+            id="compare-samples"
+            class="text-link"
+            href="#try-samples-title"
+            hidden
+            >Try another sample</a
+          >
+          <button class="button secondary" type="button" data-open-profile hidden>Compare for a profile</button>
+        </div>
+        <p id="compare-feedback" role="status" tabindex="-1"></p>
+        <div id="compare-portraits" class="compare-portraits"></div>
+        <p class="compare-interpretation">
+          Each range comes from two crops of one photo. A change is marked
+          when it exceeds the differences between crops and the minimum
+          comparison threshold.
+          <a class="text-link" href="/method/">See the comparison method</a>
+        </p>
+      </section>
       <div class="result-title">
         <div class="result-overview">
           <h2 id="result-heading" tabindex="-1">Your photo scorecard</h2>
@@ -312,53 +380,57 @@
           Clear results
         </button>
       </div>
-      <section
-        id="comparison"
-        class="comparison"
-        aria-labelledby="compare-heading"
-        hidden
-      >
-        <h3 id="compare-heading" tabindex="-1">Compare two photos</h3>
-        <div class="comparison-takeaway">
-          <h4 id="compare-recommendation"></h4>
-          <p id="compare-advice"></p>
-          <p id="compare-summary"></p>
+      <section class="result-followup" id="result-followup" aria-labelledby="result-followup-title">
+        <div>
+          <h3 id="result-followup-title">Choosing a profile photo?</h3>
+          <p>Compare how easy each photo is to recognize, how your expression reads and what’s visible behind you.</p>
         </div>
-        <div class="comparison-actions">
-          <button id="compare-next" type="button" class="button primary">
-            Compare another photo
-          </button>
-          <a
-            id="compare-samples"
-            class="text-link"
-            href="#try-samples-title"
-            hidden
-            >Try another sample</a
-          >
-        </div>
-        <p class="compare-interpretation">
-          Each range shows how the geometry score varies between two crops of
-          that photo. The quality labels reflect the lighting, pose and clarity
-          checks.
-        </p>
-        <div id="compare-portraits" class="compare-portraits"></div>
-        <table>
-          <caption class="sr-only">
-            Measurements from both portraits
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Measurement</th>
-              <th scope="col">Previous</th>
-              <th scope="col">Latest</th>
-            </tr>
-          </thead>
-          <tbody id="compare-metrics"></tbody>
-        </table>
+        <button class="button secondary" type="button" data-open-profile hidden>Compare for a profile</button>
+        <a class="text-link" href="/guides/read-your-score/">Read your score range</a>
       </section>
-      <p id="compare-feedback" role="status" tabindex="-1"></p>
     </div>
   </section>
+
+  <dialog id="profile-dialog" aria-labelledby="profile-title">
+    <form method="dialog" class="profile-close">
+      <button class="text-button" type="submit" autofocus>Close</button>
+    </form>
+    <h2 id="profile-title">Choose a profile photo</h2>
+    <p>Put two photos side by side. Mark what works for the profile you’re making.</p>
+    <div class="profile-pair">
+      <section class="profile-slot" aria-labelledby="profile-a">
+        <h3 id="profile-a">Photo A</h3>
+        <div class="profile-picture"></div>
+        <label class="button secondary file-button">Choose photo A
+          <input type="file" aria-label="Choose photo A" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" />
+        </label>
+        <p class="profile-file-status" role="status"></p>
+        <fieldset disabled><legend>What works in photo A?</legend>
+          <label><input type="checkbox" /> Face is easy to recognize at thumbnail size</label>
+          <label><input type="checkbox" /> Expression fits the profile</label>
+          <label><input type="checkbox" /> Background keeps the focus on me</label>
+        </fieldset>
+      </section>
+      <section class="profile-slot" aria-labelledby="profile-b">
+        <h3 id="profile-b">Photo B</h3>
+        <div class="profile-picture"></div>
+        <label class="button secondary file-button">Choose photo B
+          <input type="file" aria-label="Choose photo B" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" />
+        </label>
+        <p class="profile-file-status" role="status"></p>
+        <fieldset disabled><legend>What works in photo B?</legend>
+          <label><input type="checkbox" /> Face is easy to recognize at thumbnail size</label>
+          <label><input type="checkbox" /> Expression fits the profile</label>
+          <label><input type="checkbox" /> Background keeps the focus on me</label>
+        </fieldset>
+      </section>
+    </div>
+    <div class="profile-actions">
+      <button class="button primary" id="profile-choice" type="button" disabled>Compare my checks</button>
+      <p id="profile-tip" role="status"></p>
+    </div>
+    <p class="profile-privacy">Photos stay on this device. JPG, PNG or WebP up to 10 MB, plus HEIC on compatible browsers.</p>
+  </dialog>
 
   <section
     class="wrap report-preview"
@@ -567,9 +639,7 @@
           profile, also look for a natural expression and a photo that shows
           something about you.
         </p>
-        <button class="text-button" type="button" data-sample="hero-pair">
-          Try the two-photo comparison
-        </button>
+        <button class="text-button" type="button" data-open-profile hidden>Compare for a profile</button>
       </article>
       <article>
         <h3>Before a haircut</h3>
@@ -616,6 +686,17 @@
         </button>
       </div>
       <div class="case-grid">{{PORTRAIT_CASES}}</div>
+      <article class="failure-example">
+        <img src="/assets/atlas.webp" width="720" height="900" loading="lazy"
+          alt="Cropped sample where both eyes and the nose are out of frame" />
+        <div>
+          <h3>When the crop cuts out facial features</h3>
+          <p>Both eyes and the nose are missing from this crop. Run it to see what the test asks you to do next.</p>
+          <button class="button secondary" type="button" data-sample="tight-crop">Test the cropped sample</button>
+          <p id="sample-rejection" role="status" tabindex="-1"></p>
+          <button class="text-button" type="button" id="recover-sample" data-sample="atlas" hidden>Try the full portrait</button>
+        </div>
+      </article>
     </div>
   </section>
 

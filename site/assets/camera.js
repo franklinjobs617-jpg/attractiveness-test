@@ -1,9 +1,10 @@
-export function setupCamera(onPhoto, retakeOpener) {
+export function setupCamera(onPhoto, retakeOpener, onChooseFile) {
   const opener = document.getElementById("open-camera");
   const dialog = document.getElementById("camera-dialog");
   const video = document.getElementById("camera-video");
   const status = document.getElementById("camera-status");
   const capture = document.getElementById("capture-photo");
+  const chooseFile = document.getElementById("camera-file");
   if (!dialog.showModal) return;
   let request = 0;
   let isRetake = false;
@@ -35,6 +36,8 @@ export function setupCamera(onPhoto, retakeOpener) {
     const attempt = ++request;
     status.textContent = "Starting your camera…";
     video.hidden = false;
+    chooseFile.hidden = true;
+    capture.hidden = false;
     dialog.showModal();
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw Error("No camera API");
@@ -54,10 +57,16 @@ export function setupCamera(onPhoto, retakeOpener) {
       if (!dialog.open || attempt !== request) return;
       release();
       video.hidden = true;
+      capture.hidden = true;
+      chooseFile.hidden = false;
       status.textContent =
-        "The camera is unavailable. Close this window and choose a photo from your device.";
+        "The camera is unavailable. You can still choose a photo from your device.";
     }
   }
+  chooseFile.addEventListener("click", () => {
+    dialog.close();
+    onChooseFile(isRetake);
+  });
   for (const button of [opener, retakeOpener].filter(Boolean)) {
     button.hidden = false;
     button.addEventListener("click", open);

@@ -2,6 +2,7 @@ import { setupCamera } from "./camera.js";
 import { portrait } from "./portrait.js";
 import { readPhoto, inspectPhoto } from "./analysis.js";
 import { PhotoIssue, describeValue } from "./scoring.js";
+import { setupProfileCompare } from "./profile.js";
 
 const select = (id) => document.getElementById(id);
 const drop = select("upload"),
@@ -20,6 +21,8 @@ const photoCheck = select("photo-check");
 const checkActions = select("photo-check-actions");
 const retakeFeedback = select("retake-feedback");
 const viewScorecard = select("view-scorecard");
+const sampleRejection = select("sample-rejection");
+const recoverSample = select("recover-sample");
 let photoFailed = false;
 let pickerRoute = "initial";
 let pendingPhoto;
@@ -82,14 +85,13 @@ function comparison(before, after) {
   select("comparison").hidden = !before;
   if (!before) return;
   const floors = [0.02, 0.08, 0.035];
+  const changed = after.data.metrics.map((next, i) => {
+    const old = before.data.metrics[i];
+    return Math.abs(next.value - old.value) >
+      Math.max(floors[i], next.spread + old.spread);
+  });
   const moved = after.data.metrics
-    .filter((next, i) => {
-      const old = before.data.metrics[i];
-      return (
-        Math.abs(next.value - old.value) >
-        Math.max(floors[i], next.spread + old.spread)
-      );
-    })
+    .filter((_, i) => changed[i])
     .map((metric) => metric.label.toLowerCase());
   const previousClear = !before.data.quality.caution;
   const latestClear = !after.data.quality.caution;
@@ -98,15 +100,15 @@ function comparison(before, after) {
   if (previousClear !== latestClear) {
     const clearer = previousClear ? "previous" : "latest";
     recommendation.textContent = "Use the " + clearer + " photo to measure.";
-    advice.textContent = previousClear
-      ? after.data.quality.text
-      : "The latest photo passed the quality check.";
+    const warning = previousClear ? after.data.quality : before.data.quality;
+    const other = previousClear ? "latest" : "previous";
+    advice.textContent = `It passed the quality check. The ${other} photo was flagged for ${warning.label.toLowerCase()}.`;
   } else if (previousClear) {
     recommendation.textContent = "Use either photo for measurement.";
     advice.textContent = "Both photos passed the quality check.";
   } else {
-    recommendation.textContent = after.data.quality.text;
-    advice.textContent = "Both photos have quality warnings.";
+    recommendation.textContent = "Retake before choosing a photo to measure.";
+    advice.textContent = after.data.quality.text;
   }
   summary.textContent = moved.length
     ? "The largest observable changes were in " + moved.join(", ") + "."
@@ -140,6 +142,10 @@ function comparison(before, after) {
       cell.textContent = describeValue(item.id, item.value);
       row.append(cell);
     }
+    const change = document.createElement("td");
+    change.textContent = changed[i] ? "Changed" : "Close";
+    change.classList.toggle("reading-changed", changed[i]);
+    row.append(change);
     rows.append(row);
   }
 }
@@ -158,8 +164,11 @@ function render() {
     select(id).textContent = isSample
       ? "Test my photo"
       : "Compare another photo";
-  for (const id of ["another-sample", "compare-samples"])
-    select(id).hidden = !isSample;
+  select("compare-samples").hidden = !isSample;
+  const isComparison = results.length === 2;
+  select("replace").hidden = isComparison;
+  select("another-sample").hidden = isComparison || !isSample;
+  select("result-followup").hidden = isComparison;
   viewScorecard.href =
     results.length === 2 ? "#compare-heading" : "#result-heading";
   viewScorecard.hidden = false;
@@ -238,6 +247,17 @@ async function loadSample(name) {
   if (!response.ok) throw new Error("Sample unavailable");
   return response.blob();
 }
+
+async function croppedSample() {
+  const original = await readPhoto(await loadSample("atlas"));
+  const crop = document.createElement("canvas");
+  crop.width = original.width;
+  crop.height = Math.round(original.height * 0.34);
+  crop.getContext("2d").drawImage(original, 0, crop.height - original.height);
+  return new Promise((resolve, reject) =>
+    crop.toBlob((image) => image ? resolve(image) : reject(new Error("Sample unavailable"))),
+  );
+}
 const samplePairs = {
   pair: ["studio", "sidelight"],
   "hero-pair": ["atlas", "atlas-shadow"],
@@ -252,7 +272,9 @@ setupCamera(
   (photo, retake) =>
     start([{ file: () => photo }], "photo", retake ? "retake" : "initial"),
   select("retake-camera"),
+  (retake) => chooseFrom(retake ? "retake" : "initial"),
 );
+setupProfileCompare(() => results);
 
 function clearPhotoCheck() {
   pendingPhoto = undefined;
@@ -312,6 +334,7 @@ function scored(candidate) {
 }
 
 function statusFor(route) {
+  if (route === "sample-rejection") return sampleRejection;
   return route === "compare"
     ? compareFeedback
     : route === "retake"
@@ -327,6 +350,7 @@ async function start(entries, kind, route = "initial") {
   stopWatching();
   for (const element of [feedback, compareFeedback, retakeFeedback])
     showMessage(element, "");
+  if (route === "sample-rejection") recoverSample.hidden = true;
   if (photoFailed && kind === "photo") event("test_retry");
   for (const entry of entries)
     event(kind === "sample" ? "sample_start" : "test_start");
@@ -385,10 +409,12 @@ async function start(entries, kind, route = "initial") {
     if (run !== generation) return;
     const known = error instanceof PhotoIssue;
     if (kind === "photo") photoFailed = true;
+    if (route === "sample-rejection" && known) recoverSample.hidden = false;
     showMessage(
       status,
       known
-        ? error.message
+        ? (route === "sample-rejection" ? "No score for this crop. " : "") +
+          error.message
         : "The analysis could not finish on this device. Check your connection to load the tool, then try again.",
       true,
     );
@@ -456,7 +482,7 @@ document.querySelectorAll("[data-sample]").forEach((button) =>
     const names = samplePairs[sample] ?? [sample];
     start(
       names.map((name) => ({
-        file: () => loadSample(name),
+        file: name === "tight-crop" ? croppedSample : () => loadSample(name),
         label: sampleLabels[name] ?? button.dataset.label,
         group: name.startsWith("atlas")
           ? "atlas"
@@ -466,6 +492,7 @@ document.querySelectorAll("[data-sample]").forEach((button) =>
         metric: button.dataset.metric,
       })),
       "sample",
+      sample === "tight-crop" ? "sample-rejection" : "initial",
     );
   }),
 );

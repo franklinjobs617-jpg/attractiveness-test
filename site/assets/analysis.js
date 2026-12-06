@@ -10,6 +10,7 @@ import {
 
 export const LIMIT = 10 * 1024 * 1024;
 const MODEL_PATH = "/vendor/models";
+const heicBrands = new Set(["heic", "heix", "heim", "heis", "hevc", "hevx", "hevm", "hevs"]);
 let runtimePromise, enginePromise;
 function runtime() {
   if (!runtimePromise)
@@ -57,28 +58,39 @@ export async function readPhoto(file) {
       "file_size",
       "This file is over 10 MB. Export a smaller copy and choose it again.",
     );
-  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const header = await file.slice(0, 128).arrayBuffer();
+  const bytes = new Uint8Array(header);
   const matches = (at, label) =>
     [...label].every((char, i) => bytes[at + i] === char.charCodeAt(0));
+  const heic = matches(4, "ftyp") && isHeic(header);
   if (
     !(
       (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) ||
       (bytes[0] === 137 && matches(1, "PNG")) ||
-      (matches(0, "RIFF") && matches(8, "WEBP"))
+      (matches(0, "RIFF") && matches(8, "WEBP")) ||
+      heic
     )
   ) {
     throw new PhotoIssue(
       "file_type",
-      "Choose a JPG, PNG or WebP image. For an iPhone HEIC photo, export a JPEG first.",
+      "Choose a JPG, PNG or WebP image, or a HEIC photo in a compatible browser.",
     );
   }
-  const url = URL.createObjectURL(file);
+  const image = heic && !/^image\/hei[cf]$/i.test(file.type)
+    ? new Blob([file], { type: "image/heic" })
+    : file;
+  const url = URL.createObjectURL(image);
   try {
     const img = new Image();
     img.src = url;
     try {
       await img.decode();
     } catch {
+      if (heic)
+        throw new PhotoIssue(
+          "heic_decode",
+          "This browser couldn’t open the HEIC photo. Choose a JPEG copy or use the camera.",
+        );
       throw new PhotoIssue(
         "decode",
         "This image could not be opened. Export a fresh JPG or PNG and try again.",
@@ -104,6 +116,18 @@ export async function readPhoto(file) {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+function isHeic(header) {
+  if (header.byteLength < 16) return false;
+  const view = new DataView(header);
+  const brand = (offset) =>
+    String.fromCharCode(...new Uint8Array(header, offset, 4));
+  if (heicBrands.has(brand(8))) return true;
+  const end = Math.min(view.getUint32(0), header.byteLength);
+  for (let offset = 16; offset + 4 <= end; offset += 4)
+    if (heicBrands.has(brand(offset))) return true;
+  return false;
 }
 
 export async function inspectPhoto(canvas) {

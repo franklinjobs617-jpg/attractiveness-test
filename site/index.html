@@ -160,6 +160,9 @@
             disabled
           />
         </div>
+        <div class="scan-progress" aria-hidden="true" hidden>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
         <div class="scan-readout" aria-labelledby="scan-metric">
           <div class="scan-readout-reading">
             <span id="scan-metric">Sample geometry score</span>
@@ -188,10 +191,18 @@
           <button
             type="button"
             class="study-measure"
+            id="open-hero-scorecard"
+            data-sample="{{HERO_ID}}"
+            data-fresh-sample
+          >
+            Open sample scorecard <span aria-hidden="true">↗</span>
+          </button>
+          <button
+            type="button"
             id="measure-hero-pair"
             data-sample="hero-pair"
           >
-            Run this photo comparison
+            Compare sample photos
           </button>
           <button type="button" id="show-lighting" hidden>
             Compare lighting
@@ -309,10 +320,15 @@
           </div>
           <p>Open a measurement to see its lines, readings from both crops and how it contributes to the score.</p>
           <ol id="observations"></ol>
-          <p class="range-help">
-            The score range shows how these measurements vary between two crops of this photo. Quality checks are shown separately. The references describe geometry on this scale.
-            <a class="text-link" href="/method/">See the formula</a>
-          </p>
+          <details class="score-math">
+            <summary>How this photo got its score range</summary>
+            <dl>
+              <div><dt>First crop</dt><dd id="score-first-crop"></dd></div>
+              <div><dt>Second crop</dt><dd id="score-second-crop"></dd></div>
+            </dl>
+            <p>The range rounds the lower reading down and the higher reading up to half points. Compare the two readings here to see how much the crop changed the result.</p>
+            <a class="text-link" href="#score-method">See the three weights and references</a>
+          </details>
         </div>
       </div>
       <div class="result-actions">
@@ -330,13 +346,25 @@
           Clear results
         </button>
       </div>
-      <section class="result-followup" id="result-followup" aria-labelledby="result-followup-title">
-        <div>
-          <h3 id="result-followup-title">Choosing a profile photo?</h3>
-          <p>Compare how easy each photo is to recognize, how your expression reads and what’s visible behind you.</p>
+      <section class="result-next" aria-labelledby="result-followup-title">
+        <h3 id="result-followup-title">What would you like to do next?</h3>
+        <div class="result-next-grid">
+          <article>
+            <h4>Choose a profile photo</h4>
+            <p>Compare your expression, background and how clearly your face reads at thumbnail size.</p>
+            <button class="text-button" type="button" data-open-profile hidden>Compare for a profile</button>
+          </article>
+          <article>
+            <h4>Get a more consistent reading</h4>
+            <p>Take a second photo at the same distance and change one thing, such as the direction of the light.</p>
+            <a href="/guides/take-a-test-photo/">Use the retake checklist</a>
+          </article>
+          <article>
+            <h4>Explain a reading</h4>
+            <p>Follow the fitted centerline and check the seven pairs used in the left–right measurement.</p>
+            <a href="/tools/facial-symmetry-test/">Check facial symmetry</a>
+          </article>
         </div>
-        <button class="button secondary" type="button" data-open-profile hidden>Compare for a profile</button>
-        <a class="text-link" href="/guides/read-your-score/">Read your score range</a>
       </section>
     </div>
   </section>
@@ -467,6 +495,46 @@
         </button>
       </article>
     </div>
+  </section>
+
+  <section id="score-method" class="wrap score-method" aria-labelledby="score-method-title">
+    <div class="section-heading">
+      <h2 id="score-method-title">How the score is calculated</h2>
+      <p>Three measurements contribute to a 1–10 geometry score. The test reads two crops of your photo to show how sensitive the result is to framing.</p>
+    </div>
+    <dl class="score-references">
+      <div>
+        <dt>Left–right difference <strong>50%</strong></dt>
+        <dd>Reflect seven paired features across the fitted centerline. Reference <b>0% mismatch</b>.</dd>
+      </div>
+      <div>
+        <dt>Eye spacing <strong>25%</strong></dt>
+        <dd>Divide the inner-eye gap by the average width of the two eyes. Reference <b>1.00×</b>.</dd>
+      </div>
+      <div>
+        <dt>Lower-face proportion <strong>25%</strong></dt>
+        <dd>Compare nose-to-mouth distance with nose-to-chin distance. Reference <b>one third</b>.</dd>
+      </div>
+    </dl>
+    <div class="score-context">
+      <div>
+        <h3>How to use the range</h3>
+        <p>If two results overlap, check photo quality and the individual readings before drawing a conclusion. Light and angle can change what the detector sees, and the quality check is shown separately.</p>
+        <a href="/guides/read-your-score/">See a worked example</a>
+      </div>
+      <div>
+        <h3>What the photo leaves out</h3>
+        <p>The reference points describe visible geometry. Expression, styling and personal preferences shape how people experience a portrait. The score has no population ranking.</p>
+        <a href="/blog/what-an-attractiveness-test-measures/">See the research and sources</a>
+      </div>
+    </div>
+    <p class="score-research">
+      Short camera distances can change the apparent proportions of a selfie.
+      Facial symmetry is one factor studied in perceived attractiveness.
+      <a href="https://pubmed.ncbi.nlm.nih.gov/29494735/">Ward et al. on selfie perspective</a> ·
+      <a href="https://pubmed.ncbi.nlm.nih.gov/16318594/">Rhodes on facial attractiveness</a> ·
+      <a href="/method/">Full scoring formula</a>
+    </p>
   </section>
 
   <section class="utility-rail" id="tools" aria-labelledby="tools-title">

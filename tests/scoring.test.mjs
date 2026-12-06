@@ -33,7 +33,9 @@ test("range reflects the two reads and ignores the photo-quality penalty", () =>
     lightDifference: 1.1,
   });
   assert.deepEqual([result.low, result.high], [6.5, 7.5]);
+  assert.deepEqual(result.scores.map((score) => score.toFixed(2)), ["7.30", "6.94"]);
   assert.deepEqual([shadow.low, shadow.high], [result.low, result.high]);
+  assert.deepEqual(shadow.scores, result.scores);
   assert.equal(shadow.quality.label, "Strong side shadow");
   assert.deepEqual(
     [

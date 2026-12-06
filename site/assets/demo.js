@@ -39,12 +39,15 @@ const motion = document.querySelector("#study-motion");
 const lighting = document.querySelector("#show-lighting");
 const lightingSlider = document.querySelector("#hero-lighting-slider");
 const pairSample = document.querySelector("#measure-hero-pair");
+const scorecardSample = document.querySelector("#open-hero-scorecard");
 const count = document.querySelector("#scan-count");
 const total = document.querySelector("#scan-total");
 const metricName = document.querySelector("#scan-metric");
 const value = document.querySelector("#scan-value");
 const note = document.querySelector("#scan-note");
 const status = document.querySelector("#portrait-status");
+const progressBar = document.querySelector(".scan-progress");
+const progressSteps = [...progressBar.children];
 const portraits = [...panel.querySelectorAll("[data-portrait]")];
 const lenses = [...panel.querySelectorAll("[data-lens]")];
 const images = [...stage.querySelectorAll("img")];
@@ -163,14 +166,21 @@ function highlight(id) {
     button.setAttribute("aria-pressed", String(button.dataset.lens === id));
 }
 
+function showProgress(step) {
+  progressSteps.forEach((segment, index) =>
+    segment.classList.toggle("complete", index <= step),
+  );
+}
+
 function showOverview() {
   mode("measurements");
   highlight("");
   render();
+  showProgress(4);
   readout(
     "Sample geometry score",
     selected.dataset.score + " / 10",
-    "The range comes from two crops. Select a region to see what was measured.",
+    "Three readings, one score range. Open the scorecard to see the two crops, the formula weights and photo guidance.",
   );
 }
 
@@ -178,6 +188,7 @@ function showMetric(metric, announce = false) {
   mode("measurements");
   highlight(metric.id);
   render(1, metric);
+  showProgress(sample.metrics.indexOf(metric) + 1);
   const reading = describeValue(metric.id, metric.value);
   readout(metric.label, reading, lensNotes[metric.id]);
   if (announce) status.textContent = metric.label + " " + reading + ". " + lensNotes[metric.id];
@@ -198,6 +209,7 @@ function play() {
   motion.textContent = "Pause scan";
   mode("measurements");
   highlight("");
+  showProgress(0);
   readout("Mapping facial landmarks", "", "Tracing the contours used for this sample analysis.");
   const start = performance.now();
   function advance(index) {
@@ -207,10 +219,10 @@ function play() {
       return;
     }
     showMetric(sample.metrics[index]);
-    timer = setTimeout(() => advance(index + 1), 1550);
+    timer = setTimeout(() => advance(index + 1), 1200);
   }
   function tick(now) {
-    const progress = Math.min(1, (now - start) / 1250);
+    const progress = Math.min(1, (now - start) / 1050);
     render(progress, undefined, true);
     if (progress < 1) frame = requestAnimationFrame(tick);
     else advance(0);
@@ -266,6 +278,7 @@ async function choosePortrait(button) {
     lens.querySelector("strong").textContent = describeValue(id, value);
   }
   pairSample.dataset.sample = pair;
+  scorecardSample.dataset.sample = portrait;
   total.textContent = " / " + sample.points.length + " points";
   showOverview();
 }
@@ -276,6 +289,7 @@ async function init() {
   await choosePortrait(portraits[0]);
   started = false;
   count.parentElement.hidden = false;
+  progressBar.hidden = false;
   motion.textContent = "Play scan";
   motion.hidden = reduced.matches;
   lighting.hidden = false;
@@ -302,11 +316,13 @@ async function init() {
     }
     mode("lighting");
     highlight("");
+    showProgress(-1);
     setLighting(50);
     readout("Same face, different light", "", "Drag across the portrait to see how side shadow changes what’s visible.");
     lightingSlider.focus({ preventScroll: true });
   });
   pairSample.addEventListener("focus", pause);
+  scorecardSample.addEventListener("focus", pause);
   reduced.addEventListener("change", () => {
     pause();
     motion.hidden = reduced.matches;

@@ -203,11 +203,12 @@ function render() {
   const isComparison = results.length === 2;
   select("replace").hidden = isComparison;
   select("another-sample").hidden = isComparison || !isSample;
-  select("result-followup").hidden = isComparison;
   viewScorecard.href =
     results.length === 2 ? "#compare-heading" : "#result-heading";
   viewScorecard.hidden = false;
   select("band").textContent = rangeLabel(data);
+  select("score-first-crop").textContent = data.scores[0].toFixed(2) + " / 10";
+  select("score-second-crop").textContent = data.scores[1].toFixed(2) + " / 10";
   select("result-landmarks").textContent = data.landmarks.length + " landmarks";
   select("insight").textContent = data.insight;
   const qualityLabel = select("quality-label");
@@ -517,11 +518,13 @@ document.querySelectorAll("[data-sample]").forEach((button) =>
       names.map((name) => ({
         file: name === "tight-crop" ? croppedSample : () => loadSample(name),
         label: sampleLabels[name] ?? button.dataset.label,
-        group: name.startsWith("atlas")
-          ? "atlas"
-          : sampleLabels[name]
-            ? "studio"
-            : undefined,
+        group: button.hasAttribute("data-fresh-sample")
+          ? undefined
+          : name.startsWith("atlas")
+            ? "atlas"
+            : sampleLabels[name]
+              ? "studio"
+              : undefined,
         metric: button.dataset.metric,
       })),
       "sample",
@@ -577,6 +580,8 @@ select("remove").addEventListener("click", () => {
   for (const id of [
     "insight",
     "band",
+    "score-first-crop",
+    "score-second-crop",
     "quality-label",
     "quality-text",
     "compare-summary",

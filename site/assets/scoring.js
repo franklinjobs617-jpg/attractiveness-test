@@ -294,5 +294,5 @@ export function makeScorecard(
       : mirrorGap < 0.16
         ? "Paired features show a small left-to-right offset in this photo."
         : "The overlay shows visible left-to-right differences in this photo.";
-  return { low, high, metrics, quality, insight };
+  return { low, high, scores, metrics, quality, insight };
 }

@@ -86,17 +86,25 @@ function comparison(before, after) {
       );
     })
     .map((metric) => metric.label.toLowerCase());
-  let text = moved.length
-    ? "The largest observable changes were in " + moved.join(", ") + ". "
-    : "The three geometry measurements stayed close across these photos. ";
-  if (after.data.quality.caution) text += after.data.quality.text;
-  else if (before.data.quality.caution)
-    text +=
-      "The latest photo is clearer for comparison. Check the photo notes below.";
-  else
-    text +=
-      "Use the same light, distance and expression to compare another shot.";
-  summary.textContent = text;
+  const previousClear = !before.data.quality.caution;
+  const latestClear = !after.data.quality.caution;
+  const recommendation = select("compare-recommendation");
+  const advice = select("compare-advice");
+  if (previousClear !== latestClear) {
+    const clearer = previousClear ? "previous" : "latest";
+    recommendation.textContent = "Use the " + clearer + " photo to measure.";
+    advice.textContent = (previousClear ? after : before).data.quality.text;
+  } else if (previousClear) {
+    recommendation.textContent = "Both photos are clear enough to measure.";
+    advice.textContent =
+      "For your next comparison, keep the distance and expression the same and change one thing at a time.";
+  } else {
+    recommendation.textContent = "Take a clearer comparison photo.";
+    advice.textContent = after.data.quality.text;
+  }
+  summary.textContent = moved.length
+    ? "The largest observable changes were in " + moved.join(", ") + "."
+    : "The three geometry measurements stayed close across these photos.";
   for (const [label, item] of [
     ["Previous", before],
     ["Latest", after],
@@ -211,8 +219,9 @@ const samplePairs = {
   "hero-pair": ["atlas", "atlas-shadow"],
 };
 const sampleLabels = {
-  studio: "Studio light",
-  sidelight: "Side shadow",
+  atlas: "Arun in even light",
+  studio: "Sofia in even light",
+  sidelight: "Sofia in side light",
   "atlas-shadow": "Arun in side light",
 };
 setupCamera((photo) => start([{ file: () => photo }], "photo"));
@@ -326,11 +335,12 @@ document.querySelectorAll("[data-sample]").forEach((button) =>
     start(
       names.map((name) => ({
         file: () => loadSample(name),
-        label:
-          sample === "hero-pair" && name === "atlas"
-            ? "Arun in even light"
-            : (sampleLabels[name] ?? button.dataset.label),
-        group: sampleLabels[name] ? "lighting" : undefined,
+        label: sampleLabels[name] ?? button.dataset.label,
+        group: name.startsWith("atlas")
+          ? "atlas"
+          : sampleLabels[name]
+            ? "studio"
+            : undefined,
         metric: button.dataset.metric,
       })),
       "sample",

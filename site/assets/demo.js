@@ -67,6 +67,14 @@ function draw(points, progress) {
 const panel = document.querySelector(".portrait-study");
 const showLighting = document.querySelector("#show-lighting");
 const lightingSlider = document.querySelector("#hero-lighting-slider");
+const motion = document.querySelector("#study-motion");
+const portraits = [...panel.querySelectorAll("[data-portrait]")];
+const studyImages = [
+  panel.querySelector(".study-original"),
+  panel.querySelector(".study-shadow"),
+];
+const singleSample = document.querySelector("#try-hero-sample");
+const pairSample = document.querySelector("#measure-hero-pair");
 const explanation = document.querySelector("#scan-description");
 const viewButtons = [...panel.querySelectorAll("[data-lens]")];
 const lensNotes = {
@@ -102,115 +110,278 @@ function drawLens(metric) {
   }
 }
 
-async function enable() {
-  if (!context) return;
-  const response = await fetch(
-    "/assets/" + panel.dataset.demo + "-landmarks.json",
-  );
-  if (!response.ok) return;
-  const points = await response.json();
-  if (points.length !== 68) return;
-
-  const metrics = measureFace(
-    points.map(([x, y]) => ({ x: x * canvas.width, y: y * canvas.height })),
-  );
-  function resetLens() {
-    viewButtons.forEach((button) =>
-      button.setAttribute("aria-pressed", "false"),
-    );
-    explanation.textContent =
-      "Select a reading to see its lines on the original portrait.";
-  }
-  function showMeasurements() {
-    panel.dataset.view = "measurements";
-    canvas.hidden = false;
-    lightingSlider.hidden = true;
-    showLighting.hidden = false;
-  }
-  showLighting.addEventListener("click", () => {
-    cancelAnimationFrame(frame);
-    stage.classList.remove("scanning");
-    status.textContent = "Face balance range";
-    resetLens();
-    canvas.hidden = true;
-    lightingSlider.hidden = false;
-    panel.dataset.view = "lighting";
-    showLighting.hidden = true;
-    lightingSlider.focus({ preventScroll: true });
-  });
-  for (const button of viewButtons)
-    button.addEventListener("click", () => {
-      showMeasurements();
-      cancelAnimationFrame(frame);
-      stage.classList.remove("scanning");
-      viewButtons.forEach((other) =>
-        other.setAttribute("aria-pressed", String(other === button)),
-      );
-      status.textContent = "Face balance range";
-      explanation.textContent = lensNotes[button.dataset.lens];
-      drawLens(metrics.find((metric) => metric.id === button.dataset.lens));
-    });
-  const play = () => {
-    showMeasurements();
-    resetLens();
-    cancelAnimationFrame(frame);
-    if (reduced.matches) {
-      stage.classList.remove("scanning");
-      draw(points, 1);
-      status.textContent = "Face balance range";
-      return;
-    }
-    stage.classList.remove("scanning");
-    void stage.offsetWidth;
-    stage.classList.add("scanning");
-    status.textContent = "Mapping landmarks";
-    const start = performance.now();
-    const tick = (now) => {
-      const progress = Math.min(1, (now - start) / duration);
-      draw(points, progress);
-      if (progress < 1) frame = requestAnimationFrame(tick);
-      else {
-        stage.classList.remove("scanning");
-        status.textContent = "Face balance range";
-      }
-    };
-    frame = requestAnimationFrame(tick);
-  };
-  draw(points, 1);
-  replay.hidden = false;
-  viewButtons.forEach((button) => (button.disabled = false));
-  replay.addEventListener("click", play);
-  reduced.addEventListener("change", () => {
-    cancelAnimationFrame(frame);
-    stage.classList.remove("scanning");
-    const selected = viewButtons.find(
-      (button) => button.getAttribute("aria-pressed") === "true",
-    );
-    if (selected)
-      drawLens(metrics.find((metric) => metric.id === selected.dataset.lens));
-    else draw(points, 1);
-    status.textContent = "Face balance range";
-  });
-}
-enable().catch(() => {
-  /* The original portrait and real sample readings remain visible. */
-});
-
 function enableSlider(slider, surface, label) {
-  function update() {
+  function set(value, announce = true) {
+    slider.value = String(value);
     surface.style.setProperty("--split", slider.value + "%");
-    slider.setAttribute(
-      "aria-valuetext",
-      slider.value + "% " + label + " shown",
-    );
+    if (announce)
+      slider.setAttribute(
+        "aria-valuetext",
+        slider.value + "% " + label + " shown",
+      );
   }
-  slider.addEventListener("input", update);
+  slider.addEventListener("input", () => set(slider.value));
   slider.disabled = false;
-  update();
+  set(slider.value);
+  return set;
 }
-enableSlider(lightingSlider, stage, "side light");
+
+const setLighting = enableSlider(lightingSlider, stage, "side light");
 enableSlider(
   document.querySelector("#retake-slider"),
   document.querySelector("#retake-picture"),
   "studio light",
 );
+
+const filters = document.querySelector(".case-filter");
+filters.hidden = false;
+filters.addEventListener("click", (event) => {
+  const choice = event.target.closest("[data-filter]");
+  if (!choice) return;
+  for (const button of filters.querySelectorAll("button"))
+    button.setAttribute("aria-pressed", String(button === choice));
+  for (const example of document.querySelectorAll(".portrait-case"))
+    example.hidden =
+      choice.dataset.filter !== "all" &&
+      example.dataset.shape !== choice.dataset.filter;
+});
+
+async function enable() {
+  if (!context) return;
+  const loaded = new Map();
+  let current = portraits[0];
+  let selection = 0;
+  let demoRun = 0;
+  let demoPlaying = false;
+  let hasStarted = false;
+  let points, metrics;
+
+  function load(choice) {
+    if (!loaded.has(choice)) {
+      const { portrait, shadow } = choice.dataset;
+      const sources = [portrait, shadow].map((id) => "/assets/" + id + ".webp");
+      const ready = Promise.all([
+        fetch("/assets/" + portrait + "-landmarks.json").then((response) => {
+          if (!response.ok) throw new Error("Sample points unavailable");
+          return response.json();
+        }),
+        ...sources.map((source) => {
+          const photo = new Image();
+          photo.src = source;
+          return photo.decode();
+        }),
+      ])
+        .then(([landmarks]) => {
+          if (landmarks.length !== 68)
+            throw new Error("Sample points incomplete");
+          return { landmarks, sources };
+        })
+        .catch((error) => {
+          loaded.delete(choice);
+          throw error;
+        });
+      loaded.set(choice, ready);
+    }
+    return loaded.get(choice);
+  }
+
+  function resetLens() {
+    viewButtons.forEach((button) =>
+      button.setAttribute("aria-pressed", "false"),
+    );
+    status.textContent = "Face balance range";
+    explanation.textContent =
+      "Select a reading to see its lines on the original portrait.";
+  }
+
+  function mode(view) {
+    panel.dataset.view = view;
+    canvas.hidden = view === "lighting";
+    lightingSlider.hidden = view === "measurements";
+    showLighting.hidden = view !== "measurements";
+  }
+
+  function stopDemo() {
+    hasStarted = true;
+    ++demoRun;
+    ++selection;
+    demoPlaying = false;
+    motion.textContent = "Play demo";
+    if (panel.dataset.view === "demo") {
+      mode("lighting");
+      setLighting(lightingSlider.value);
+      draw(points, 1);
+    }
+  }
+
+  async function selectPortrait(choice) {
+    const active = ++selection;
+    const { landmarks, sources } = await load(choice);
+    if (active !== selection) return false;
+    const { person, portrait, pair } = choice.dataset;
+    current = choice;
+    points = landmarks;
+    metrics = measureFace(
+      points.map(([x, y]) => ({ x: x * canvas.width, y: y * canvas.height })),
+    );
+    studyImages.forEach((img, i) => {
+      if (img.getAttribute("src") !== sources[i]) img.src = sources[i];
+      img.alt =
+        person +
+        (i
+          ? " in side light, generated lighting edit"
+          : " in even light, generated sample portrait");
+    });
+    portraits.forEach((button) =>
+      button.setAttribute("aria-pressed", String(button === choice)),
+    );
+    document.querySelector("#study-band").textContent = choice.dataset.score;
+    viewButtons.forEach((button) => {
+      button.querySelector("strong").textContent =
+        choice.dataset[button.dataset.lens];
+    });
+    singleSample.dataset.sample = portrait;
+    singleSample.dataset.label = person;
+    pairSample.dataset.sample = pair;
+    resetLens();
+    cancelAnimationFrame(frame);
+    mode("lighting");
+    setLighting(56);
+    draw(points, 1);
+    return true;
+  }
+
+  function sweep(run) {
+    const start = performance.now();
+    return new Promise((done) => {
+      function tick(now) {
+        if (demoRun !== run) return done();
+        const progress = Math.min(1, (now - start) / 2950);
+        const travel = Math.sin(progress * 2 * Math.PI);
+        setLighting(Math.round((56 - 38 * travel) / 2) * 2, false);
+        draw(points, Math.max(0, (progress - 0.13) / 0.6));
+        if (progress < 1) requestAnimationFrame(tick);
+        else done();
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  async function playDemo() {
+    if (demoPlaying || reduced.matches) return;
+    hasStarted = true;
+    demoPlaying = true;
+    const run = ++demoRun;
+    motion.textContent = "Pause demo";
+    cancelAnimationFrame(frame);
+    try {
+      for (const choice of [
+        current,
+        ...portraits.filter((button) => button !== current),
+      ]) {
+        if (!(await selectPortrait(choice)) || demoRun !== run) return;
+        mode("demo");
+        await sweep(run);
+        if (demoRun !== run) return;
+      }
+    } finally {
+      if (demoRun === run) stopDemo();
+    }
+  }
+
+  function playLandmarks() {
+    stopDemo();
+    cancelAnimationFrame(frame);
+    resetLens();
+    mode("measurements");
+    if (reduced.matches) return draw(points, 1);
+    status.textContent = "Mapping landmarks";
+    const start = performance.now();
+    function tick(now) {
+      const progress = Math.min(1, (now - start) / duration);
+      draw(points, progress);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+      else status.textContent = "Face balance range";
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  await selectPortrait(current);
+  replay.hidden = false;
+  motion.hidden = reduced.matches;
+  motion.textContent = "Play demo";
+  portraits.forEach((button) => {
+    button.disabled = false;
+    button.addEventListener("click", () => {
+      stopDemo();
+      if (button === current) {
+        mode("lighting");
+        resetLens();
+        cancelAnimationFrame(frame);
+        return;
+      }
+      selectPortrait(button).catch(() => {
+        document.querySelector("#portrait-status").textContent =
+          "Sample unavailable. Try again.";
+      });
+    });
+  });
+  for (const button of viewButtons) {
+    button.disabled = false;
+    button.addEventListener("click", () => {
+      stopDemo();
+      cancelAnimationFrame(frame);
+      mode("measurements");
+      resetLens();
+      button.setAttribute("aria-pressed", "true");
+      explanation.textContent = lensNotes[button.dataset.lens];
+      drawLens(metrics.find((metric) => metric.id === button.dataset.lens));
+    });
+  }
+  showLighting.addEventListener("click", () => {
+    cancelAnimationFrame(frame);
+    mode("lighting");
+    resetLens();
+    lightingSlider.focus({ preventScroll: true });
+  });
+  replay.addEventListener("click", playLandmarks);
+  for (const control of [lightingSlider, singleSample, pairSample]) {
+    control.addEventListener("pointerdown", stopDemo);
+    control.addEventListener("focus", stopDemo);
+  }
+  motion.addEventListener("click", () => {
+    if (demoPlaying) stopDemo();
+    else playDemo().catch(stopDemo);
+  });
+  reduced.addEventListener("change", () => {
+    stopDemo();
+    motion.hidden = reduced.matches;
+    if (reduced.matches && panel.dataset.view === "measurements") {
+      cancelAnimationFrame(frame);
+      const lens = viewButtons.find(
+        (button) => button.getAttribute("aria-pressed") === "true",
+      );
+      if (lens)
+        drawLens(metrics.find((metric) => metric.id === lens.dataset.lens));
+      else draw(points, 1);
+      status.textContent = "Face balance range";
+    }
+  });
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) {
+        if (demoPlaying) stopDemo();
+      } else if (!hasStarted && !reduced.matches && !document.hidden) {
+        playDemo().catch(stopDemo);
+      }
+    },
+    { threshold: 0.3 },
+  );
+  observer.observe(stage);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && demoPlaying) stopDemo();
+  });
+}
+enable().catch(() => {
+  /* The initial portrait comparison remains usable. */
+});

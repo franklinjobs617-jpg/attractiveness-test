@@ -115,10 +115,11 @@ const band = ({ low, high }) => low.toFixed(1) + "–" + high.toFixed(1);
 const cases = Object.entries(samples.portraits ?? {})
   .map(
     ([id, item]) => `
-  <article class="portrait-case">
+  <article class="portrait-case" data-shape="${escapeText(item.shape)}">
     <img src="/assets/${id}.webp" loading="lazy" width="480" height="600" alt="${escapeText(item.alt)}">
     <div class="case-body">
       <div class="case-top"><h3>${escapeText(item.label)}</h3><span>${band(item)} <small>/ 10</small></span></div>
+      <p class="case-shape">${escapeText(item.shapeLabel)}</p>
       <p>${escapeText(item.note)}</p>
       <button type="button" class="text-button" data-sample="${id}" data-label="${escapeText(item.label)}" data-metric="${escapeText(item.metric)}">Open ${escapeText(item.label)} scorecard</button>
     </div>
@@ -126,6 +127,12 @@ const cases = Object.entries(samples.portraits ?? {})
   )
   .join("");
 const featured = samples.hero;
+const heroChoices = [featured, samples.studio]
+  .map(
+    (item, index) =>
+      `<button type="button" data-portrait="${escapeText(item.id)}" data-person="${escapeText(item.label)}" data-shadow="${escapeText(item.shadow)}" data-pair="${escapeText(item.pair)}" data-score="${band(item)}" data-symmetry="${escapeText(item.symmetry)}" data-spacing="${escapeText(item.spacing)}" data-proportion="${escapeText(item.proportion)}" aria-pressed="${index === 0}" disabled>${escapeText(item.label)}</button>`,
+  )
+  .join("");
 const referenceValues = [
   {
     label: "Left–right offset",
@@ -204,6 +211,7 @@ for (const [route, file, title, description] of routes) {
     REFERENCE_ROWS: referenceRows,
     HERO_ID: escapeText(featured.id),
     HERO_LABEL: escapeText(featured.label),
+    HERO_CHOICES: heroChoices,
     HERO_BAND: band(featured),
     HERO_SYMMETRY: featured.symmetry,
     HERO_SPACING: featured.spacing,

@@ -159,22 +159,55 @@ async function run() {
       const stage = el("scan-stage"),
         overlay = el("scan-overlay");
       const image = () => overlay.toDataURL();
+      const study = stage.closest(".portrait-study");
+      const motion = el("study-motion");
+      const reduces = win().matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      if (!reduces) {
+        if (motion.textContent === "Play demo") motion.click();
+        await wait(
+          () =>
+            study.dataset.view === "demo" &&
+            Number(el("hero-lighting-slider").value) < 40,
+          "automatic split moves",
+        );
+        record(
+          name + " guided demo animates split with landmarks visible",
+          !overlay.hidden,
+        );
+        if (width === 1280) {
+          await wait(
+            () => el("try-hero-sample").dataset.sample === "studio",
+            "automatic switch to Sofia",
+          );
+          record(
+            name + " guided demo switches portraits",
+            doc()
+              .querySelector('[data-portrait="studio"]')
+              .getAttribute("aria-pressed") === "true",
+          );
+        }
+        if (motion.textContent === "Pause demo") motion.click();
+      }
+      doc().querySelector('[data-portrait="atlas"]').click();
+      await wait(
+        () => el("try-hero-sample").dataset.sample === "atlas",
+        "return to Arun",
+      );
       record(
-        name + " first view is the lighting comparison",
+        name + " resting view is the lighting comparison",
         overlay.hidden && !el("hero-lighting-slider").hidden,
       );
       const finalOverlay = image();
       el("show-landmarks").click();
-      const reduces = win().matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
       if (!reduces) {
         await wait(
           () => image() !== finalOverlay,
           "animation draws different frames",
         );
         await wait(
-          () => !stage.classList.contains("scanning"),
+          () => el("scan-label").textContent === "Face balance range",
           "replay finishes",
         );
       }
@@ -288,7 +321,14 @@ async function run() {
           el("compare-portraits").children.length === 2 &&
           !events("test_complete").length,
       );
+      doc().querySelector('[data-filter="square"]').click();
       const cards = [...doc().querySelectorAll(".portrait-case")];
+      const filtered = cards.filter((card) => !card.hidden);
+      record(
+        name + " sample outline filter shows its matching case",
+        filtered.length === 1 && filtered[0].dataset.shape === "square",
+      );
+      doc().querySelector('[data-filter="all"]').click();
       for (const card of cards) {
         const button = card.querySelector("button");
         button.click();
@@ -526,10 +566,16 @@ async function run() {
         width + "px all three free tools have separate URLs",
         new Set(links).size === 3,
       );
+      await wait(() => !el("show-landmarks").hidden, "sample data loaded");
+      doc().querySelector('[data-portrait="atlas"]').click();
+      await wait(
+        () => el("try-hero-sample").dataset.sample === "atlas",
+        "select Arun",
+      );
       const heroReadings = [
         ...doc().querySelectorAll("[data-lens] strong"),
       ].map((value) => value.textContent);
-      const heroBand = doc().querySelector(".hero-band").firstChild.textContent;
+      const heroBand = el("study-band").textContent;
       doc().querySelector('[data-sample="atlas"]').click();
       await outcome();
       record(
@@ -546,8 +592,37 @@ async function run() {
         el("compare-portraits").children.length === 2 &&
           el("compare-portraits").textContent.includes("Arun in even light") &&
           el("compare-portraits").textContent.includes("Arun in side light") &&
-          el("compare-metrics").children.length === 3,
+          el("compare-metrics").children.length === 3 &&
+          el("compare-recommendation").textContent ===
+            "Use the previous photo to measure." &&
+          el("compare-advice").textContent.includes("soft light"),
         el("compare-portraits").textContent,
+      );
+      doc().querySelector('[data-portrait="studio"]').click();
+      await wait(
+        () => el("try-hero-sample").dataset.sample === "studio",
+        "select Sofia",
+      );
+      const studioReadings = [
+        ...doc().querySelectorAll("[data-lens] strong"),
+      ].map((value) => value.textContent);
+      el("try-hero-sample").click();
+      await outcome();
+      record(
+        width + "px Sofia sample matches live readings",
+        el("band").textContent === el("study-band").textContent &&
+          [...el("observations").querySelectorAll("strong")].every(
+            (reading, index) => reading.textContent === studioReadings[index],
+          ) &&
+          el("comparison").hidden,
+      );
+      el("measure-hero-pair").click();
+      await outcome();
+      record(
+        width + "px measures both Sofia photos",
+        el("compare-portraits").children.length === 2 &&
+          el("compare-portraits").textContent.includes("Sofia in even light") &&
+          el("compare-portraits").textContent.includes("Sofia in side light"),
       );
       for (const link of links) {
         await loadPage(link);

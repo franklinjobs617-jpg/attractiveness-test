@@ -1,6 +1,6 @@
 import { setupCamera } from "./camera.js";
 import { portrait } from "./portrait.js";
-import { readPhoto, analyze } from "./analysis.js";
+import { readPhoto, inspectPhoto } from "./analysis.js";
 import { PhotoIssue, describeValue } from "./scoring.js";
 
 const select = (id) => document.getElementById(id);
@@ -16,8 +16,12 @@ let generation = 0,
   viewListener,
   drawResult;
 let visionQueue = Promise.resolve();
-let photoFailed = false,
-  selectingFromReport = false;
+const photoCheck = select("photo-check");
+const checkActions = select("photo-check-actions");
+const retakeFeedback = select("retake-feedback");
+let photoFailed = false;
+let pickerRoute = "initial";
+let pendingPhoto;
 
 function event(name, extra = {}) {
   window.dataLayer = window.dataLayer || [];
@@ -93,7 +97,11 @@ function comparison(before, after) {
   if (previousClear !== latestClear) {
     const clearer = previousClear ? "previous" : "latest";
     recommendation.textContent = "Use the " + clearer + " photo to measure.";
-    advice.textContent = (previousClear ? after : before).data.quality.text;
+    advice.textContent = previousClear
+      ? after.data.quality.text
+      : "The latest photo cleared the earlier quality warning: " +
+        before.data.quality.label.toLowerCase() +
+        ".";
   } else if (previousClear) {
     recommendation.textContent = "Both photos are clear enough to measure.";
     advice.textContent =
@@ -224,62 +232,137 @@ const sampleLabels = {
   sidelight: "Sofia in side light",
   "atlas-shadow": "Arun in side light",
 };
-setupCamera((photo) => start([{ file: () => photo }], "photo"));
+setupCamera(
+  (photo, retake) =>
+    start([{ file: () => photo }], "photo", retake ? "retake" : "initial"),
+  select("retake-camera"),
+);
 
-async function start(entries, kind, fromReport = false) {
-  const run = ++generation,
-    started = performance.now();
-  const status = fromReport ? compareFeedback : feedback;
-  const otherStatus = fromReport ? feedback : compareFeedback;
+function clearPhotoCheck() {
+  pendingPhoto = undefined;
+  photoCheck.hidden = true;
+  select("photo-check-preview").replaceChildren();
+  showMessage(retakeFeedback, "");
+}
+
+function showPhotoCheck(candidate) {
+  pendingPhoto = candidate;
+  select("photo-check-preview").replaceChildren(candidate.canvas);
+  select("photo-check-title").textContent = candidate.inspection.quality.label;
+  select("photo-check-advice").textContent = candidate.inspection.quality.text;
+  photoCheck.hidden = false;
+  select("photo-check-title").focus({ preventScroll: true });
+  photoCheck.scrollIntoView({ block: "nearest", behavior: "instant" });
+}
+
+function setBusy(busy) {
+  if (busy) drop.setAttribute("aria-busy", "true");
+  else drop.removeAttribute("aria-busy");
+  checkActions.disabled = busy;
+}
+
+function finish(measured, kind, run, started, status, baseline) {
+  const previous = results.at(-1);
+  const count = measured.length;
+  const combine =
+    previous?.kind === kind &&
+    (kind !== "sample" ||
+      (previous.group && previous.group === measured[0].group));
+  results = baseline
+    ? [
+        { ...baseline, label: "Original photo" },
+        { ...measured[0], label: "Retake" },
+      ]
+    : count === 2
+      ? measured
+      : [...(combine ? [previous] : []), ...measured];
+  clearPhotoCheck();
+  if (kind === "photo") photoFailed = false;
+  render();
+  showMessage(status, "Scorecard ready.");
+  const heading = select(
+    results.length === 2 ? "compare-heading" : "result-heading",
+  );
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView({ block: "start", behavior: "instant" });
+  countWhenVisible(heading, run, kind, started, baseline ? 2 : count);
+}
+
+function scored(candidate) {
+  const { inspection, ...entry } = candidate;
+  return { ...entry, data: inspection.score() };
+}
+
+function statusFor(route) {
+  return route === "compare"
+    ? compareFeedback
+    : route === "retake"
+      ? retakeFeedback
+      : feedback;
+}
+
+async function start(entries, kind, route = "initial") {
+  const run = ++generation;
+  const started = performance.now();
+  const status = statusFor(route);
+  const baseline = route === "retake" ? pendingPhoto : undefined;
   stopWatching();
-  showMessage(otherStatus, "");
+  for (const element of [feedback, compareFeedback, retakeFeedback])
+    showMessage(element, "");
   if (photoFailed && kind === "photo") event("test_retry");
   for (const entry of entries)
     event(kind === "sample" ? "sample_start" : "test_start");
-  drop.setAttribute("aria-busy", "true");
-  showMessage(status, "Finding facial landmarks on this device…");
+  setBusy(true);
+  showMessage(
+    status,
+    kind === "sample"
+      ? "Finding facial landmarks on this device…"
+      : "Checking your photo on this device…",
+  );
   try {
     const work = visionQueue.then(async () => {
-      const measured = [];
+      const prepared = [];
       for (const entry of entries) {
         if (run !== generation) return null;
         const canvas = await readPhoto(await entry.file());
         if (run !== generation) return null;
-        measured.push({
+        prepared.push({
           canvas,
-          data: await analyze(canvas),
+          inspection: await inspectPhoto(canvas),
           kind,
           label: entry.label,
           group: entry.group,
           metric: entry.metric,
         });
       }
-      return measured;
+      return prepared;
     });
     visionQueue = work.catch(() => {});
-    const measured = await work;
+    const prepared = await work;
     if (run !== generation) return;
-    const previous = results.at(-1);
-    results =
-      measured.length === 2
-        ? measured
-        : [
-            ...(previous?.kind === kind &&
-            (kind !== "sample" ||
-              (previous.group && previous.group === measured[0].group))
-              ? [previous]
-              : []),
-            ...measured,
-          ];
-    if (kind === "photo") photoFailed = false;
-    render();
-    showMessage(status, "Scorecard ready.");
-    const heading = select(
-      results.length === 2 ? "compare-heading" : "result-heading",
+    if (
+      kind === "photo" &&
+      route === "initial" &&
+      prepared[0].inspection.quality.caution
+    ) {
+      photoFailed = false;
+      showMessage(status, "");
+      showPhotoCheck({ ...prepared[0], started });
+      event("photo_check_retake_offered");
+      return;
+    }
+    if (baseline)
+      event("photo_retake_compared", {
+        cleared_warning: !prepared[0].inspection.quality.caution,
+      });
+    finish(
+      prepared.map(scored),
+      kind,
+      run,
+      started,
+      baseline ? feedback : status,
+      baseline && scored(baseline),
     );
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: "start", behavior: "instant" });
-    countWhenVisible(heading, run, kind, started, measured.length);
   } catch (error) {
     if (run !== generation) return;
     const known = error instanceof PhotoIssue;
@@ -297,37 +380,58 @@ async function start(entries, kind, fromReport = false) {
     status.focus({ preventScroll: true });
     status.scrollIntoView({ block: "nearest" });
   } finally {
-    if (run === generation) drop.removeAttribute("aria-busy");
+    if (run === generation) setBusy(false);
   }
 }
 
-function chooseFiles(files, fromReport = false) {
+function chooseFiles(files, route = "initial") {
   if (!files?.length) return;
   if (files.length > 1) {
     ++generation;
     stopWatching();
-    drop.removeAttribute("aria-busy");
+    setBusy(false);
     photoFailed = true;
     showMessage(
-      fromReport ? compareFeedback : feedback,
+      statusFor(route),
       "Choose one photo at a time. Choose the next one after the scorecard appears.",
       true,
     );
     event("test_error", { reason: "multiple_files" });
     return;
   }
-  start([{ file: () => files[0] }], "photo", fromReport);
+  start([{ file: () => files[0] }], "photo", route);
 }
+input.addEventListener("click", (event) => {
+  if (event.isTrusted) pickerRoute = "initial";
+});
 input.addEventListener("change", () => {
-  const files = Array.from(input.files),
-    fromReport = selectingFromReport;
+  const files = Array.from(input.files);
+  const route = pickerRoute;
   input.value = "";
-  selectingFromReport = false;
-  chooseFiles(files, fromReport);
+  pickerRoute = "initial";
+  chooseFiles(files, route);
 });
 input.addEventListener("cancel", () => {
-  selectingFromReport = false;
+  pickerRoute = "initial";
 });
+
+function chooseFrom(route) {
+  pickerRoute = route;
+  input.click();
+}
+select("retake-photo").addEventListener("click", () => chooseFrom("retake"));
+select("keep-photo").addEventListener("click", () => {
+  if (!pendingPhoto) return;
+  const { started } = pendingPhoto;
+  event("photo_check_score_requested");
+  finish([scored(pendingPhoto)], "photo", generation, started, feedback);
+});
+select("discard-photo").addEventListener("click", () => {
+  clearPhotoCheck();
+  showMessage(feedback, "Photo cleared. You can choose another.");
+  input.focus({ preventScroll: true });
+});
+
 document.querySelectorAll("[data-sample]").forEach((button) =>
   button.addEventListener("click", () => {
     const sample = button.dataset.sample;
@@ -382,7 +486,8 @@ marks.addEventListener("click", () => {
 select("remove").addEventListener("click", () => {
   ++generation;
   stopWatching();
-  drop.removeAttribute("aria-busy");
+  setBusy(false);
+  clearPhotoCheck();
   event(results.at(-1)?.kind === "sample" ? "sample_clear" : "test_clear");
   results = [];
   drawResult = null;
@@ -405,7 +510,4 @@ select("remove").addEventListener("click", () => {
   input.focus({ preventScroll: true });
   drop.scrollIntoView({ block: "center" });
 });
-select("replace").addEventListener("click", () => {
-  selectingFromReport = true;
-  input.click();
-});
+select("replace").addEventListener("click", () => chooseFrom("compare"));

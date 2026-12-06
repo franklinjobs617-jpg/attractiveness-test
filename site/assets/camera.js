@@ -1,4 +1,4 @@
-export function setupCamera(onPhoto) {
+export function setupCamera(onPhoto, retakeOpener) {
   const opener = document.getElementById("open-camera");
   const dialog = document.getElementById("camera-dialog");
   const video = document.getElementById("camera-video");
@@ -6,6 +6,7 @@ export function setupCamera(onPhoto) {
   const capture = document.getElementById("capture-photo");
   if (!dialog.showModal) return;
   let request = 0;
+  let isRetake = false;
   function release() {
     request++;
     video.srcObject?.getTracks().forEach((track) => track.stop());
@@ -29,8 +30,8 @@ export function setupCamera(onPhoto) {
     capture.disabled = false;
   }
   video.addEventListener("loadeddata", enableCapture);
-  opener.hidden = false;
-  opener.addEventListener("click", async () => {
+  async function open(event) {
+    isRetake = event.currentTarget === retakeOpener;
     const attempt = ++request;
     status.textContent = "Starting your camera…";
     video.hidden = false;
@@ -56,7 +57,11 @@ export function setupCamera(onPhoto) {
       status.textContent =
         "The camera is unavailable. Close this window and choose a photo from your device.";
     }
-  });
+  }
+  for (const button of [opener, retakeOpener].filter(Boolean)) {
+    button.hidden = false;
+    button.addEventListener("click", open);
+  }
   capture.addEventListener("click", () => {
     if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
       status.textContent = "Wait for the camera preview, then try again.";
@@ -92,7 +97,7 @@ export function setupCamera(onPhoto) {
           return;
         }
         dialog.close();
-        onPhoto(photo);
+        onPhoto(photo, isRetake);
       },
       "image/jpeg",
       0.9,

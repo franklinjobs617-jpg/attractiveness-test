@@ -3,6 +3,7 @@ import {
   checkFaceCount,
   pointGeometry,
   inspectPixels,
+  inspectQuality,
   measureFace,
   makeScorecard,
 } from "./scoring.js";
@@ -105,7 +106,7 @@ export async function readPhoto(file) {
   }
 }
 
-export async function analyze(canvas) {
+export async function inspectPhoto(canvas) {
   const api = await engine();
   const options = new api.TinyFaceDetectorOptions({
     inputSize: 512,
@@ -188,16 +189,27 @@ export async function analyze(canvas) {
       "unclear_features",
       "We couldn’t measure the eyes, lips and chin consistently. Try a clearer, straight-on portrait.",
     );
-  const result = makeScorecard(measures, {
+  const signals = {
     ...pixels,
     tilt: initial.tilt,
     turn: geometry.imbalance,
-  });
+  };
+  const quality = inspectQuality(measures, signals);
   const toPhotoPoint = (point) => ({
     x: (point.x + clipped.x) / canvas.width,
     y: (point.y + clipped.y) / canvas.height,
   });
-  for (const item of result.metrics)
-    item.lines = item.lines.map((line) => line.map(toPhotoPoint));
-  return { ...result, landmarks: reads[0].map(toPhotoPoint) };
+  return {
+    quality,
+    score() {
+      const result = makeScorecard(measures, signals, quality);
+      for (const item of result.metrics)
+        item.lines = item.lines.map((line) => line.map(toPhotoPoint));
+      return { ...result, landmarks: reads[0].map(toPhotoPoint) };
+    },
+  };
+}
+
+export async function analyze(canvas) {
+  return (await inspectPhoto(canvas)).score();
 }

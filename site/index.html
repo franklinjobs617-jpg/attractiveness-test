@@ -4,8 +4,9 @@
       <div class="hero-copy">
         <h1 id="title">Attractiveness <em>Test</em></h1>
         <p class="lede">
-          Get a facial balance score from one photo. See what we measured and
-          how your result changes with a second shot.
+          Want to see what your selfie shows? Check the photo, get an
+          explainable face score, and compare a retake if the lighting or angle
+          gets in the way.
         </p>
         <div id="upload" class="upload">
           <div class="start-actions">
@@ -40,6 +41,44 @@
             </p></noscript
           >
         </div>
+        <section
+          id="photo-check"
+          class="photo-check"
+          aria-labelledby="photo-check-title"
+          hidden
+        >
+          <div id="photo-check-preview" class="photo-check-preview"></div>
+          <div class="photo-check-body">
+            <h2 id="photo-check-title" tabindex="-1">Photo check</h2>
+            <p id="photo-check-advice"></p>
+            <fieldset
+              id="photo-check-actions"
+              aria-label="Choose how to continue"
+            >
+              <button type="button" class="button primary" id="retake-photo">
+                Choose a retake
+              </button>
+              <button
+                type="button"
+                class="text-button"
+                id="retake-camera"
+                hidden
+              >
+                Retake with camera
+              </button>
+              <button type="button" class="text-button" id="keep-photo">
+                See this photo’s score
+              </button>
+              <button type="button" class="text-button" id="discard-photo">
+                Clear photo
+              </button>
+            </fieldset>
+            <p class="photo-check-hint">
+              We’ll keep this photo for the comparison on this device.
+            </p>
+            <p id="retake-feedback" role="status" tabindex="-1"></p>
+          </div>
+        </section>
         <div class="hero-links">
           <button class="text-button" id="open-camera" type="button" hidden>
             Use camera</button
@@ -466,6 +505,46 @@
         </button>
       </li>
     </ol>
+  </section>
+
+  <section
+    id="scenarios"
+    class="wrap scenario-section"
+    aria-labelledby="scenario-title"
+  >
+    <div class="section-heading">
+      <h2 id="scenario-title">What do you want to learn from your photo?</h2>
+    </div>
+    <div class="scenario-grid">
+      <article>
+        <h3>Understand a selfie</h3>
+        <p>
+          Start with one straight-on photo. Open the eye-spacing or symmetry
+          overlay to see how the tool gets its reading.
+        </p>
+        <a class="text-link" href="#report-preview">See the annotated sample</a>
+      </article>
+      <article>
+        <h3>Choose a profile photo</h3>
+        <p>
+          Compare two photos for light, pose, and visible detail. For a dating
+          profile, also look for a natural expression and a photo that shows
+          something about you.
+        </p>
+        <button class="text-button" type="button" data-sample="hero-pair">
+          Try the two-photo comparison
+        </button>
+      </article>
+      <article>
+        <h3>Before a haircut</h3>
+        <p>
+          Take a clear photo with your hair away from your cheeks and jaw. Use
+          the example outlines to describe the shape you see, then bring a
+          reference photo to your stylist.
+        </p>
+        <a class="text-link" href="#examples">Browse example outlines</a>
+      </article>
+    </div>
   </section>
 
   <section id="examples" class="case-section" aria-labelledby="case-title">

@@ -74,9 +74,16 @@ async function outcome() {
   await wait(
     () =>
       el("feedback").textContent === "Scorecard ready." ||
-      el("feedback").classList.contains("error"),
+      el("feedback").classList.contains("error") ||
+      (!el("photo-check").hidden && !el("photo-check-actions").disabled),
     "result",
   );
+  if (
+    !el("photo-check").hidden &&
+    !el("photo-check-actions").disabled &&
+    !el("feedback").classList.contains("error")
+  )
+    el("keep-photo").click();
   if (!el("report").hidden) {
     const until = performance.now() + 2300;
     while (
@@ -93,6 +100,7 @@ async function run() {
     document.body.classList.add("testing");
     const studio = await readFile("/assets/studio.webp"),
       src = await imgFrom(studio),
+      sideLight = await readFile("/assets/sidelight.webp"),
       astro = await readFile("astronaut.png");
     const blank = await imgFile(500, 450, (c) => {
       c.fillStyle = "#999";
@@ -135,6 +143,43 @@ async function run() {
       c.rotate(-Math.PI / 15);
       c.drawImage(src, -360, -450, 720, 900);
     });
+    iframe.width = 1280;
+    iframe.height = 900;
+    await loadPage();
+    for (const width of [
+      320, 390, 700, 701, 768, 960, 1024, 1280, 1440, 1536, 1920, 2048, 2560,
+    ]) {
+      iframe.width = width;
+      await sleep(65);
+      const title = el("title");
+      const text = [...title.childNodes].find(
+        (node) =>
+          node.nodeType === 3 && node.textContent.includes("Attractiveness"),
+      );
+      const selection = doc().createRange();
+      const start = text.textContent.indexOf("Attractiveness");
+      selection.setStart(text, start);
+      selection.setEnd(text, start + "Attractiveness".length);
+      const titleRect = selection.getBoundingClientRect();
+      const copyRect = title.closest(".hero-copy").getBoundingClientRect();
+      const studyRect = doc()
+        .querySelector(".portrait-study")
+        .getBoundingClientRect();
+      const beside = width <= 700 || titleRect.right < studyRect.left;
+      record(
+        width + "px title fits its column",
+        beside &&
+          titleRect.right <= copyRect.right + 1 &&
+          selection.getClientRects().length === 1 &&
+          doc().documentElement.scrollWidth <=
+            doc().documentElement.clientWidth + 1,
+        {
+          right: Math.round(titleRect.right),
+          copyRight: Math.round(copyRect.right),
+          studyStart: Math.round(studyRect.left),
+        },
+      );
+    }
     for (const width of [1280, 390]) {
       iframe.width = width;
       iframe.height = width === 390 ? 844 : 900;
@@ -458,6 +503,45 @@ async function run() {
         name + " first party resources",
         requests.every((v) => new URL(v).origin === location.origin),
         { count: requests.length },
+      );
+      emitFile({ name: "off-angle-light.webp", blob: sideLight });
+      await wait(
+        () => !el("photo-check").hidden && !el("photo-check-actions").disabled,
+        "pre-score shadow warning",
+      );
+      record(
+        name + " check before score offers a retake",
+        el("photo-check-title").textContent === "Strong side shadow" &&
+          el("photo-check-preview").querySelector("canvas") &&
+          el("report").hidden &&
+          events("photo_check_retake_offered").length === 2,
+        el("photo-check-title").textContent,
+      );
+      const originalPreview = el("photo-check-preview").firstElementChild;
+      el("retake-photo").click();
+      emitFile({ name: "unusable-retake.png", blob: blank });
+      await wait(
+        () => el("retake-feedback").classList.contains("error"),
+        "invalid retake recovery",
+      );
+      record(
+        name + " failed retake preserves the original",
+        !el("photo-check").hidden &&
+          el("photo-check-preview").firstElementChild === originalPreview,
+      );
+      el("retake-photo").click();
+      emitFile({ name: "clear-retake.webp", blob: studio });
+      await outcome();
+      record(
+        name + " retake compares baseline with the clearer shot",
+        el("photo-check").hidden &&
+          !el("comparison").hidden &&
+          el("compare-recommendation").textContent ===
+            "Use the latest photo to measure." &&
+          el("compare-portraits").textContent.includes("Original photo") &&
+          el("compare-portraits").textContent.includes("Retake") &&
+          events("photo_retake_compared").at(-1)?.cleared_warning === true,
+        el("compare-portraits").textContent,
       );
       await loadPage();
       record(

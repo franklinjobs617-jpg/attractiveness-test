@@ -228,18 +228,8 @@ const weights = [0.5, 0.25, 0.25];
 const blend = (metrics) =>
   1 +
   9 * metrics.reduce((sum, metric, i) => sum + metric.score * weights[i], 0);
-export function makeScorecard(passes, { lightDifference, tilt, turn }) {
+export function inspectQuality(passes, { lightDifference, tilt, turn }) {
   const scores = passes.map(blend);
-  const low = Math.max(1, Math.floor(Math.min(...scores) * 2) / 2);
-  const high = Math.min(10, Math.ceil(Math.max(...scores) * 2) / 2);
-  const metrics = passes[0].map(({ id, label, value, lines }, i) => ({
-    id,
-    label,
-    value,
-    lines,
-    text: metricText[id],
-    spread: Math.abs(passes[1][i].value - value),
-  }));
   const shadow = lightDifference >= 0.72;
   const turned = turn >= 0.33;
   const rotated = tilt >= 9;
@@ -273,6 +263,26 @@ export function makeScorecard(passes, { lightDifference, tilt, turn }) {
       text: "Try a clearer, front-facing shot with room around the chin and cheeks.",
       caution: true,
     };
+
+  return quality;
+}
+
+export function makeScorecard(
+  passes,
+  signals,
+  quality = inspectQuality(passes, signals),
+) {
+  const scores = passes.map(blend);
+  const low = Math.max(1, Math.floor(Math.min(...scores) * 2) / 2);
+  const high = Math.min(10, Math.ceil(Math.max(...scores) * 2) / 2);
+  const metrics = passes[0].map(({ id, label, value, lines }, i) => ({
+    id,
+    label,
+    value,
+    lines,
+    text: metricText[id],
+    spread: Math.abs(passes[1][i].value - value),
+  }));
 
   const mirrorGap = metrics[0].value;
   const insight =

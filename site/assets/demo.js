@@ -1,7 +1,7 @@
 import { measureFace } from "./scoring.js";
 const stage = document.querySelector("#scan-stage");
 const canvas = document.querySelector("#scan-overlay");
-const replay = document.querySelector("#replay-scan");
+const replay = document.querySelector("#show-landmarks");
 const status = document.querySelector("#scan-label");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const context = canvas.getContext("2d");
@@ -64,7 +64,9 @@ function draw(points, progress) {
   context.shadowBlur = 0;
 }
 
-const panel = document.querySelector(".studio-console");
+const panel = document.querySelector(".portrait-study");
+const showLighting = document.querySelector("#show-lighting");
+const lightingSlider = document.querySelector("#hero-lighting-slider");
 const explanation = document.querySelector("#scan-description");
 const viewButtons = [...panel.querySelectorAll("[data-lens]")];
 const lensNotes = {
@@ -117,11 +119,28 @@ async function enable() {
       button.setAttribute("aria-pressed", "false"),
     );
     explanation.textContent =
-      "Select a reading to see the measurement on this portrait.";
+      "Select a reading to see its lines on the original portrait.";
   }
+  function showMeasurements() {
+    panel.dataset.view = "measurements";
+    canvas.hidden = false;
+    lightingSlider.hidden = true;
+    showLighting.hidden = false;
+  }
+  showLighting.addEventListener("click", () => {
+    cancelAnimationFrame(frame);
+    stage.classList.remove("scanning");
+    status.textContent = "Face balance range";
+    resetLens();
+    canvas.hidden = true;
+    lightingSlider.hidden = false;
+    panel.dataset.view = "lighting";
+    showLighting.hidden = true;
+    lightingSlider.focus({ preventScroll: true });
+  });
   for (const button of viewButtons)
     button.addEventListener("click", () => {
-      observer.disconnect();
+      showMeasurements();
       cancelAnimationFrame(frame);
       stage.classList.remove("scanning");
       viewButtons.forEach((other) =>
@@ -132,6 +151,7 @@ async function enable() {
       drawLens(metrics.find((metric) => metric.id === button.dataset.lens));
     });
   const play = () => {
+    showMeasurements();
     resetLens();
     cancelAnimationFrame(frame);
     if (reduced.matches) {
@@ -159,10 +179,7 @@ async function enable() {
   draw(points, 1);
   replay.hidden = false;
   viewButtons.forEach((button) => (button.disabled = false));
-  replay.addEventListener("click", () => {
-    observer.disconnect();
-    play();
-  });
+  replay.addEventListener("click", play);
   reduced.addEventListener("change", () => {
     cancelAnimationFrame(frame);
     stage.classList.remove("scanning");
@@ -174,24 +191,26 @@ async function enable() {
     else draw(points, 1);
     status.textContent = "Face balance range";
   });
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries[0].isIntersecting) return;
-      observer.disconnect();
-      play();
-    },
-    { threshold: 0.2 },
-  );
-  observer.observe(stage);
 }
 enable().catch(() => {
   /* The original portrait and real sample readings remain visible. */
 });
 
-const slider = document.querySelector("#retake-slider");
-slider.addEventListener("input", () => {
-  document
-    .querySelector("#retake-picture")
-    .style.setProperty("--split", slider.value + "%");
-  slider.setAttribute("aria-valuetext", slider.value + "% studio light shown");
-});
+function enableSlider(slider, surface, label) {
+  function update() {
+    surface.style.setProperty("--split", slider.value + "%");
+    slider.setAttribute(
+      "aria-valuetext",
+      slider.value + "% " + label + " shown",
+    );
+  }
+  slider.addEventListener("input", update);
+  slider.disabled = false;
+  update();
+}
+enableSlider(lightingSlider, stage, "side light");
+enableSlider(
+  document.querySelector("#retake-slider"),
+  document.querySelector("#retake-picture"),
+  "studio light",
+);

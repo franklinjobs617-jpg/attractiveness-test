@@ -4,8 +4,8 @@
       <div class="hero-copy">
         <h1 id="title">Attractiveness <em>Test</em></h1>
         <p class="lede">
-          Measure facial balance from one photo. See the lines behind your
-          score, then compare a second shot to find out what really changed.
+          Get a facial balance score from one photo. See what we measured and
+          how your result changes with a second shot.
         </p>
         <div id="upload" class="upload">
           <div class="start-actions">
@@ -53,38 +53,80 @@
         </div>
       </div>
       <figure
-        class="scan-card studio-console"
+        class="portrait-study"
         aria-labelledby="scan-title"
         data-demo="{{HERO_ID}}"
+        data-view="lighting"
       >
-        <figcaption class="scan-head">
-          <strong id="scan-title"
-            ><span class="console-dot" aria-hidden="true"></span>Sample
-            scan</strong
-          ><button type="button" id="replay-scan" hidden>Replay scan</button>
+        <figcaption class="study-heading">
+          <strong id="scan-title">Same face. Different light.</strong>
+          <span>Drag to compare</span>
         </figcaption>
-        <div class="scan-body">
-          <div class="scan-portrait" id="scan-stage">
-            <img
-              src="/assets/{{HERO_ID}}.webp"
-              width="720"
-              height="900"
-              fetchpriority="high"
-              alt="Original adult sample portrait"
-            />
-            <canvas
-              id="scan-overlay"
-              width="720"
-              height="900"
-              aria-hidden="true"
-            ></canvas>
-            <span class="stage-caption">{{HERO_LABEL}} · Front-facing</span>
-          </div>
-          <div class="scan-reading">
-            <span class="scan-label" id="scan-label">Face balance range</span>
-            <strong class="hero-band">{{HERO_BAND}}<small> / 10</small></strong>
+        <div class="study-stage" id="scan-stage">
+          <img
+            class="study-original"
+            src="/assets/{{HERO_ID}}.webp"
+            width="720"
+            height="900"
+            fetchpriority="high"
+            alt="Arun, a generated adult sample, in even light"
+          />
+          <img
+            class="study-shadow"
+            src="/assets/atlas-shadow.webp"
+            width="720"
+            height="900"
+            alt="A generated lighting variation of the same sample portrait, with shadow on one side"
+          />
+          <canvas
+            id="scan-overlay"
+            width="720"
+            height="900"
+            aria-hidden="true"
+            hidden
+          ></canvas>
+          <span class="study-label study-label-original">Even light</span>
+          <span class="study-label study-label-shadow">Side light</span>
+          <span class="study-divider" aria-hidden="true"
+            ><i>←&thinsp;→</i></span
+          >
+          <input
+            id="hero-lighting-slider"
+            type="range"
+            min="0"
+            max="100"
+            step="2"
+            value="56"
+            aria-label="Reveal the side-lit portrait"
+            aria-valuetext="56% side light shown"
+            disabled
+          />
+        </div>
+        <div class="study-actions">
+          <button type="button" class="study-measure" data-sample="hero-pair">
+            <span>Measure both photos</span><span aria-hidden="true">→</span>
+          </button>
+          <button type="button" id="show-landmarks" hidden>
+            Show landmarks
+          </button>
+          <button type="button" id="show-lighting" hidden>
+            Return to lighting
+          </button>
+        </div>
+        <details class="study-details">
+          <summary>
+            Inspect the original’s measurements
+            <span aria-hidden="true">+</span>
+          </summary>
+          <div class="study-readings">
+            <p class="study-score">
+              <span id="scan-label">Face balance range</span>
+              <strong class="hero-band"
+                >{{HERO_BAND}}<small> / 10</small></strong
+              >
+            </p>
             <div
-              class="scan-measures"
+              class="study-lenses"
               aria-label="Change the visible measurement"
             >
               <button
@@ -112,13 +154,14 @@
                 <span>Lower face</span><strong>{{HERO_PROPORTION}}</strong>
               </button>
             </div>
+            <p id="scan-description" aria-live="polite">
+              Select a reading to see its lines on the original portrait.
+            </p>
+            <p class="study-note">
+              The side-lit photo is a generated lighting edit of this sample.
+            </p>
           </div>
-        </div>
-        <div class="scan-footer">
-          <p id="scan-description" aria-live="polite">
-            Select a reading to see the measurement on this portrait.
-          </p>
-        </div>
+        </details>
       </figure>
     </section>
   </div>

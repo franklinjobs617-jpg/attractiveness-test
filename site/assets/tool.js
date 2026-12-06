@@ -206,7 +206,15 @@ async function loadSample(name) {
   if (!response.ok) throw new Error("Sample unavailable");
   return response.blob();
 }
-const sampleLabels = { studio: "Studio light", sidelight: "Side shadow" };
+const samplePairs = {
+  pair: ["studio", "sidelight"],
+  "hero-pair": ["atlas", "atlas-shadow"],
+};
+const sampleLabels = {
+  studio: "Studio light",
+  sidelight: "Side shadow",
+  "atlas-shadow": "Arun in side light",
+};
 setupCamera((photo) => start([{ file: () => photo }], "photo"));
 
 async function start(entries, kind, fromReport = false) {
@@ -314,11 +322,14 @@ input.addEventListener("cancel", () => {
 document.querySelectorAll("[data-sample]").forEach((button) =>
   button.addEventListener("click", () => {
     const sample = button.dataset.sample;
-    const names = sample === "pair" ? ["studio", "sidelight"] : [sample];
+    const names = samplePairs[sample] ?? [sample];
     start(
       names.map((name) => ({
         file: () => loadSample(name),
-        label: sampleLabels[name] ?? button.dataset.label,
+        label:
+          sample === "hero-pair" && name === "atlas"
+            ? "Arun in even light"
+            : (sampleLabels[name] ?? button.dataset.label),
         group: sampleLabels[name] ? "lighting" : undefined,
         metric: button.dataset.metric,
       })),

@@ -155,16 +155,16 @@ async function run() {
           actionByDomReadyMs: Math.round(nav.domContentLoadedEventEnd),
         },
       );
-      await wait(() => !el("replay-scan").hidden, "sample data loaded");
+      await wait(() => !el("show-landmarks").hidden, "sample data loaded");
       const stage = el("scan-stage"),
         overlay = el("scan-overlay");
       const image = () => overlay.toDataURL();
-      await wait(
-        () => !stage.classList.contains("scanning"),
-        "animation settles",
+      record(
+        name + " first view is the lighting comparison",
+        overlay.hidden && !el("hero-lighting-slider").hidden,
       );
       const finalOverlay = image();
-      el("replay-scan").click();
+      el("show-landmarks").click();
       const reduces = win().matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -187,6 +187,18 @@ async function run() {
         name + " workflow has three linked steps",
         el("how-it-works").querySelectorAll("li").length === 3 &&
           el("how-it-works").querySelectorAll("a,button").length === 3,
+      );
+      const heroSlider = el("hero-lighting-slider");
+      el("show-lighting").click();
+      heroSlider.value = "76";
+      heroSlider.dispatchEvent(new (win().Event)("input", { bubbles: true }));
+      record(
+        name +
+          " lighting slider updates the split after returning from landmarks",
+        !heroSlider.hidden &&
+          overlay.hidden &&
+          stage.style.getPropertyValue("--split") === "76%" &&
+          heroSlider.getAttribute("aria-valuetext") === "76% side light shown",
       );
       const overlays = [finalOverlay];
       for (const choice of doc().querySelectorAll("[data-lens]")) {
@@ -526,6 +538,16 @@ async function run() {
           [...el("observations").querySelectorAll("strong")].every(
             (reading, index) => reading.textContent === heroReadings[index],
           ),
+      );
+      doc().querySelector('[data-sample="hero-pair"]').click();
+      await outcome();
+      record(
+        width + "px measures both photos from the hero",
+        el("compare-portraits").children.length === 2 &&
+          el("compare-portraits").textContent.includes("Arun in even light") &&
+          el("compare-portraits").textContent.includes("Arun in side light") &&
+          el("compare-metrics").children.length === 3,
+        el("compare-portraits").textContent,
       );
       for (const link of links) {
         await loadPage(link);

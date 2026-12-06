@@ -1,0 +1,5 @@
+Portrait,Condition,Asset,Quality label,Score low /10,Score high /10,Left–right difference (%),Eye spacing (mean eye widths),Lower-face share (%),Recommended for measurement
+Arun,Even light,atlas.webp,Clear enough to measure,7.5,8.5,1,1.60,29,true
+Arun,Side shadow,atlas-shadow.webp,Strong side shadow,7.5,8.0,2,1.63,30,false
+Sofia,Even light,studio.webp,Clear enough to measure,7.5,8.0,3,1.59,29,true
+Sofia,Side shadow,sidelight.webp,Strong side shadow,7.5,8.5,2,1.60,29,false

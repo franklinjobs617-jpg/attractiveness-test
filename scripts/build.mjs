@@ -45,6 +45,12 @@ const routes = [
     "Interpret your score range, compare two portraits and understand when a difference comes from the photo.",
   ],
   [
+    "/blog/what-an-attractiveness-test-measures/",
+    "blog/what-an-attractiveness-test-measures/index.html",
+    "What Can an Attractiveness Test Tell You About a Photo? | Face Scorecard",
+    "A study of 120 search results and two portrait pairs, with practical advice for reading a face score, retaking a selfie, and choosing photos for a profile.",
+  ],
+  [
     "/privacy/",
     "privacy/index.html",
     "Photo Privacy | Face Scorecard",
@@ -190,6 +196,7 @@ const header = await read("templates/header.html"),
 for (const [route, file, title, description] of routes) {
   let content = await read("site/" + file);
   const home = route === "/";
+  const article = route.startsWith("/blog/");
   const tool = route.startsWith("/tools/")
     ? specialty[route.split("/")[2]]
     : undefined;
@@ -252,6 +259,8 @@ for (const [route, file, title, description] of routes) {
     '<link rel="stylesheet" href="/assets/studio.css">',
     '<script type="module" src="/assets/interaction.js"></script>',
   ];
+  if (article)
+    head.push('<link rel="stylesheet" href="/assets/research/article.css">');
   if (indexable)
     head.push(
       '<link rel="canonical" href="' + base + route + '">',
@@ -263,8 +272,30 @@ for (const [route, file, title, description] of routes) {
       title +
       '"><meta property="og:description" content="' +
       description +
-      '"><meta property="og:type" content="website">',
+      '"><meta property="og:type" content="' +
+      (article ? "article" : "website") +
+      '">',
   );
+  if (article && indexable) {
+    const datePublished = "2026-12-06";
+    const image = base + "/assets/research/search-demand.png";
+    const metadata = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: "What can an attractiveness test tell you about a photo?",
+      description,
+      url: base + route,
+      mainEntityOfPage: base + route,
+      image,
+      datePublished,
+      author: { "@type": "Organization", name: "Face Scorecard Research", url: base + "/" },
+    };
+    head.push(
+      '<meta property="og:image" content="' + image + '">',
+      '<meta property="article:published_time" content="' + datePublished + '">',
+      '<script type="application/ld+json">' + JSON.stringify(metadata) + "</script>",
+    );
+  }
   if (tool)
     head.push('<script type="module" src="/assets/specialty.js"></script>');
   if (home) {

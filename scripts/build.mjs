@@ -57,6 +57,42 @@ const routes = [
     "Return to the Face Scorecard attractiveness test.",
   ],
 ];
+const specialty = {
+  "facial-symmetry-test": {
+    id: "symmetry",
+    title: "Facial Symmetry Test",
+    action: "Check the centerline",
+    input:
+      "Choose a straight-on portrait with the brows, cheeks and chin visible.",
+    description:
+      "Check facial symmetry from a photo. Inspect an overlay of the face centerline and seven feature pairs on your device.",
+  },
+  "facial-ratio-calculator": {
+    id: "ratios",
+    title: "Facial Ratio Calculator",
+    action: "Measure facial ratios",
+    input:
+      "Use a front-facing image with both eye corners and the chin visible.",
+    description:
+      "Measure eye spacing and lower-face proportions from a front-facing photo, with labeled measurement overlays.",
+  },
+  "photo-mirror": {
+    id: "mirror",
+    title: "Photo Mirror",
+    action: "Flip a photo horizontally",
+    input:
+      "Choose a portrait or try the studio example. Switch between the saved and flipped views.",
+    description:
+      "Flip a portrait horizontally and compare the saved and mirrored views on your device.",
+  },
+};
+for (const [slug, tool] of Object.entries(specialty))
+  routes.push([
+    "/tools/" + slug + "/",
+    "tools/" + slug + "/index.html",
+    tool.title + " | Face Scorecard",
+    tool.description,
+  ]);
 const samples = JSON.parse(await read("site/samples.json"));
 const faq = JSON.parse(await read("site/faq.json"));
 const escapeText = (s) =>
@@ -89,6 +125,42 @@ const cases = Object.entries(samples.portraits ?? {})
   </article>`,
   )
   .join("");
+const featured = samples.hero;
+const referenceValues = [
+  {
+    label: "Left–right offset",
+    observed: samples.studio.symmetry,
+    reference: "0%",
+    extent: 30,
+    units: "0–30%",
+  },
+  {
+    label: "Eye spacing",
+    observed: samples.studio.spacing,
+    reference: "1.00×",
+    extent: 2,
+    units: "0–2 eye widths",
+  },
+  {
+    label: "Lower-face share",
+    observed: samples.studio.proportion,
+    reference: "33%",
+    extent: 60,
+    units: "0–60%",
+  },
+];
+const referenceRows = referenceValues
+  .map(({ label, observed, reference, extent, units }) => {
+    const location = (value) =>
+      Math.min(100, Math.max(0, (parseFloat(value) / extent) * 100));
+    return `<div class="reference-row">
+    <div><strong>${label}</strong><span>${observed}</span></div>
+    <div class="ruler" aria-hidden="true" style="--observed:${location(observed)}%;--reference:${location(reference)}%"><i></i><b></b></div>
+    <p>Reference ${reference} <span>${units}</span></p>
+  </div>`;
+  })
+  .join("");
+const specialtyTemplate = await read("templates/specialty-tool.html");
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(dir("site/assets"), join(dist, "assets"), { recursive: true });
@@ -97,9 +169,21 @@ const header = await read("templates/header.html"),
 for (const [route, file, title, description] of routes) {
   let content = await read("site/" + file);
   const home = route === "/";
+  const tool = route.startsWith("/tools/")
+    ? specialty[route.split("/")[2]]
+    : undefined;
+  if (tool)
+    content = content.replace(
+      "{{SPECIALTY_TOOL}}",
+      specialtyTemplate
+        .replace("{{SPECIALTY_ID}}", tool.id)
+        .replace("{{SPECIALTY_ACTION}}", escapeText(tool.action))
+        .replace("{{SPECIALTY_INPUT}}", escapeText(tool.input)),
+    );
   const indexable = production && route !== "/404";
   const nav = [
-    ["/#how-it-works", "How it works"],
+    ["/#tools", "Tools"],
+    ["/#report-preview", "Sample report"],
     ["/#examples", "Examples"],
     ["/#guides", "Guides"],
     ["/method/", "Method"],
@@ -117,6 +201,15 @@ for (const [route, file, title, description] of routes) {
     .join("");
   const values = {
     FAQ: faqHtml,
+    REFERENCE_ROWS: referenceRows,
+    HERO_ID: escapeText(featured.id),
+    HERO_LABEL: escapeText(featured.label),
+    HERO_BAND: band(featured),
+    HERO_SYMMETRY: featured.symmetry,
+    HERO_SPACING: featured.spacing,
+    HERO_PROPORTION: featured.proportion,
+    SHADE_SPACING: samples.sidelight.spacing,
+    SHADE_PROPORTION: samples.sidelight.proportion,
     PORTRAIT_CASES: cases,
     STUDIO_BAND: band(samples.studio),
     SIDE_BAND: band(samples.sidelight),
@@ -134,6 +227,7 @@ for (const [route, file, title, description] of routes) {
     '<link rel="icon" href="/assets/icon.png" type="image/png">',
     '<link rel="stylesheet" href="/assets/site.css">',
     '<link rel="stylesheet" href="/assets/editorial.css">',
+    '<link rel="stylesheet" href="/assets/studio.css">',
     '<script type="module" src="/assets/interaction.js"></script>',
   ];
   if (indexable)
@@ -149,9 +243,11 @@ for (const [route, file, title, description] of routes) {
       description +
       '"><meta property="og:type" content="website">',
   );
+  if (tool)
+    head.push('<script type="module" src="/assets/specialty.js"></script>');
   if (home) {
     head.push(
-      '<link rel="preload" href="/assets/instrument.woff2" as="font" type="font/woff2" crossorigin>',
+      '<link rel="preload" href="/assets/titles.woff2" as="font" type="font/woff2" crossorigin>',
       '<script type="module" src="/assets/tool.js"></script>',
       '<script type="module" src="/assets/demo.js"></script>',
     );
@@ -221,6 +317,10 @@ for (const name of await readdir(wasm)) {
     await cp(join(wasm, name), join(dist, "vendor/wasm", name));
 }
 for (const [pkg, files] of [
+  [
+    "@fontsource-variable/bricolage-grotesque",
+    [["bricolage-grotesque-latin-wght-normal.woff2", "titles.woff2"]],
+  ],
   [
     "@fontsource-variable/dm-sans",
     [["dm-sans-latin-wght-normal.woff2", "sans.woff2"]],

@@ -4,9 +4,8 @@
       <div class="hero-copy">
         <h1 id="title">Attractiveness <em>Test</em></h1>
         <p class="lede">
-          See what shapes your face score. Get a private, annotated scorecard
-          for symmetry and proportions, then compare a second photo to see what
-          changes.
+          Measure facial balance from one photo. See the lines behind your
+          score, then compare a second shot to find out what really changed.
         </p>
         <div id="upload" class="upload">
           <div class="start-actions">
@@ -19,7 +18,12 @@
                 aria-label="Choose a photo"
                 aria-describedby="file-help"
             /></label>
-            <button type="button" class="button secondary" data-sample="studio">
+            <button
+              type="button"
+              class="button secondary"
+              data-sample="{{HERO_ID}}"
+              data-label="{{HERO_LABEL}}"
+            >
               Try a sample
             </button>
           </div>
@@ -27,40 +31,46 @@
             <span class="drag-copy">Drag a portrait here · </span>JPG, PNG or
             WebP · up to 10 MB
           </p>
-          <div class="tool-terms">
-            <span class="lock" aria-hidden="true"></span
-            ><span
-              >Free · No sign-up ·
-              <a href="/privacy/">Photos stay on your device</a></span
-            >
-          </div>
           <p id="feedback" role="status" tabindex="-1"></p>
           <noscript
             ><p>
-              Enable JavaScript to test a photo. The samples, formula and guides
-              remain readable below.
+              Enable JavaScript to test a photo. Read the examples and method
+              below at any time.
             </p></noscript
           >
         </div>
         <div class="hero-links">
           <button class="text-button" id="open-camera" type="button" hidden>
             Use camera</button
-          ><a class="text-link hero-tip" href="#how-it-works">How it works</a>
+          ><a href="#report-preview" class="text-link">See a sample report</a>
+        </div>
+        <div class="tool-terms">
+          <span class="lock" aria-hidden="true"></span
+          ><span
+            >Free · No sign-up ·
+            <a href="/privacy/">Photos stay on your device</a></span
+          >
         </div>
       </div>
-      <figure class="scan-card" aria-labelledby="scan-title">
+      <figure
+        class="scan-card studio-console"
+        aria-labelledby="scan-title"
+        data-demo="{{HERO_ID}}"
+      >
         <figcaption class="scan-head">
-          <strong id="scan-title">Live sample preview</strong
+          <strong id="scan-title"
+            ><span class="console-dot" aria-hidden="true"></span>Sample
+            scan</strong
           ><button type="button" id="replay-scan" hidden>Replay scan</button>
         </figcaption>
         <div class="scan-body">
           <div class="scan-portrait" id="scan-stage">
             <img
-              src="/assets/studio.webp"
+              src="/assets/{{HERO_ID}}.webp"
               width="720"
               height="900"
               fetchpriority="high"
-              alt="Original studio portrait for the sample scan"
+              alt="Original adult sample portrait"
             />
             <canvas
               id="scan-overlay"
@@ -68,31 +78,46 @@
               height="900"
               aria-hidden="true"
             ></canvas>
+            <span class="stage-caption">{{HERO_LABEL}} · Front-facing</span>
           </div>
           <div class="scan-reading">
-            <span class="scan-label" id="scan-label">Sample scorecard</span>
-            <strong class="hero-band"
-              >{{STUDIO_BAND}}<small> / 10</small></strong
+            <span class="scan-label" id="scan-label">Face balance range</span>
+            <strong class="hero-band">{{HERO_BAND}}<small> / 10</small></strong>
+            <div
+              class="scan-measures"
+              aria-label="Change the visible measurement"
             >
-            <dl class="scan-measures">
-              <div>
-                <dt>Left–right offset</dt>
-                <dd>{{STUDIO_SYMMETRY}}</dd>
-              </div>
-              <div>
-                <dt>Eye spacing</dt>
-                <dd>{{STUDIO_SPACING}}</dd>
-              </div>
-              <div>
-                <dt>Lower-face proportion</dt>
-                <dd>{{STUDIO_PROPORTION}}</dd>
-              </div>
-            </dl>
+              <button
+                type="button"
+                data-lens="symmetry"
+                aria-pressed="false"
+                disabled
+              >
+                <span>Symmetry</span><strong>{{HERO_SYMMETRY}}</strong>
+              </button>
+              <button
+                type="button"
+                data-lens="spacing"
+                aria-pressed="false"
+                disabled
+              >
+                <span>Eye spacing</span><strong>{{HERO_SPACING}}</strong>
+              </button>
+              <button
+                type="button"
+                data-lens="proportion"
+                aria-pressed="false"
+                disabled
+              >
+                <span>Lower face</span><strong>{{HERO_PROPORTION}}</strong>
+              </button>
+            </div>
           </div>
         </div>
         <div class="scan-footer">
-          <p>{{STUDIO_INSIGHT}}</p>
-          <a href="#examples">View examples</a>
+          <p id="scan-description" aria-live="polite">
+            Select a reading to see the measurement on this portrait.
+          </p>
         </div>
       </figure>
     </section>
@@ -188,6 +213,129 @@
     </div>
   </section>
 
+  <section
+    class="wrap report-preview"
+    id="report-preview"
+    aria-labelledby="report-preview-title"
+  >
+    <div class="section-heading report-preview-heading">
+      <div>
+        <h2 id="report-preview-title">Go beyond the number.</h2>
+        <p>
+          A complete sample scorecard shows what was measured, how to read it
+          and what to try next.
+        </p>
+      </div>
+      <button type="button" class="button secondary" data-sample="studio">
+        Run this scorecard
+      </button>
+    </div>
+    <div class="report-preview-grid">
+      <article class="preview-features">
+        <div>
+          <h3>See the feature readings</h3>
+          <p>A traceable measurement from each area the test reads.</p>
+        </div>
+        <figure>
+          <img
+            src="/assets/studio-measured.webp"
+            width="720"
+            height="900"
+            loading="lazy"
+            alt="Original portrait annotated with a fitted centerline and paired feature points"
+          />
+          <figcaption>Studio example</figcaption>
+        </figure>
+        <dl>
+          <div>
+            <dt>Left–right offset</dt>
+            <dd>{{STUDIO_SYMMETRY}}</dd>
+          </div>
+          <div>
+            <dt>Eye gap</dt>
+            <dd>{{STUDIO_SPACING}}</dd>
+          </div>
+          <div>
+            <dt>Lower-face share</dt>
+            <dd>{{STUDIO_PROPORTION}}</dd>
+          </div>
+        </dl>
+      </article>
+      <article class="preview-reference">
+        <h3>Read the reference</h3>
+        <p>
+          See each measurement in its own unit. Markers show the sample reading
+          and the rule’s reference point.
+        </p>
+        <div class="reference-rows">{{REFERENCE_ROWS}}</div>
+        <div class="reference-legend">
+          <span>Sample reading</span><span>Formula reference</span>
+        </div>
+        <a href="/guides/read-your-score/">Read a score range</a>
+      </article>
+      <article class="preview-action">
+        <h3>Choose your next step</h3>
+        <p>Use the image note to decide whether a retake can help.</p>
+        <div class="action-note">
+          <span>Photo quality</span><strong>Strong side shadow</strong>
+          <p>
+            Face a window and leave the camera at the same distance. Then check
+            whether the important readings moved.
+          </p>
+        </div>
+        <dl>
+          <div>
+            <dt>Eye gap</dt>
+            <dd>{{STUDIO_SPACING}} to {{SHADE_SPACING}}</dd>
+          </div>
+          <div>
+            <dt>Lower face</dt>
+            <dd>{{STUDIO_PROPORTION}} to {{SHADE_PROPORTION}}</dd>
+          </div>
+        </dl>
+        <button type="button" class="text-button" data-sample="pair">
+          Run the two-photo comparison
+        </button>
+      </article>
+    </div>
+  </section>
+
+  <section class="utility-rail" id="tools" aria-labelledby="tools-title">
+    <div class="wrap utilities">
+      <div class="section-heading">
+        <h2 id="tools-title">Free face tools</h2>
+        <p>
+          Choose a specific question and get a result you can inspect on your
+          own photo.
+        </p>
+      </div>
+      <a class="utility-tool tool-symmetry" href="/tools/facial-symmetry-test/"
+        ><span class="utility-symbol" aria-hidden="true">◐</span>
+        <h3>Facial Symmetry Test</h3>
+        <p>Find the centerline and see how seven pairs of features line up.</p>
+        <span class="utility-link">Check symmetry</span></a
+      >
+      <a class="utility-tool tool-ratios" href="/tools/facial-ratio-calculator/"
+        ><span class="utility-symbol" aria-hidden="true">∶</span>
+        <h3>Facial Ratio Calculator</h3>
+        <p>
+          Measure the space between your eyes and the visible lower-face
+          segments.
+        </p>
+        <span class="utility-link">See your ratios</span></a
+      >
+      <a class="utility-tool tool-mirror" href="/tools/photo-mirror/"
+        ><span class="utility-symbol" aria-hidden="true">↔</span>
+        <h3>Photo Mirror</h3>
+        <p>
+          Flip a portrait horizontally to check what changes when left and right
+          swap.
+        </p>
+        <span class="utility-link">Open the photo mirror</span></a
+      >
+    </div>
+  </section>
+
   <section id="how-it-works" class="wrap workflow" aria-labelledby="work-title">
     <div class="section-heading">
       <h2 id="work-title">How the test works</h2>
@@ -278,39 +426,58 @@
           Compare sample photos
         </button>
       </div>
-      <div class="photo-pair">
-        <article class="example">
-          <img
-            loading="lazy"
-            src="/assets/studio.webp"
-            width="720"
-            height="900"
-            alt="Sample portrait in studio light"
-          />
-          <div>
+      <div class="retake-lab">
+        <figure aria-labelledby="retake-title">
+          <figcaption id="retake-title">
+            <strong>Compare the lighting</strong><span>Same portrait</span>
+          </figcaption>
+          <div class="retake-image" id="retake-picture">
+            <img
+              loading="lazy"
+              src="/assets/sidelight.webp"
+              width="720"
+              height="900"
+              alt="Same portrait with a deep shadow on one cheek"
+            />
+            <img
+              class="retake-base"
+              loading="lazy"
+              src="/assets/studio.webp"
+              width="720"
+              height="900"
+              alt="Original portrait under studio light"
+            />
+            <span class="retake-divider" aria-hidden="true"></span>
+            <span class="retake-tag original-tag">Studio light</span
+            ><span class="retake-tag altered-tag">Side shadow</span>
+            <input
+              id="retake-slider"
+              type="range"
+              min="0"
+              max="100"
+              step="5"
+              value="50"
+              aria-label="Share of the image in studio light"
+              aria-valuetext="50% studio light shown"
+            />
+          </div>
+        </figure>
+        <div class="retake-readings">
+          <div class="example">
             <h3>Studio light</h3>
             <p>{{STUDIO_BAND}} / 10</p>
             <button type="button" class="text-button" data-sample="studio">
               Test studio light
             </button>
           </div>
-        </article>
-        <article class="example">
-          <img
-            loading="lazy"
-            src="/assets/sidelight.webp"
-            width="720"
-            height="900"
-            alt="Same sample portrait with one side digitally shaded"
-          />
-          <div>
+          <div class="example">
             <h3>Side shadow</h3>
             <p>{{SIDE_BAND}} / 10</p>
             <button type="button" class="text-button" data-sample="sidelight">
               Test side shadow
             </button>
           </div>
-        </article>
+        </div>
       </div>
     </div>
   </section>

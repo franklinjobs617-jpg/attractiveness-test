@@ -1,4 +1,13 @@
 {
+  "hero": {
+    "id": "atlas",
+    "label": "Arun",
+    "low": 7.5,
+    "high": 8.5,
+    "symmetry": "1%",
+    "spacing": "1.60×",
+    "proportion": "29%"
+  },
   "studio": {
     "low": 7.5,
     "high": 8,
@@ -9,7 +18,9 @@
   },
   "sidelight": {
     "low": 7.5,
-    "high": 8.5
+    "high": 8.5,
+    "spacing": "1.60×",
+    "proportion": "29%"
   },
   "portraits": {
     "maya": {

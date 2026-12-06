@@ -181,12 +181,32 @@ async function run() {
       record(
         name + " scan playback",
         finalOverlay === image() &&
-          el("scan-label").textContent === "Sample scorecard",
+          el("scan-label").textContent === "Face balance range",
       );
       record(
         name + " workflow has three linked steps",
         el("how-it-works").querySelectorAll("li").length === 3 &&
           el("how-it-works").querySelectorAll("a,button").length === 3,
+      );
+      const overlays = [finalOverlay];
+      for (const choice of doc().querySelectorAll("[data-lens]")) {
+        choice.click();
+        overlays.push(image());
+      }
+      record(
+        name + " all three sample overlays change the diagram",
+        new Set(overlays).size === 4 &&
+          doc().querySelectorAll("[data-lens][aria-pressed=true]").length ===
+            1 &&
+          el("scan-description").textContent.includes("nose to the chin"),
+      );
+      const slider = el("retake-slider");
+      slider.value = "65";
+      slider.dispatchEvent(new (win().Event)("input", { bubbles: true }));
+      record(
+        name + " retake slider displays the selected split",
+        el("retake-picture").style.getPropertyValue("--split") === "65%" &&
+          slider.getAttribute("aria-valuetext") === "65% studio light shown",
       );
       const readings = [];
       for (const sample of ["studio", "sidelight"]) {
@@ -482,6 +502,62 @@ async function run() {
             doc().documentElement.clientWidth + 1 &&
           doc().querySelector(".site-footer").querySelectorAll("a").length >= 4,
       );
+    }
+    for (const width of [1280, 390]) {
+      iframe.width = width;
+      iframe.height = width === 390 ? 844 : 900;
+      await loadPage();
+      const links = [...el("tools").querySelectorAll(".utility-tool")].map(
+        (link) => link.getAttribute("href"),
+      );
+      record(
+        width + "px all three free tools have separate URLs",
+        new Set(links).size === 3,
+      );
+      const heroReadings = [
+        ...doc().querySelectorAll("[data-lens] strong"),
+      ].map((value) => value.textContent);
+      const heroBand = doc().querySelector(".hero-band").firstChild.textContent;
+      doc().querySelector('[data-sample="atlas"]').click();
+      await outcome();
+      record(
+        width + "px featured sample matches live readings",
+        el("band").textContent === heroBand &&
+          [...el("observations").querySelectorAll("strong")].every(
+            (reading, index) => reading.textContent === heroReadings[index],
+          ),
+      );
+      for (const link of links) {
+        await loadPage(link);
+        el("specialty-sample").click();
+        await wait(
+          () =>
+            el("specialty-status").textContent === "Result ready." ||
+            el("specialty-status").classList.contains("error"),
+          link,
+        );
+        const options = [...el("specialty-views").querySelectorAll("button")];
+        const canvas = () => el("specialty-preview").querySelector("canvas");
+        const original = canvas()?.toDataURL();
+        options[1]?.click();
+        const isMirror = el("specialty-tool").dataset.tool === "mirror";
+        record(
+          width + "px " + link + " sample, controls, overlay, width",
+          options.length === 2 &&
+            el("specialty-result").textContent === "Sample results" &&
+            options[1].getAttribute("aria-pressed") === "true" &&
+            (isMirror
+              ? canvas().classList.contains("flipped-view")
+              : original !== canvas().toDataURL()) &&
+            doc().documentElement.scrollWidth <=
+              doc().documentElement.clientWidth + 1,
+        );
+        el("specialty-clear").click();
+        record(
+          width + "px " + link + " clears result",
+          el("specialty-output").hidden && !canvas(),
+        );
+      }
     }
     await loadPage();
     result.overall = result.checks.every((v) => v[1]) ? "PASS" : "FAIL";

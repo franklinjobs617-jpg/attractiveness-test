@@ -1,3 +1,4 @@
+import { measureFace } from "./scoring.js";
 const stage = document.querySelector("#scan-stage");
 const canvas = document.querySelector("#scan-overlay");
 const replay = document.querySelector("#replay-scan");
@@ -63,19 +64,80 @@ function draw(points, progress) {
   context.shadowBlur = 0;
 }
 
+const panel = document.querySelector(".studio-console");
+const explanation = document.querySelector("#scan-description");
+const viewButtons = [...panel.querySelectorAll("[data-lens]")];
+const lensNotes = {
+  symmetry:
+    "Follow the centerline and the pairs across the brows, nose, mouth and jaw.",
+  spacing:
+    "Compare the gap between the inner eye corners with the width of each eye.",
+  proportion:
+    "Read the nose-to-mouth share of the full distance from the nose to the chin.",
+};
+
+function drawLens(metric) {
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.lineCap = "round";
+  for (const [i, line] of metric.lines.entries()) {
+    context.beginPath();
+    for (const [j, point] of line.entries()) {
+      if (j === 0) context.moveTo(point.x, point.y);
+      else context.lineTo(point.x, point.y);
+    }
+    context.strokeStyle = "#1d204a";
+    context.lineWidth = 6;
+    context.stroke();
+    context.strokeStyle = i === 0 ? "#fff2b8" : "#e0dbff";
+    context.lineWidth = 3;
+    context.stroke();
+    for (const p of line) {
+      context.beginPath();
+      context.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      context.fillStyle = context.strokeStyle;
+      context.fill();
+    }
+  }
+}
+
 async function enable() {
   if (!context) return;
-  const response = await fetch("/assets/studio-landmarks.json");
+  const response = await fetch(
+    "/assets/" + panel.dataset.demo + "-landmarks.json",
+  );
   if (!response.ok) return;
   const points = await response.json();
   if (points.length !== 68) return;
 
+  const metrics = measureFace(
+    points.map(([x, y]) => ({ x: x * canvas.width, y: y * canvas.height })),
+  );
+  function resetLens() {
+    viewButtons.forEach((button) =>
+      button.setAttribute("aria-pressed", "false"),
+    );
+    explanation.textContent =
+      "Select a reading to see the measurement on this portrait.";
+  }
+  for (const button of viewButtons)
+    button.addEventListener("click", () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      stage.classList.remove("scanning");
+      viewButtons.forEach((other) =>
+        other.setAttribute("aria-pressed", String(other === button)),
+      );
+      status.textContent = "Face balance range";
+      explanation.textContent = lensNotes[button.dataset.lens];
+      drawLens(metrics.find((metric) => metric.id === button.dataset.lens));
+    });
   const play = () => {
+    resetLens();
     cancelAnimationFrame(frame);
     if (reduced.matches) {
       stage.classList.remove("scanning");
       draw(points, 1);
-      status.textContent = "Sample scorecard";
+      status.textContent = "Face balance range";
       return;
     }
     stage.classList.remove("scanning");
@@ -89,19 +151,28 @@ async function enable() {
       if (progress < 1) frame = requestAnimationFrame(tick);
       else {
         stage.classList.remove("scanning");
-        status.textContent = "Sample scorecard";
+        status.textContent = "Face balance range";
       }
     };
     frame = requestAnimationFrame(tick);
   };
   draw(points, 1);
   replay.hidden = false;
-  replay.addEventListener("click", play);
+  viewButtons.forEach((button) => (button.disabled = false));
+  replay.addEventListener("click", () => {
+    observer.disconnect();
+    play();
+  });
   reduced.addEventListener("change", () => {
     cancelAnimationFrame(frame);
     stage.classList.remove("scanning");
-    draw(points, 1);
-    status.textContent = "Sample scorecard";
+    const selected = viewButtons.find(
+      (button) => button.getAttribute("aria-pressed") === "true",
+    );
+    if (selected)
+      drawLens(metrics.find((metric) => metric.id === selected.dataset.lens));
+    else draw(points, 1);
+    status.textContent = "Face balance range";
   });
   const observer = new IntersectionObserver(
     (entries) => {
@@ -115,4 +186,12 @@ async function enable() {
 }
 enable().catch(() => {
   /* The original portrait and real sample readings remain visible. */
+});
+
+const slider = document.querySelector("#retake-slider");
+slider.addEventListener("input", () => {
+  document
+    .querySelector("#retake-picture")
+    .style.setProperty("--split", slider.value + "%");
+  slider.setAttribute("aria-valuetext", slider.value + "% studio light shown");
 });

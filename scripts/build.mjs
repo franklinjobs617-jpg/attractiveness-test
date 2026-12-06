@@ -1,0 +1,426 @@
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+const root = fileURLToPath(new URL("../", import.meta.url));
+const dir = (path) => join(root, path);
+const read = (path) => readFile(dir(path), "utf8");
+const dist = dir("dist");
+const base = process.env.SITE_URL?.replace(/\/$/, "");
+if (base && base !== "https://facescorecard.com")
+  throw new Error(
+    "SITE_URL must be https://facescorecard.com or empty for a preview.",
+  );
+const production =
+  base &&
+  (!process.env.CF_PAGES_BRANCH || process.env.CF_PAGES_BRANCH === "main");
+const routes = [
+  [
+    "/",
+    "index.html",
+    "Attractiveness Test | Face Scorecard",
+    "Try a free attractiveness test on one photo. See an annotated face score, compare two portraits and learn how symmetry and proportions are measured. Free and private.",
+  ],
+  [
+    "/method/",
+    "method/index.html",
+    "Scoring Method | Face Scorecard",
+    "See how the Face Scorecard photo test measures facial symmetry and proportions, calculates the score range and checks portrait quality.",
+  ],
+  [
+    "/guides/take-a-test-photo/",
+    "guides/take-a-test-photo/index.html",
+    "How to Take a Good Test Photo | Face Scorecard",
+    "Use camera distance, even light and a clear eye line to take a better photo for your face test.",
+  ],
+  [
+    "/guides/facial-symmetry/",
+    "guides/facial-symmetry/index.html",
+    "What a Facial Symmetry Reading Means | Face Scorecard",
+    "See how facial symmetry is measured from paired landmarks, what research says and when to retake.",
+  ],
+  [
+    "/guides/read-your-score/",
+    "guides/read-your-score/index.html",
+    "How to Read Your Face Score Range | Face Scorecard",
+    "Interpret your score range, compare two portraits and understand when a difference comes from the photo.",
+  ],
+  [
+    "/blog/what-an-attractiveness-test-measures/",
+    "blog/what-an-attractiveness-test-measures/index.html",
+    "What Can an Attractiveness Test Tell You About a Photo? | Face Scorecard",
+    "A study of 120 search results and two portrait pairs, with practical advice for reading a face score, retaking a selfie, and choosing photos for a profile.",
+  ],
+  [
+    "/privacy/",
+    "privacy/index.html",
+    "Photo Privacy | Face Scorecard",
+    "See what happens when you choose a photo, how to clear it and which files Face Scorecard downloads to run on your device.",
+  ],
+  [
+    "/404",
+    "404.html",
+    "Page not found | Face Scorecard",
+    "Return to the Face Scorecard attractiveness test.",
+  ],
+];
+const specialty = {
+  "facial-symmetry-test": {
+    id: "symmetry",
+    title: "Facial Symmetry Test",
+    action: "Check the centerline",
+    input:
+      "Choose a straight-on portrait with the brows, cheeks and chin visible.",
+    description:
+      "Check facial symmetry from a photo. Inspect an overlay of the face centerline and seven feature pairs on your device.",
+  },
+  "facial-ratio-calculator": {
+    id: "ratios",
+    title: "Facial Ratio Calculator",
+    action: "Measure facial ratios",
+    input:
+      "Use a front-facing image with both eye corners and the chin visible.",
+    description:
+      "Measure eye spacing and lower-face proportions from a front-facing photo, with labeled measurement overlays.",
+  },
+  "photo-mirror": {
+    id: "mirror",
+    title: "Photo Mirror",
+    action: "Flip a photo horizontally",
+    input:
+      "Choose a portrait or try the studio example. Switch between the saved and flipped views.",
+    description:
+      "Flip a portrait horizontally and compare the saved and mirrored views on your device.",
+  },
+};
+for (const [slug, tool] of Object.entries(specialty))
+  routes.push([
+    "/tools/" + slug + "/",
+    "tools/" + slug + "/index.html",
+    tool.title + " | Face Scorecard",
+    tool.description,
+  ]);
+const samples = JSON.parse(await read("site/samples.json"));
+const faq = JSON.parse(await read("site/faq.json"));
+const escapeText = (s) =>
+  s
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const faqHtml = faq
+  .map(
+    ({ question, answer }) =>
+      "<dt>" +
+      escapeText(question) +
+      "</dt><dd>" +
+      escapeText(answer) +
+      "</dd>",
+  )
+  .join("\n");
+const band = ({ low, high }) => low.toFixed(1) + "–" + high.toFixed(1);
+const cases = Object.entries(samples.portraits ?? {})
+  .map(
+    ([id, item]) => `
+  <article class="portrait-case" data-shape="${escapeText(item.shape)}">
+    <img src="/assets/${id}.webp" loading="lazy" width="480" height="600" alt="${escapeText(item.alt)}">
+    <div class="case-body">
+      <div class="case-top"><h3>${escapeText(item.label)}</h3><span>${band(item)} <small>/ 10</small></span></div>
+      <p class="case-shape">${escapeText(item.shapeLabel)}</p>
+      <p>${escapeText(item.note)}</p>
+      <button type="button" class="text-button" data-sample="${id}" data-label="${escapeText(item.label)}" data-metric="${escapeText(item.metric)}">Open ${escapeText(item.label)} scorecard</button>
+    </div>
+  </article>`,
+  )
+  .join("");
+const featured = samples.hero;
+const heroChoices = [featured, samples.studio]
+  .map(
+    (item, index) =>
+      `<button type="button" data-portrait="${escapeText(item.id)}" data-person="${escapeText(item.label)}" data-shadow="${escapeText(item.shadow)}" data-pair="${escapeText(item.pair)}" data-score="${band(item)}" data-symmetry="${escapeText(item.symmetry)}" data-spacing="${escapeText(item.spacing)}" data-proportion="${escapeText(item.proportion)}" aria-pressed="${index === 0}" disabled>${escapeText(item.label)}</button>`,
+  )
+  .join("");
+const quickSamples = [
+  [featured.id, featured],
+  [samples.studio.id, samples.studio],
+  ["maya", samples.portraits.maya],
+  ["kai", samples.portraits.kai],
+]
+  .map(
+    ([id, item]) => `
+  <button type="button" class="sample-photo" data-sample="${escapeText(id)}" data-label="${escapeText(item.label)}" aria-label="Try ${escapeText(item.label)} sample">
+    <img src="/assets/${escapeText(id)}.webp" width="64" height="64" decoding="async" alt="">
+    <span>${escapeText(item.label)}</span>
+  </button>`,
+  )
+  .join("");
+const referenceValues = [
+  {
+    label: "Left–right difference",
+    observed: samples.studio.symmetry,
+    reference: "0%",
+    extent: 30,
+    units: "0–30%",
+  },
+  {
+    label: "Eye spacing",
+    observed: samples.studio.spacing,
+    reference: "1.00×",
+    extent: 2,
+    units: "0–2 eye widths",
+  },
+  {
+    label: "Lower-face share",
+    observed: samples.studio.proportion,
+    reference: "33%",
+    extent: 60,
+    units: "0–60%",
+  },
+];
+const referenceRows = referenceValues
+  .map(({ label, observed, reference, extent, units }) => {
+    const location = (value) =>
+      Math.min(100, Math.max(0, (parseFloat(value) / extent) * 100));
+    return `<div class="reference-row">
+    <div><strong>${label}</strong><span>${observed}</span></div>
+    <div class="ruler" aria-hidden="true" style="--observed:${location(observed)}%;--reference:${location(reference)}%"><i></i><b></b></div>
+    <p>Reference ${reference} <span>${units}</span></p>
+  </div>`;
+  })
+  .join("");
+const specialtyTemplate = await read("templates/specialty-tool.html");
+await rm(dist, { recursive: true, force: true });
+await mkdir(dist, { recursive: true });
+await cp(dir("site/assets"), join(dist, "assets"), { recursive: true });
+const header = await read("templates/header.html"),
+  footer = await read("templates/footer.html");
+for (const [route, file, title, description] of routes) {
+  let content = await read("site/" + file);
+  const home = route === "/";
+  const article = route.startsWith("/blog/");
+  const tool = route.startsWith("/tools/")
+    ? specialty[route.split("/")[2]]
+    : undefined;
+  if (tool)
+    content = content.replace(
+      "{{SPECIALTY_TOOL}}",
+      specialtyTemplate
+        .replace("{{SPECIALTY_ID}}", tool.id)
+        .replace("{{SPECIALTY_ACTION}}", escapeText(tool.action))
+        .replace("{{SPECIALTY_INPUT}}", escapeText(tool.input)),
+    );
+  const indexable = production && route !== "/404";
+  const nav = [
+    ["/#tools", "Tools"],
+    ["/#report-preview", "Sample report"],
+    ["/#examples", "Examples"],
+    ["/#guides", "Guides"],
+    ["/method/", "Method"],
+  ]
+    .map(
+      ([url, label]) =>
+        '<a href="' +
+        url +
+        '"' +
+        (url === route ? ' aria-current="page"' : "") +
+        ">" +
+        label +
+        "</a>",
+    )
+    .join("");
+  const values = {
+    FAQ: faqHtml,
+    REFERENCE_ROWS: referenceRows,
+    HERO_ID: escapeText(featured.id),
+    QUICK_SAMPLES: quickSamples,
+    HERO_CHOICES: heroChoices,
+    HERO_BAND: band(featured),
+    HERO_SYMMETRY: featured.symmetry,
+    HERO_SPACING: featured.spacing,
+    HERO_PROPORTION: featured.proportion,
+    SHADE_SPACING: samples.sidelight.spacing,
+    SHADE_PROPORTION: samples.sidelight.proportion,
+    PORTRAIT_CASES: cases,
+    STUDIO_BAND: band(samples.studio),
+    SIDE_BAND: band(samples.sidelight),
+    STUDIO_SYMMETRY: escapeText(samples.studio.symmetry),
+    STUDIO_SPACING: escapeText(samples.studio.spacing),
+    STUDIO_PROPORTION: escapeText(samples.studio.proportion),
+    STUDIO_INSIGHT: escapeText(samples.studio.insight),
+  };
+  content = content.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
+  const head = [
+    '<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
+    "<title>" + title + "</title>",
+    '<meta name="description" content="' + description + '">',
+    '<meta name="theme-color" content="#faf8f2">',
+    '<link rel="icon" href="/assets/icon.png" type="image/png">',
+    '<link rel="stylesheet" href="/assets/site.css">',
+    '<link rel="stylesheet" href="/assets/editorial.css">',
+    '<link rel="stylesheet" href="/assets/studio.css">',
+    '<script type="module" src="/assets/interaction.js"></script>',
+  ];
+  if (article)
+    head.push('<link rel="stylesheet" href="/assets/research/article.css">');
+  if (indexable)
+    head.push(
+      '<link rel="canonical" href="' + base + route + '">',
+      '<meta property="og:url" content="' + base + route + '">',
+    );
+  else head.push('<meta name="robots" content="noindex, nofollow">');
+  head.push(
+    '<meta property="og:title" content="' +
+      title +
+      '"><meta property="og:description" content="' +
+      description +
+      '"><meta property="og:type" content="' +
+      (article ? "article" : "website") +
+      '">',
+  );
+  if (article && indexable) {
+    const datePublished = "2026-12-06";
+    const image = base + "/assets/research/search-demand.png";
+    const metadata = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: "What can an attractiveness test tell you about a photo?",
+      description,
+      url: base + route,
+      mainEntityOfPage: base + route,
+      image,
+      datePublished,
+      author: { "@type": "Organization", name: "Face Scorecard Research", url: base + "/" },
+    };
+    head.push(
+      '<meta property="og:image" content="' + image + '">',
+      '<meta property="article:published_time" content="' + datePublished + '">',
+      '<script type="application/ld+json">' + JSON.stringify(metadata) + "</script>",
+    );
+  }
+  if (tool)
+    head.push('<script type="module" src="/assets/specialty.js"></script>');
+  if (home) {
+    head.push(
+      '<link rel="preload" href="/assets/titles.woff2" as="font" type="font/woff2" crossorigin>',
+      '<script type="module" src="/assets/tool.js"></script>',
+      '<script type="module" src="/assets/demo.js"></script>',
+    );
+    if (indexable) {
+      head.push(
+        '<meta property="og:image" content="' +
+          base +
+          '/assets/studio-measured.webp">',
+      );
+      const data = {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            name: "Face Scorecard",
+            url: base + "/",
+            applicationCategory: "MultimediaApplication",
+            operatingSystem: "Web browser",
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          },
+          {
+            "@type": "FAQPage",
+            mainEntity: faq.map(({ question, answer }) => ({
+              "@type": "Question",
+              name: question,
+              acceptedAnswer: { "@type": "Answer", text: answer },
+            })),
+          },
+        ],
+      };
+      head.push(
+        '<script type="application/ld+json">' +
+          JSON.stringify(data).replaceAll("<", "\\u003c") +
+          "</script>",
+      );
+    }
+  }
+  const path = join(dist, file);
+  await mkdir(join(path, ".."), { recursive: true });
+  await writeFile(
+    path,
+    head.join("\n") +
+      "</head><body>" +
+      header.replaceAll("{{NAV}}", nav) +
+      content +
+      footer +
+      "</body></html>\n",
+  );
+}
+const dep = dir("node_modules/@vladmandic/face-api");
+await mkdir(join(dist, "vendor/models"), { recursive: true });
+await cp(join(dep, "dist/face-api.esm.js"), join(dist, "vendor/vision.js"));
+for (const name of await readdir(join(dep, "model"))) {
+  if (
+    /^(tiny_face_detector_model|face_landmark_68_model)(\.bin|-weights_manifest\.json)$/.test(
+      name,
+    )
+  )
+    await cp(join(dep, "model", name), join(dist, "vendor/models", name));
+}
+await cp(join(dep, "LICENSE"), join(dist, "vendor/FACE-API-LICENSE.txt"));
+await cp(dir("licenses"), join(dist, "vendor/licenses"), { recursive: true });
+await mkdir(join(dist, "vendor/wasm"), { recursive: true });
+const wasm = dir("node_modules/@tensorflow/tfjs-backend-wasm/dist");
+for (const name of await readdir(wasm)) {
+  if (name.startsWith("tfjs-backend-wasm") && name.endsWith(".wasm"))
+    await cp(join(wasm, name), join(dist, "vendor/wasm", name));
+}
+for (const [pkg, files] of [
+  [
+    "@fontsource-variable/bricolage-grotesque",
+    [["bricolage-grotesque-latin-wght-normal.woff2", "titles.woff2"]],
+  ],
+  [
+    "@fontsource-variable/dm-sans",
+    [["dm-sans-latin-wght-normal.woff2", "sans.woff2"]],
+  ],
+  [
+    "@fontsource/instrument-serif",
+    [
+      ["instrument-serif-latin-400-normal.woff2", "instrument.woff2"],
+      ["instrument-serif-latin-400-italic.woff2", "instrument-italic.woff2"],
+    ],
+  ],
+]) {
+  for (const [from, to] of files)
+    await cp(
+      dir("node_modules/" + pkg + "/files/" + from),
+      join(dist, "assets", to),
+    );
+  await cp(
+    dir("node_modules/" + pkg + "/LICENSE"),
+    join(dist, "assets", pkg.split("/")[1] + "-LICENSE.txt"),
+  );
+}
+const siteMap = routes
+  .filter(([r]) => r !== "/404")
+  .map(([r]) => "<url><loc>" + base + r + "</loc></url>")
+  .join("");
+if (production)
+  await writeFile(
+    join(dist, "sitemap.xml"),
+    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      siteMap +
+      "</urlset>\n",
+  );
+await writeFile(
+  join(dist, "robots.txt"),
+  production
+    ? "User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml\n"
+    : "User-agent: *\nDisallow: /\n",
+);
+await writeFile(
+  join(dist, "_headers"),
+  "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(self), microphone=(), geolocation=()\n" +
+    (production ? "" : "  X-Robots-Tag: noindex, nofollow\n"),
+);
+console.log(
+  "Built " +
+    routes.length +
+    " routes for " +
+    (production ? base : "private preview (noindex)"),
+);

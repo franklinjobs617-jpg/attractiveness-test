@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Face Scorecard candidate tests</title
+  ><style>
+    body {
+      font: 16px system-ui;
+      margin: 12px;
+    }
+    iframe {
+      border: 1px solid #ccc;
+      max-width: none;
+      display: block;
+    }
+    body.testing iframe {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 1;
+      background: white;
+    }
+    body.testing #log {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      max-width: 360px;
+      background: white;
+    }
+    pre {
+      white-space: pre-wrap;
+      font-size: 12px;
+      max-height: 72px;
+      overflow: auto;
+    }
+    button {
+      padding: 8px 12px;
+    }
+  </style>
+  <h1>Candidate browser checks</h1>
+  <button id="run">Run candidate checks</button>
+  <button id="mobile">Show mobile home</button>
+  <button id="mobileResult">Show mobile result</button>
+  <pre id="log"></pre>
+  <iframe
+    id="frame"
+    title="Candidate test viewport"
+    width="390"
+    height="844"
+    src="/"
+  ></iframe>
+  <script type="module" src="qa.js"></script>
+</html>

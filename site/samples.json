@@ -1,0 +1,73 @@
+{
+  "hero": {
+    "id": "atlas",
+    "label": "Arun",
+    "low": 7.5,
+    "high": 8.5,
+    "symmetry": "1%",
+    "spacing": "1.60×",
+    "proportion": "29%",
+    "shadow": "atlas-shadow",
+    "pair": "hero-pair"
+  },
+  "studio": {
+    "low": 7.5,
+    "high": 8,
+    "symmetry": "3%",
+    "spacing": "1.59×",
+    "proportion": "29%",
+    "insight": "Left and right features line up closely in this photo.",
+    "id": "studio",
+    "label": "Sofia",
+    "shadow": "sidelight",
+    "pair": "pair"
+  },
+  "sidelight": {
+    "low": 7.5,
+    "high": 8.5,
+    "spacing": "1.60×",
+    "proportion": "29%"
+  },
+  "portraits": {
+    "maya": {
+      "label": "Maya",
+      "low": 7.5,
+      "high": 8,
+      "alt": "Original generated portrait of Maya facing forward in even light",
+      "note": "Left–right offset is 2%. Open the symmetry overlay to inspect the paired brow and jaw points.",
+      "metric": "symmetry",
+      "shape": "round",
+      "shapeLabel": "Rounded outline"
+    },
+    "kai": {
+      "label": "Kai",
+      "low": 7.5,
+      "high": 8.5,
+      "alt": "Original generated portrait of Kai with both eye corners in view",
+      "note": "The eye gap is 1.61 eye widths. Open eye spacing to see all three measured segments.",
+      "metric": "spacing",
+      "shape": "square",
+      "shapeLabel": "Square jaw"
+    },
+    "leo": {
+      "label": "Leo",
+      "low": 7.5,
+      "high": 8,
+      "alt": "Original generated portrait of Leo with short gray hair and light facial hair",
+      "note": "Nose to mouth is 29% of the nose-to-chin distance. Inspect both spans on the lower-face overlay.",
+      "metric": "proportion",
+      "shape": "broad",
+      "shapeLabel": "Broad jaw"
+    },
+    "anika": {
+      "label": "Anika",
+      "low": 7.5,
+      "high": 8.5,
+      "alt": "Original generated portrait of Anika with short dark hair and a relaxed expression",
+      "note": "Eye spacing is 1.60× and the lower-face reading is 28%. Open both rows to see what each uses.",
+      "metric": "spacing",
+      "shape": "oval",
+      "shapeLabel": "Oval outline"
+    }
+  }
+}

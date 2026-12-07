@@ -17,6 +17,10 @@ const production =
   (!process.env.CF_PAGES_BRANCH || process.env.CF_PAGES_BRANCH === "main");
 const pslOnly = process.env.FACE_SCORECARD_RELEASE === "psl";
 const pslPath = "/tools/psl-scale/";
+const repeatabilityRoute = "/research/attractiveness-test-repeatability/";
+const repeatabilityDirectory = repeatabilityRoute.slice(1);
+// Keep the research draft and its files out of production until approved.
+const includeRepeatabilityDraft = !production && !pslOnly;
 const routes = [
   [
     "/",
@@ -123,6 +127,12 @@ const outlinePages = {
 };
 for (const [route, page] of Object.entries(outlinePages))
   routes.push([route, route.slice(1) + "index.html", page.title, page.description]);
+if (includeRepeatabilityDraft) routes.push([
+  repeatabilityRoute,
+  repeatabilityDirectory + "index.html",
+  "How Face Scorecard Scores a Photo: A Repeatability Test",
+  "See how Face Scorecard calculates its photo geometry score and review 24 unchanged-file submissions and eight digitally dimmed image pairs.",
+]);
 const releaseRoutes = pslOnly ? routes.filter(([route]) => route === pslPath || route === "/404") : routes;
 const samples = JSON.parse(await read("site/samples.json"));
 const faq = JSON.parse(await read("site/faq.json"));
@@ -254,6 +264,8 @@ const pairPanels = comparisons.map(({ id, shapes, question, test }) =>
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(dir("site/assets"), join(dist, "assets"), { recursive: true });
+if (includeRepeatabilityDraft)
+  await cp(dir("site/" + repeatabilityDirectory + "files"), join(dist, repeatabilityDirectory, "files"), { recursive: true });
 const header = await read("templates/header.html"),
   footer = await read("templates/footer.html");
 const toolLinks = [
@@ -324,6 +336,7 @@ for (const [route, file, title, description] of releaseRoutes) {
     content = `<main id="main" class="wrap reading"><h1>Page not found</h1><p><a href="${pslPath}">Open the PSL Scale</a></p></main>`;
   const home = route === "/";
   const article = route.startsWith("/blog/");
+  const repeatabilityDraft = route === repeatabilityRoute;
   const tool = route.startsWith("/tools/")
     ? specialty[route.split("/")[2]]
     : undefined;
@@ -403,6 +416,8 @@ for (const [route, file, title, description] of releaseRoutes) {
   ];
   if (article)
     head.push('<link rel="stylesheet" href="/assets/research/article.css">');
+  if (repeatabilityDraft)
+    head.push('<link rel="stylesheet" href="' + repeatabilityRoute + 'files/study.css">');
   if (indexable)
     head.push(
       '<link rel="canonical" href="' + base + route + '">',
@@ -415,7 +430,7 @@ for (const [route, file, title, description] of releaseRoutes) {
       '"><meta property="og:description" content="' +
       description +
       '"><meta property="og:type" content="' +
-      (article ? "article" : "website") +
+      (article || repeatabilityDraft ? "article" : "website") +
       '">',
   );
   if (article && indexable) {

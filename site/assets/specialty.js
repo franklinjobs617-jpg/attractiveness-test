@@ -12,6 +12,8 @@ const status = byId("specialty-status");
 const output = byId("specialty-output");
 const result = byId("specialty-result");
 const caption = byId("specialty-caption");
+const exampleCaption = caption.textContent;
+const proof = byId("specialty-proof");
 const quality = byId("specialty-quality");
 const views = byId("specialty-views");
 const mode = root.dataset.tool;
@@ -170,13 +172,15 @@ function display(canvas, assessment, kind, active) {
   if (mode === "mirror") views.append(downloadableView(canvas, () => selected === 1, active));
   activate(0);
   output.hidden = false;
+  proof.hidden = true;
   result.focus({ preventScroll: true });
   preview.scrollIntoView({ block: "nearest" });
 }
 
 function clearView() {
   preview.replaceChildren(originalExample);
-  caption.textContent = "Sofia · Built-in sample portrait";
+  caption.textContent = exampleCaption;
+  proof.hidden = false;
   views.replaceChildren();
   quality.textContent = "";
   output.hidden = true;

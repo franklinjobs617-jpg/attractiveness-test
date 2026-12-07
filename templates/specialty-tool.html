@@ -31,15 +31,19 @@
     >
   </div>
   <figure class="specialty-figure">
+    <div id="specialty-proof"><p class="tool-sample-label">Sofia sample</p>{{SPECIALTY_PROOF}}</div>
     <div class="specialty-preview" id="specialty-preview">
-      <img src="/assets/studio.webp" width="720" height="900" alt="Sofia, a synthetic adult sample available for testing">
+      {{SPECIALTY_VISUAL}}
     </div>
-    <figcaption id="specialty-caption">Sofia · Built-in sample portrait</figcaption>
+    <figcaption id="specialty-caption">{{SPECIALTY_CAPTION}}</figcaption>
   </figure>
   <section id="specialty-output" class="specialty-results" aria-labelledby="specialty-result" hidden>
     <h3 id="specialty-result" tabindex="-1">Your results</h3>
     <p id="specialty-quality"></p>
     <div id="specialty-views"></div>
-    <button class="text-button" id="specialty-clear" type="button">Clear photo</button>
+    <div class="field-links">
+      <button class="text-button" id="specialty-clear" type="button">Clear photo</button>
+      {{SPECIALTY_NEXT}}
+    </div>
   </section>
 </div>

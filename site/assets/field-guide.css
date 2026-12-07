@@ -104,3 +104,144 @@
   .specialty-figure .specialty-preview { min-height: 120px; }
   .specialty-figure .specialty-preview :is(img,canvas) { max-height: 235px; }
 }
+
+/* Show the evidence next to the visitor's first decision. */
+.field-guide .field-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .90fr);
+  align-items: center;
+  gap: clamp(1rem, 4.2vw, 3rem);
+  padding-block: clamp(1rem, 4vw, 3.2rem);
+}
+.field-hero h1 { margin-top: .15rem; }
+.field-hero .lede { margin-bottom: 0; }
+.field-hero-proof { margin: 0; }
+.field-hero-copy .field-links { margin-top: .8rem; }
+.proof-label { margin: 0 0 .6rem; font-weight: 720; }
+.method-score-proof {
+  background: #272040;
+  color: #fffaf7;
+  border-radius: 12px;
+  padding: clamp(.85rem, 3vw, 1.6rem);
+}
+.method-score-proof a { color: #eadbff; text-underline-offset: .18em; }
+.method-crops, .tool-evidence-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .42rem;
+}
+.method-crops > div { border-top: 1px solid #7e7394; padding-top: .5rem; }
+.method-range { border-top: 1px solid #7e7394; margin-top: .75rem; padding-top: .5rem; }
+.method-crops :is(strong,span), .method-range :is(strong,span) { display: block; }
+.method-crops strong { font-size: clamp(1.35rem, 2.8vw, 2rem); }
+.method-range strong {
+  font: italic 500 clamp(2rem, 5vw, 3.4rem)/1.15 "Instrument Serif", Georgia, serif;
+  margin-bottom: .35rem;
+}
+.method-range small { font: 640 .95rem var(--display); }
+.privacy-flow {
+  border-radius: 11px;
+  padding: clamp(.8rem, 2vw, 1.25rem);
+  border: 1px solid #cad5c1;
+  color: #233521;
+  background: #edf1e4;
+}
+.privacy-flow ol { margin: .5rem 0; padding-left: 1.25rem; }
+.privacy-flow li { padding: .24rem .1rem; }
+.privacy-network {
+  border-top: 1px solid #afbea5;
+  margin-top: .65rem;
+  padding-top: .55rem;
+  display: flex;
+  gap: .3rem .65rem;
+  flex-wrap: wrap;
+}
+.privacy-network span { color: #40523e; }
+.field-photo-hero .field-pair img, .field-score-hero .field-pair img { border-radius: 7px; }
+.field-photo-hero .field-pair figcaption, .field-score-hero .field-pair figcaption { font-weight: 680; }
+.score-hero-proof figure figcaption { margin-top: .38rem; }
+.score-hero-proof figcaption :is(strong, span), .symmetry-hero-proof figcaption :is(strong, span) { display: block; }
+.score-hero-proof figcaption strong, .symmetry-hero-proof figcaption strong {
+  color: var(--field-accent);
+  font: 740 clamp(1.45rem, 3vw, 2.3rem)/1.05 var(--display);
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+.symmetry-hero-proof {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,.64fr);
+  gap: .7rem;
+  align-items: center;
+  padding: .55rem;
+  background: #f2edf6;
+  border: 1px solid var(--field-border);
+  border-radius: 9px;
+}
+.symmetry-hero-proof img { width: 100%; max-height: 300px; object-fit: contain; }
+.symmetry-hero-proof figcaption strong { margin-bottom: .3rem; }
+.specialty-page .specialty-workbench {
+  --tool-tint: #eeeaf7;
+  --tool-contrast: #3c317d;
+  background: var(--tool-tint);
+}
+.specialty-workbench[data-tool="ratios"] { --tool-tint: #e5eeef; --tool-contrast: #25545b; }
+.specialty-workbench[data-tool="mirror"] { --tool-tint: #f1eae2; --tool-contrast: #644939; }
+.specialty-workbench .specialty-figure {
+  background: #fffdfa;
+  color: var(--tool-contrast);
+}
+.tool-evidence-data {
+  margin: 0;
+  padding: .65rem .85rem;
+}
+.tool-sample-label {
+  margin: 0;
+  padding: .48rem .85rem 0;
+  color: var(--field-muted);
+  font-size: .83rem;
+  font-weight: 690;
+}
+.tool-evidence-data dt { font-size: .88rem; font-weight: 680; }
+.tool-evidence-data dd {
+  margin: .1rem 0 0;
+  font: 750 clamp(1.42rem, 3vw, 2.3rem)/1.1 var(--display);
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+.tool-evidence-data > :nth-child(2) { border-left: 1px solid var(--field-border); padding-left: .7rem; }
+.specialty-workbench .specialty-figure .specialty-preview {
+  background: var(--tool-tint);
+  padding: .4rem;
+}
+.tool-visual-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: .35rem;
+  width: 100%;
+}
+.specialty-preview .tool-visual-pair img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.specialty-workbench .specialty-results { font-size: .96rem; }
+@media (min-width: 701px) {
+  .specialty-workbench:has(.specialty-results[hidden]) .specialty-controls {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}
+@media (max-width: 700px) {
+  .field-guide .field-hero { grid-template-columns: minmax(0,1fr); gap: .75rem; padding-block: .55rem 1rem; }
+  .field-hero-copy .field-links { margin-top: .45rem; }
+  .field-hero-copy .field-links a { min-height: 44px; }
+  .field-hero .lede, .specialty-page .lede { font-size: 1.04rem; line-height: 1.45; }
+  .field-hero .field-pair img { max-height: 185px; width: 100%; object-fit: contain; }
+  .symmetry-hero-proof img { max-height: 178px; }
+  .method-crops > div { padding-top: .3rem; }
+  .method-range { margin-top: .45rem; }
+  .tool-evidence-data { padding: .5rem .6rem; }
+  .tool-sample-label { padding: .4rem .6rem 0; }
+  .specialty-figure .specialty-preview img { max-height: 191px; }
+  .specialty-figure .specialty-preview canvas { max-height: 220px; }
+}

@@ -1,24 +1,22 @@
 <main id="main" class="wrap reading field-guide">
   <a class="back" href="/#guides">Attractiveness test guides</a>
-  <header class="field-intro">
+  <header class="field-intro field-hero field-score-hero">
+    <div class="field-hero-copy">
     <h1>How to read your <em>score range.</em></h1>
     <p class="lede">Read the photo warning first. If the photo is clear, check the measurements and then the range. A higher endpoint on a shadowed photo gives you a reason to inspect the crops.</p>
-    <ol class="field-card-grid">
-      <li><h3>Check the photo</h3><p>Retake with even light if a cheek is in shadow, or face the camera if the pose is flagged.</p></li>
-      <li><h3>Read both crops</h3><p>Open the score range details. The two inputs come from one image and show sensitivity to framing.</p></li>
-      <li><h3>Compare the same setup</h3><p>Keep distance, camera angle and expression steady. Inspect the row that changes.</p></li>
-    </ol>
     <div class="field-links"><a href="#range-example">See a worked comparison</a><a class="button primary" href="/#upload">Check your own photo</a></div>
+  </div>
+    <figure class="field-figure field-hero-proof score-hero-proof">
+      <div class="field-pair">
+        <figure><img src="/assets/studio.webp" width="720" height="900" alt="Sofia’s original synthetic portrait"><figcaption><strong>{{STUDIO_BAND}}</strong><span>Original · Use this photo</span></figcaption></figure>
+        <figure><img src="/assets/sidelight.webp" width="720" height="900" alt="Digitally shaded copy of the original Sofia portrait"><figcaption><strong>{{SIDE_BAND}}</strong><span>Shaded · Retake in even light</span></figcaption></figure>
+      </div>
+      <figcaption>Same synthetic portrait · Score range out of 10</figcaption>
+    </figure>
   </header>
   <section id="range-example" aria-labelledby="range-example-title">
-    <h2 id="range-example-title">Which photo should you use?</h2>
-    <figure class="field-figure">
-      <div class="field-pair">
-        <figure><img src="/assets/studio.webp" width="720" height="900" alt="Sofia’s original synthetic portrait"><figcaption>Original · {{STUDIO_BAND}} / 10</figcaption></figure>
-        <figure><img src="/assets/sidelight.webp" width="720" height="900" alt="Digitally shaded copy of the original Sofia portrait"><figcaption>Digitally shaded · {{SIDE_BAND}} / 10</figcaption></figure>
-      </div>
-      <figcaption>Both results come from the same synthetic portrait. In this case, the original stays clear while the shaded copy gets a strong side shadow warning.</figcaption>
-    </figure>
+    <h2 id="range-example-title">Use the original in this comparison</h2>
+
     <table class="field-table">
       <caption>Three first-crop readings in the worked comparison</caption>
       <thead><tr><th scope="col">Reading</th><th scope="col">Original</th><th scope="col">Shaded copy</th></tr></thead>
@@ -28,9 +26,15 @@
         <tr><th scope="row">Lower-face proportion</th><td>{{STUDIO_PROPORTION}}</td><td>{{SIDE_PROPORTION}}</td></tr>
       </tbody>
     </table>
-    <div class="field-note"><h3>Use the original in this example</h3><p>The bands overlap and the measurements are close. The original has the clearer photo conditions. The extra half-point at the high end of the shaded image’s range is an effect of the score taking the higher of two crops and rounding outward.</p></div>
+    <div class="field-note"><h3>Why the shaded photo reads higher</h3><p>The bands overlap and the measurements are close. The original has the clearer photo conditions. The extra half-point at the high end of the shaded image’s range is an effect of the score taking the higher of two crops and rounding outward.</p></div>
   </section>
   <section aria-labelledby="range-correct-title">
+    <ol class="field-card-grid">
+      <li><h3>Check the photo</h3><p>Retake with even light if a cheek is in shadow, or face the camera if the pose is flagged.</p></li>
+      <li><h3>Read both crops</h3><p>Open the score range details. The two inputs come from one image and show sensitivity to framing.</p></li>
+      <li><h3>Compare the same setup</h3><p>Keep distance, camera angle and expression steady. Inspect the row that changes.</p></li>
+    </ol>
+
     <h2 id="range-correct-title">What the range tells you</h2>
     <dl class="field-faq">
       <dt>Can I read the two values behind the range?</dt><dd>Yes. Open How this photo got its score range under the measurements. The individual readings have two decimal places. The headline rounds outward to half points.</dd>

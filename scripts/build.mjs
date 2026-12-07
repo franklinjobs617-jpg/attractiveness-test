@@ -139,6 +139,26 @@ if (includeRepeatabilityDraft) routes.push([
 ]);
 const releaseRoutes = pslOnly ? routes.filter(([route]) => route === pslPath || route === "/404") : routes;
 const samples = JSON.parse(await read("site/samples.json"));
+const sampleEvidence = {
+  symmetry: {
+    result: `<dl class="tool-evidence-data"><div><dt>Left–right difference</dt><dd>${samples.studio.symmetry}</dd></div></dl>`,
+    visual: '<img src="/assets/results/symmetry-overlay.webp" width="480" height="600" alt="Actual sample result showing Sofia’s fitted centerline and seven pairs of points">',
+    caption: "Sofia sample · Centerline and measured points",
+    next: '<a href="/guides/facial-symmetry/">Read the centerline and percentage</a>',
+  },
+  ratios: {
+    result: `<dl class="tool-evidence-data tool-evidence-pair"><div><dt>Eye spacing</dt><dd>${samples.studio.spacing}</dd></div><div><dt>Lower-face proportion</dt><dd>${samples.studio.proportion}</dd></div></dl>`,
+    visual: '<div class="tool-visual-pair"><img src="/assets/results/ratio-eyes.webp" width="480" height="600" alt="Actual eye-spacing result showing the gap and the two eye widths"><img src="/assets/results/ratio-lower.webp" width="480" height="600" alt="Actual lower-face result showing two vertical segments from the nose"></div>',
+    caption: "Sofia sample · Eye spacing and lower-face landmarks",
+    next: '<a href="#ratio-reading">See what each ratio divides by</a>',
+  },
+  mirror: {
+    result: '<div class="tool-evidence-data tool-evidence-pair"><strong>As saved</strong><strong>Flipped</strong></div>',
+    visual: '<div class="tool-visual-pair"><img src="/assets/studio.webp" width="720" height="900" alt="Sofia’s saved portrait with her hair falling on the left of the photo"><img class="flipped-view" src="/assets/studio.webp" width="720" height="900" alt="The same portrait reversed, with hair falling on the right of the photo"></div>',
+    caption: "Sofia sample · Same crop, opposite orientation",
+    next: '<a href="#mirror-example">Check which orientation to keep</a>',
+  },
+};
 const faq = JSON.parse(await read("site/faq.json"));
 const escapeText = (s) =>
   s
@@ -344,14 +364,20 @@ for (const [route, file, title, description] of releaseRoutes) {
   const tool = route.startsWith("/tools/")
     ? specialty[route.split("/")[2]]
     : undefined;
-  if (tool)
+  if (tool) {
+    const proof = sampleEvidence[tool.id];
     content = content.replace(
       "{{SPECIALTY_TOOL}}",
       specialtyTemplate
         .replace("{{SPECIALTY_ID}}", tool.id)
         .replace("{{SPECIALTY_ACTION}}", escapeText(tool.action))
-        .replace("{{SPECIALTY_INPUT}}", escapeText(tool.input)),
+        .replace("{{SPECIALTY_INPUT}}", escapeText(tool.input))
+        .replace("{{SPECIALTY_PROOF}}", proof.result)
+        .replace("{{SPECIALTY_VISUAL}}", proof.visual)
+        .replace("{{SPECIALTY_CAPTION}}", escapeText(proof.caption))
+        .replace("{{SPECIALTY_NEXT}}", proof.next),
     );
+  }
   const indexable = production && route !== "/404";
   const link = ([url, label]) =>
     `<a href="${url}"${url === route ? ' aria-current="page"' : ""}>${label}</a>`;

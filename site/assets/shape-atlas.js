@@ -1,0 +1,63 @@
+export const profiles = {
+  oval: {
+    label: "Oval",
+    cue: "Look for a gradual taper",
+    alt: "Front-facing adult with a lightly curved jaw and a longer-than-wide silhouette",
+    width: "The cheek area is often widest, with the face tapering gently toward the forehead and chin.",
+    jaw: "The chin is narrower than the cheeks and the corner of the jaw changes direction gradually.",
+    check: "If the sides stay nearly parallel and the length stands out more than the taper, compare with oblong.",
+    style: "To bring out the taper, try face-framing pieces that start below the cheekbones.",
+  },
+  round: {
+    label: "Round",
+    cue: "Look for cheek fullness and a curve",
+    alt: "Front-facing adult with fuller cheeks and a smoothly rounded jaw",
+    width: "Overall length and width look close, with the fullest area through the cheeks.",
+    jaw: "The lower edge rolls smoothly into the chin and is not interrupted by a strong corner.",
+    check: "If the jaw stays broad and makes a clear turn, compare with square. A longer outline with the same soft jaw may read oval.",
+    style: "If you want more height, try crown lift or layers that end below the jaw.",
+  },
+  square: {
+    label: "Square",
+    cue: "Look for defined jaw corners",
+    alt: "Front-facing adult with a broad low jaw and clearly visible jaw corners",
+    width: "The lower face stays relatively broad compared with the cheeks. The overall outline often looks as wide as it is long.",
+    jaw: "Look for where the sides turn toward the chin. This more distinct corner is the strongest cue.",
+    check: "Pull hair off the jaw and check it in even light. A softer transition at the corner can shift the match toward round.",
+    style: "A side sweep adds movement. A close crop can deliberately leave the jaw visible.",
+  },
+  heart: {
+    label: "Heart",
+    cue: "Look for a wider upper face",
+    alt: "Front-facing adult with a broad upper outline that tapers into a narrow chin",
+    width: "The upper outline near the temples looks broad relative to the lower face.",
+    jaw: "The outline narrows noticeably from the cheeks into the chin.",
+    check: "A pointed chin alone also fits diamond. Compare forehead width with cheek width using a photo with hair pulled back.",
+    style: "If you want more width near the jaw, try air-dried ends that sit around chin level.",
+  },
+  diamond: {
+    label: "Diamond",
+    cue: "Look for the widest point at the cheeks",
+    alt: "Front-facing adult with prominent cheek width and a narrower forehead and chin",
+    width: "The cheekbones stand out as the widest part, with narrower-looking temples above.",
+    jaw: "The lower outline also tapers, keeping the strongest width through the middle.",
+    check: "If the temples look as broad as the cheekbones and the lower face tapers, compare with heart.",
+    style: "An open part shows cheek contour. Longer front layers can move volume below the cheeks.",
+  },
+  oblong: {
+    label: "Oblong",
+    cue: "Look for length and straighter sides",
+    alt: "Front-facing adult with a long narrow face and relatively parallel sides",
+    width: "Length is the dominant impression, and the sides can look relatively straight from the cheek area down.",
+    jaw: "The lower face may soften into the chin without the strong width of a square shape.",
+    check: "Look at the outside silhouette from a level photo. If the sides taper clearly at both ends, compare with oval.",
+    style: "If you want to add width, leave movement near the temples or side of the head.",
+  },
+};
+
+export const comparisons = [
+  { id: "round-oval", shapes: ["round", "oval"], question: "Start with length, then look at the jaw.", test: "Both can have a curved jaw. View the photo straight on and compare width through the cheeks with the length of the visible outline. A longer, gently tapering face tends toward oval." },
+  { id: "round-square", shapes: ["round", "square"], question: "Find the turn at the jaw corners.", test: "Both can look broad. Follow the outer edge down from the cheeks. A distinct change of direction near the lower corners is the square cue. A continuous curve supports round." },
+  { id: "heart-diamond", shapes: ["heart", "diamond"], question: "Check where the silhouette is widest.", test: "Both can narrow into the chin. Look just below the temples. A broader upper outline supports heart. A visibly wider middle and narrower temples support diamond." },
+  { id: "oval-oblong", shapes: ["oval", "oblong"], question: "Compare the sides, not just the length.", test: "Both can look longer than wide. On an oval face the sides narrow toward both ends. On an oblong face, length stands out and the sides look straighter for more of the outline." },
+];

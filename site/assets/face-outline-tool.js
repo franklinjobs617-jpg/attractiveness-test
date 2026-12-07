@@ -11,6 +11,9 @@ const file = id("outline-file");
 const output = id("outline-output");
 const preview = id("outline-preview");
 const original = preview.firstElementChild;
+const previewFrame = id("outline-measurement-preview");
+const shapePreview = id("shape-preview");
+const compareLink = id("outline-compare");
 const caption = id("outline-caption");
 const title = id("outline-result");
 const status = id("outline-status");
@@ -43,6 +46,8 @@ function showOutline(image, analysis, points, source) {
   overlay.setAttribute("role", "img");
   overlay.setAttribute("aria-label", source + " with the measured jaw outline, cheek and jaw widths, and brow-to-chin length");
   preview.replaceChildren(overlay);
+  previewFrame.hidden = false;
+  if (shapePreview) shapePreview.hidden = true;
   caption.textContent = source + " · Measured points and spans";
 }
 
@@ -105,6 +110,9 @@ function shapeResult(first, second, demo) {
       otherGuide.href = guidePath + match.alternative;
       otherGuide.textContent = "Compare " + shapeNames[match.alternative].toLowerCase() + " styles";
     }
+    compareLink.hidden = false;
+    compareLink.dataset.primary = match.primary;
+    compareLink.dataset.alternative = match.alternative ?? "";
   }
 
   correction.addEventListener("change", () => {
@@ -143,6 +151,11 @@ function photoPsl(analysis, first, second) {
 function reset() {
   output.hidden = true;
   preview.replaceChildren(original);
+  if (shapePreview) {
+    shapePreview.hidden = false;
+    previewFrame.hidden = true;
+    compareLink.hidden = true;
+  }
   caption.textContent = "Demo portrait · Try Sofia to see the measurements";
   readings.replaceChildren();
   controls.replaceChildren();

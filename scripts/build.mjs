@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { outlineDemos, pslBands } from "../site/assets/face-outline.js";
+import { comparisons, profiles } from "../site/assets/shape-atlas.js";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dir = (path) => join(root, path);
 const read = (path) => readFile(dir(path), "utf8");
@@ -213,6 +214,37 @@ const referenceRows = referenceValues
   .join("");
 const specialtyTemplate = await read("templates/specialty-tool.html");
 const outlineTemplate = await read("templates/face-outline-studio.html");
+const profileImage = (key, lazy = true) =>
+  `<img src="/assets/shape-atlas/${key}.webp" width="512" height="512"${lazy ? ' loading="lazy"' : ""} alt="${escapeText(profiles[key].alt)}">`;
+const shapePreview = (await read("templates/shape-preview.html")).replace(
+  "{{SHAPE_TABS}}",
+  Object.entries(profiles).map(([key, { label }]) =>
+    `<button type="button" data-preview-shape="${key}" aria-pressed="${key === "oval"}"><img src="/assets/shape-atlas/${key}.webp" width="88" height="88" alt=""><span>${label}</span></button>`,
+  ).join(""),
+);
+const shapeCards = Object.entries(profiles).map(([key, shape]) => `
+  <article class="face-atlas-card" id="shape-${key}">
+    <figure>${profileImage(key)}<figcaption>${escapeText(shape.cue)}</figcaption></figure>
+    <div class="face-atlas-copy">
+      <h3>${shape.label}</h3>
+      <dl>
+        <dt>Where it looks widest</dt><dd>${escapeText(shape.width)}</dd>
+        <dt>What the jaw does</dt><dd>${escapeText(shape.jaw)}</dd>
+        <dt>What to double-check</dt><dd>${escapeText(shape.check)}</dd>
+      </dl>
+      <p>${escapeText(shape.style)}</p>
+      <a href="/guides/hairstyles-for-your-face-shape/#${key}">Haircut ideas for ${shape.label.toLowerCase()} faces</a>
+    </div>
+  </article>`).join("");
+const pairButtons = comparisons.map(({ id, shapes }, index) =>
+  `<button type="button" data-compare-pair="${id}" aria-pressed="${index === 0}">${shapes.map((key) => profiles[key].label).join(" vs ")} </button>`,
+).join("");
+const pairPanels = comparisons.map(({ id, shapes, question, test }) =>
+  `<article class="shape-pair-panel" data-pair-panel="${id}">
+    <div class="shape-pair-images">${shapes.map((key) => `<figure>${profileImage(key)}<figcaption>${profiles[key].label}</figcaption></figure>`).join("")}</div>
+    <div><h3>${escapeText(question)}</h3><p>${escapeText(test)}</p><p class="shape-pair-links">${shapes.map((key) => `<a href="#shape-${key}">${profiles[key].label} profile</a>`).join("")}</p></div>
+  </article>`,
+).join("");
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(dir("site/assets"), join(dist, "assets"), { recursive: true });
@@ -255,8 +287,12 @@ for (const [route, file, title, description] of releaseRoutes) {
     content = content.replace("{{OUTLINE_STUDIO}}", outlineTemplate
       .replace("{{OUTLINE_MODE}}", outline.tool)
       .replace("{{OUTLINE_ACTION}}", outline.action)
+      .replace("{{SHAPE_PREVIEW}}", guided ? shapePreview : "")
+      .replace("{{OUTLINE_PREVIEW_HIDDEN}}", guided ? " hidden" : "")
+      .replace("{{OUTLINE_COMPARE_LINK}}", guided
+        ? '<a id="outline-compare" class="text-link" href="#compare-face-shapes" hidden>Compare similar shapes</a>' : "")
       .replace("{{OUTLINE_SAMPLE_HEADING}}", guided ? "Try a guided demo" : "Try a demo portrait")
-      .replace("{{OUTLINE_SAMPLE_TIP}}", guided ? '<p class="outline-sample-tip">Two demos include visible jaw cues from the guide. The result shows the photo-only match separately.</p>' : "")
+      .replace("{{OUTLINE_SAMPLE_TIP}}", guided ? '<p class="outline-sample-tip">Kai and Maya add a jaw cue. You’ll see the photo-only match too.</p>' : "")
       .replace("{{OUTLINE_SAMPLE_CHOICES}}", Object.entries(outlineDemos).map(([image, { name, cue }]) =>
         `<button type="button" data-outline-sample="${image}" aria-pressed="false"><img src="/assets/${image}.webp" width="50" height="58" alt=""><span>${name}${guided ? `<small>${cue}</small>` : ""}</span></button>`,
       ).join("")));
@@ -309,6 +345,9 @@ for (const [route, file, title, description] of releaseRoutes) {
     STUDIO_SPACING: escapeText(samples.studio.spacing),
     STUDIO_PROPORTION: escapeText(samples.studio.proportion),
     STUDIO_INSIGHT: escapeText(samples.studio.insight),
+    SHAPE_CARDS: shapeCards,
+    SHAPE_PAIR_BUTTONS: pairButtons,
+    SHAPE_PAIR_PANELS: pairPanels,
     PSL_ROWS: pslBands.map(({ label, title, text }) =>
       `<tr><th scope="row">${escapeText(label)}</th><td><strong>${escapeText(title)}</strong><p>${escapeText(text)}</p></td></tr>`,
     ).join("\n"),
@@ -369,6 +408,10 @@ for (const [route, file, title, description] of releaseRoutes) {
     head.push('<link rel="stylesheet" href="/assets/face-outline.css">');
   if (outline?.tool)
     head.push('<script type="module" src="/assets/face-outline-tool.js"></script>');
+  if (guided) {
+    head.push('<link rel="stylesheet" href="/assets/shape-atlas.css">');
+    head.push('<script type="module" src="/assets/shape-atlas-view.js"></script>');
+  }
   if (home) {
     head.push(
       '<link rel="preload" href="/assets/titles.woff2" as="font" type="font/woff2" crossorigin>',

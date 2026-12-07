@@ -1,46 +1,51 @@
-<main id="main" class="outline-page">
-  <section class="outline-hero">
+<main id="main" class="outline-page face-shape-page">
+  <section class="outline-hero shape-intro">
     <div class="wrap">
-      <p class="outline-breadcrumb"><a href="/">Face Scorecard</a> / Face tools</p>
       <h1>Face Shape <em>Detector</em></h1>
-      <p class="outline-lead">See which face outline your photo most closely matches. Then find haircut ideas for your shape, hair texture and styling routine.</p>
+      <p class="outline-lead">Find your closest face shape, see why it matches, and compare similar shapes.</p>
     </div>
   </section>
   {{OUTLINE_STUDIO}}
   <section class="wrap outline-section" aria-labelledby="outline-how-title">
-    <h2 id="outline-how-title">How the face shape detector works</h2>
+    <h2 id="outline-how-title">Take a photo you can compare</h2>
     <ol class="outline-steps">
-      <li><h3>Take a level photo</h3><p>Look straight at a camera at eye height. Pull hair back from both cheeks and leave your chin visible. Step back from a wide-angle selfie lens when you can.</p></li>
-      <li><h3>Check the outline</h3><p>See the brow-to-chin length and the width near the upper face, jaw and chin, each compared with cheek width. The lines are drawn on the portrait used for your result.</p></li>
-      <li><h3>Resolve a close result</h3><p>Compare both candidate outlines. The Kai and Maya demos show how a visible jaw cue can change the photo-only match. You can also add what you see in your own photo.</p></li>
+      <li><h3>Start at eye level</h3><p>Face the camera straight on. Stand a little farther back if a close selfie makes the middle of the face look bigger.</p></li>
+      <li><h3>Show the outside edge</h3><p>Use even light, pull the hair off the temples and leave room below the chin. Look for both sides of the jaw in the preview.</p></li>
+      <li><h3>Open the match</h3><p>Read the brow-to-chin length and the upper, jaw and chin spans relative to cheek width. If two profiles are close, compare their visible cues or refine the result.</p></li>
     </ol>
   </section>
-  <section class="outline-paper">
+  <section class="shape-atlas-band" id="face-shape-atlas">
     <div class="wrap outline-section" aria-labelledby="shape-types">
-      <h2 id="shape-types">Six face shapes and how to tell them apart</h2>
-      <p class="outline-section-lead">Start by comparing length with width. Then look at where the face narrows, and whether the jaw ends in an angle or a soft curve.</p>
-      <div class="outline-types">
-        <article><i class="shape-mark oval" aria-hidden="true"></i><h3>Oval</h3><p>Longer than wide with a gently narrowing jaw. Compare with oblong if length is the clearest feature.</p><a href="/guides/hairstyles-for-your-face-shape/#oval">Oval styles</a></article>
-        <article><i class="shape-mark round" aria-hidden="true"></i><h3>Round</h3><p>Face length and width look close, with fullness at the cheeks and a soft jaw.</p><a href="/guides/hairstyles-for-your-face-shape/#round">Round styles</a></article>
-        <article><i class="shape-mark square" aria-hidden="true"></i><h3>Square</h3><p>A broad jaw with visible corners. Compare with round when the height and width look similar.</p><a href="/guides/hairstyles-for-your-face-shape/#square">Square styles</a></article>
-        <article><i class="shape-mark oblong" aria-hidden="true"></i><h3>Oblong</h3><p>Length stands out and the sides narrow gradually. Also called a long face shape.</p><a href="/guides/hairstyles-for-your-face-shape/#oblong">Oblong styles</a></article>
-        <article><i class="shape-mark heart" aria-hidden="true"></i><h3>Heart</h3><p>The forehead tends to look wider and the jaw tapers toward the chin. Compare the upper face with the cheeks.</p><a href="/guides/hairstyles-for-your-face-shape/#heart">Heart styles</a></article>
-        <article><i class="shape-mark diamond" aria-hidden="true"></i><h3>Diamond</h3><p>The cheekbones give the widest impression, with a narrower upper face and a tapered jaw.</p><a href="/guides/hairstyles-for-your-face-shape/#diamond">Diamond styles</a></article>
-      </div>
+      <h2 id="shape-types">Six face shapes in photos</h2>
+      <p class="outline-section-lead">Start at the widest point. Follow the edge to the chin, then look at how long the face appears. The original AI-generated portraits show broad styling cues under similar lighting and framing.</p>
+      <div class="face-atlas-grid">{{SHAPE_CARDS}}</div>
     </div>
   </section>
-  <section class="wrap outline-section" aria-labelledby="shape-example">
-    <h2 id="shape-example">When two outlines both look plausible</h2>
-    <p class="outline-section-lead">An oval and an oblong face can have a similar jaw. Pull your hair back, keep the camera level and check how prominent the length is. To distinguish heart from diamond, compare forehead width with cheek width. Hair covering the temples makes that cue harder to judge.</p>
-    <a href="/guides/hairstyles-for-your-face-shape/">Get haircut ideas for all six shapes</a>
+  <section class="wrap outline-section face-compare" id="compare-face-shapes" aria-labelledby="shape-compare-title">
+    <h2 id="shape-compare-title">Compare similar face shapes</h2>
+    <p class="outline-section-lead">Pick the two shapes you are deciding between. Each comparison calls out the one part of the outline to check first.</p>
+    <div class="shape-pair-switch" role="group" aria-label="Choose two face shapes" hidden>{{SHAPE_PAIR_BUTTONS}}</div>
+    <div class="shape-pair-panels">{{SHAPE_PAIR_PANELS}}</div>
+  </section>
+  <section class="outline-paper">
+    <div class="wrap outline-section shape-after">
+      <div>
+        <h2>Use your face shape to pick a haircut</h2>
+        <p>Try one style that brings out the feature you like and one that shifts the volume elsewhere. The guide gives each shape a starting cut, options by hair texture and an example of what to ask your stylist.</p>
+      </div>
+      <a href="/guides/hairstyles-for-your-face-shape/" class="button secondary">Find haircut ideas</a>
+    </div>
   </section>
   <section class="wrap outline-section outline-faq" aria-labelledby="shape-faq-title">
     <h2 id="shape-faq-title">Face shape detector FAQ</h2>
     <dl>
-      <dt>Can I use the detector with bangs, glasses or a beard?</dt><dd>Keep your brows, cheeks, jaw and chin as visible as possible. Push bangs back. Clear glasses can work if they leave the eyes visible. A full beard can change the visible outline, so use the result as a starting point.</dd>
-      <dt>What does the match measure?</dt><dd>The tool compares outline ratios against six styling profiles and checks a second crop. The landmarks end around the brows and upper edge of the detected face. You can add your observations about the visible forehead and jaw shape.</dd>
-      <dt>Why did a different photo give me a different shape?</dt><dd>Camera distance, head angle and hidden edges can change the visible proportions. Take a new photo from eye level in even light. If both labels remain plausible, compare hairstyle ideas for both.</dd>
-      <dt>Is the face shape detector free and private?</dt><dd>The photo check and results are free without an account. The image stays in your browser, and you can clear it at any time.</dd>
+      <dt>What does the match measure?</dt><dd>The tool compares four visible outline ratios with six styling profiles and checks a second crop. It reads brow-to-chin length, upper outline, jaw and chin spans relative to cheek width. The upper measurement uses the outer endpoints of the detected jaw contour. You can add a forehead cue from what you see higher up.</dd>
+      <dt>How can I tell whether my face is round or oval?</dt><dd>Both can have a soft jaw. Check whether the face looks close in length and width through the cheeks or noticeably longer with a gradual taper. Compare the two portraits above, then look at the corresponding part of a level photo.</dd>
+      <dt>How can I tell whether my face is heart or diamond?</dt><dd>Both may narrow toward the chin. A wider impression near the temples supports heart. When the cheekbones are clearly widest and the upper face looks narrower, compare with diamond.</dd>
+      <dt>Can I use the detector with bangs, glasses or a beard?</dt><dd>Push bangs back and keep your brows, cheeks, jaw and chin visible. Glasses can work when the eyes are clear. A full beard changes the visible jaw edge, so compare other cues or repeat the photo if you can see more of the outline.</dd>
+      <dt>Why did a different photo give me a different shape?</dt><dd>Camera distance, head angle and hidden edges change the measured outline. Use an eye-level photo in even light, taken from a similar distance. If two matches repeatedly appear, use the guide to compare both.</dd>
+      <dt>Do the same shape rules apply to men and women?</dt><dd>The tool uses the same six profiles for every photo. Compare the visible outline, then choose style suggestions based on your own texture, routine and the effect you want.</dd>
+      <dt>Is this face shape detector free and private?</dt><dd>Photo checks, guided demos and results are free without an account. The image stays on your device. Select Clear photo to remove the working image and result.</dd>
     </dl>
   </section>
 </main>

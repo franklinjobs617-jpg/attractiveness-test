@@ -18,7 +18,8 @@
       <p id="outline-status" role="status" tabindex="-1"></p>
       <noscript><p>Turn on JavaScript to read photos on your device. You can still read the examples and method below.</p></noscript>
     </div>
-    <figure class="outline-portrait">
+{{SHAPE_PREVIEW}}
+    <figure class="outline-portrait" id="outline-measurement-preview"{{OUTLINE_PREVIEW_HIDDEN}}>
       <div id="outline-preview"><img src="/assets/studio.webp" width="720" height="900" alt="Sofia, an adult demo portrait with an even front light"></div>
       <figcaption id="outline-caption">Demo portrait · Try Sofia to see the measurements</figcaption>
     </figure>
@@ -35,6 +36,7 @@
       <div class="outline-result-actions">
         <a id="outline-guide" class="button secondary" hidden></a>
         <a id="outline-other-guide" class="text-link" hidden></a>
+{{OUTLINE_COMPARE_LINK}}
         <button type="button" class="text-button" id="outline-again">Choose another photo</button>
         <button type="button" class="text-button" id="outline-clear">Clear photo</button>
       </div>

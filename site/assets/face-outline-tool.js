@@ -2,7 +2,7 @@ import { readPhoto, analyze } from "./analysis.js";
 import { PhotoIssue } from "./scoring.js";
 import { portrait } from "./portrait.js";
 import { setupCamera } from "./camera.js";
-import { lookupPsl, matchOutline, measureOutline, outlineDemos, pslEstimate, shapeNames } from "./face-outline.js";
+import { formatPslReading, lookupPsl, matchOutline, measureOutline, outlineDemos, pslEstimate, shapeNames } from "./face-outline.js";
 
 const id = (value) => document.getElementById(value);
 const studio = id("outline-studio");
@@ -135,14 +135,45 @@ function photoPsl(analysis, first, second) {
   const bandA = lookupPsl(a.score);
   const bandB = lookupPsl(b.score);
   title.textContent = "PSL estimate: " + (low === high ? low : low + "–" + high) + " / 8";
-  id("outline-meaning").textContent = (bandA === bandB
-    ? bandA.title + ". "
-    : "The two crops land in different bands. ") +
-    "Scores reflect fit to this site’s four geometry references.";
-  a.components.forEach((item, i) => {
-    const value = i === 0 ? (item.value * 100).toFixed(1) + "%" : item.value.toFixed(2) + "×";
-    addReading(item.label + " · " + Math.round(item.weight * 100) + "% weight", value);
-  });
+  id("outline-meaning").textContent = bandA === bandB
+    ? "Use this photo as a baseline. Both crops fall in the " + bandA.title.toLowerCase() + " band."
+    : "Check the overlay before reading the band. The two crops fall in different bands on this chart.";
+  evidence.textContent = "Crop A " + a.score.toFixed(1) + " · Crop B " + b.score.toFixed(1) +
+    " · Two crops of the same photo";
+  evidence.hidden = false;
+
+  const details = document.createElement("dl");
+  details.className = "psl-measurements";
+  const pointValue = (reading) => 7 * reading.weight * reading.fit;
+  let largestChange = 0;
+  let changedReading = "";
+  for (const [i, firstRead] of a.components.entries()) {
+    const secondRead = b.components[i];
+    const pointsA = pointValue(firstRead);
+    const pointsB = pointValue(secondRead);
+    const row = document.createElement("div");
+    const term = document.createElement("dt");
+    const values = document.createElement("dd");
+    const contribution = document.createElement("dd");
+    term.textContent = firstRead.label + " · " + Math.round(firstRead.weight * 100) + "% weight";
+    values.textContent = "A " + formatPslReading(firstRead.value, firstRead) +
+      " · B " + formatPslReading(secondRead.value, firstRead);
+    contribution.textContent = "Reference " + formatPslReading(firstRead.target, firstRead) +
+      " · Adds " + pointsA.toFixed(2) + " / " + pointsB.toFixed(2) + " pts (A / B)";
+    row.append(term, values, contribution);
+    details.append(row);
+    const change = Math.abs(pointsA - pointsB);
+    if (change > largestChange) {
+      largestChange = change;
+      changedReading = firstRead.label;
+    }
+  }
+  const insight = document.createElement("p");
+  insight.className = "psl-reading-insight";
+  insight.textContent = largestChange >= 0.05
+    ? "The largest change in points across these crops came from " + changedReading.toLowerCase() + ". Check that part of the overlay before comparing with a retake."
+    : "The points from each measurement stayed close across both crops.";
+  controls.replaceChildren(insight, details);
   guide.href = "#psl-formula";
   guide.textContent = "See how the PSL estimate is calculated";
   guide.hidden = false;
@@ -198,7 +229,7 @@ function run(load, sampleButton) {
       output.hidden = false;
       status.textContent = title.textContent + ".";
       title.focus({ preventScroll: true });
-      title.scrollIntoView({ block: "nearest" });
+      title.scrollIntoView({ block: tool === "psl_scale" ? "start" : "nearest" });
       track(sample ? "sample_complete" : "test_complete", { duration_ms: Math.round(performance.now() - start) });
     } catch (error) {
       if (current !== generation) return;
@@ -253,8 +284,24 @@ const form = id("psl-lookup");
 if (form) {
   const field = id("psl-number");
   const result = id("psl-lookup-result");
-  field.addEventListener("input", () => { result.textContent = ""; });
+  const example = id("psl-lookup-example");
+  const links = [...document.querySelectorAll("[data-psl-band]")];
+  const highlightBand = (min) => {
+    for (const link of links) {
+      if (link.dataset.pslBand === String(min)) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  field.addEventListener("input", () => {
+    result.textContent = "";
+    highlightBand();
+  });
   field.addEventListener("invalid", () => { result.textContent = "Enter a score from 1 to 8, with up to one decimal place."; });
+  example.hidden = false;
+  example.addEventListener("click", () => {
+    field.value = "4.5";
+    form.requestSubmit();
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const band = lookupPsl(field.valueAsNumber);
@@ -263,7 +310,8 @@ if (form) {
       field.focus();
       return;
     }
-    result.textContent = field.valueAsNumber.toFixed(1) + " · " + band.title + ". " + band.text;
+    result.textContent = field.valueAsNumber.toFixed(1) + " · " + band.title + " (" + band.label + "). " + band.text;
+    highlightBand(band.min);
     track("psl_lookup_complete");
   });
 }

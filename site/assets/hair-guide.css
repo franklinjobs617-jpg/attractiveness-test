@@ -1,0 +1,30 @@
+.hair-guide .hair-pair { display: block; max-width: none; }
+.hair-guide .hair-pair img { display: block; width: 100%; height: auto; aspect-ratio: 722 / 360; object-fit: contain; }
+.hair-guide .hair-pair figcaption { margin-top: 0.45rem; }
+.hair-pair-labels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: 2px; }
+.hair-pair-labels span { padding: 0.42rem 0.48rem; background: #e5ebd5; font-weight: 670; font-size: clamp(0.8rem, 1.1vw, 0.96rem); }
+.hair-guide .hair-shape { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); align-items: start; }
+.hair-guide .hair-shape h2 { margin-block: 0 0.65rem; }
+.hair-start-brief { display: inline-flex; align-items: center; min-height: 44px; }
+.hair-compare { padding-top: 0; }
+.hair-table-wrap { overflow: hidden; border: 1px solid #cbd3bb; border-radius: 9px; }
+.hair-table { width: 100%; border-spacing: 0; text-align: left; line-height: 1.35; }
+.hair-table :is(th,td) { padding: 0.65rem 0.7rem; border-bottom: 1px solid #d6ddca; vertical-align: middle; }
+.hair-table thead, .hair-table tbody th { background: #edf0e2; }
+.hair-table tbody tr:last-child > * { border-bottom: 0; }
+.hair-table a { display: inline-flex; align-items: center; min-height: 40px; }
+#hair-brief-form { margin-block: 1rem 1.3rem; padding: clamp(0.85rem, 3.5vw, 1.4rem); background: #fffef8; border: 1px solid #bcc9a8; border-radius: 9px; }
+.hair-brief-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 0.8rem; }
+#hair-brief-form label { display: block; font-weight: 680; }
+#hair-brief-form :is(select, textarea) { display: block; width: 100%; min-height: 44px; margin-top: 0.28rem; color: #23311f; background: #fbfcf4; border: 1px solid #879979; border-radius: 5px; padding: 0.45rem 0.55rem; font: inherit; }
+#hair-brief-form textarea { resize: vertical; }
+.hair-copy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.65rem; }
+@media (max-width: 740px) {
+  .hair-guide .hair-shape { grid-template-columns: minmax(0, 1fr); }
+  .hair-brief-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 470px) {
+  .hair-table :is(th,td) { padding: 0.4rem 0.35rem; font-size: 0.88rem; }
+  .hair-guide .hair-hero { padding-block: 1.3rem; }
+  #hair-brief-form textarea { min-height: 12rem; }
+}

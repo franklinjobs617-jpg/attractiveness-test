@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { outlineDemos, pslBands } from "../site/assets/face-outline.js";
+import { formatPslReading, outlineDemos, pslBands, pslEstimate, pslRules } from "../site/assets/face-outline.js";
 import { comparisons, profiles } from "../site/assets/shape-atlas.js";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dir = (path) => join(root, path);
@@ -284,6 +284,7 @@ const pslLinks = [
   [pslPath + "#psl-formula", "Scoring method"],
   [pslPath + "#psl-faq-title", "Photo privacy and FAQ"],
 ];
+const pslExample = pslEstimate(0.03, 0.90, [1.11, 1, 0.75, 0.33]);
 for (const [route, file, title, description] of releaseRoutes) {
   let content = await read("site/" + file);
   const outline = outlinePages[route];
@@ -354,9 +355,19 @@ for (const [route, file, title, description] of releaseRoutes) {
     SHAPE_REFERENCE_ROWS: shapeReferenceRows,
     SHAPE_PAIR_BUTTONS: pairButtons,
     SHAPE_PAIR_PANELS: pairPanels,
-    PSL_ROWS: pslBands.map(({ label, title, text }) =>
-      `<tr><th scope="row">${escapeText(label)}</th><td><strong>${escapeText(title)}</strong><p>${escapeText(text)}</p></td></tr>`,
+    PSL_ROWS: pslBands.map(({ min, label, title, text }) =>
+      `<tr id="psl-band-${min}"><th scope="row">${escapeText(label)}</th><td><strong>${escapeText(title)}</strong><p>${escapeText(text)}</p></td></tr>`,
     ).join("\n"),
+    PSL_BAND_LINKS: pslBands.map(({ min, label, title }) =>
+      `<li><a href="#psl-band-${min}" data-psl-band="${min}" aria-label="${escapeText(label + " " + title)}">${escapeText(label)}</a></li>`,
+    ).join(""),
+    PSL_FORMULA_ROWS: pslRules.map((rule) =>
+      `<div><dt>${escapeText(rule.label)} <b>${Math.round(rule.weight * 100)}%</b></dt><dd>Reference ${formatPslReading(rule.target, rule)}. Fit reaches zero at a difference of ${rule.percent ? (rule.tolerance * 100) + " percentage points" : formatPslReading(rule.tolerance, rule)}.</dd></div>`,
+    ).join(""),
+    PSL_EXAMPLE_READINGS: pslExample.components.map((item) =>
+      `<li><span>${escapeText(item.label)}</span> <strong>${formatPslReading(item.value, item)}</strong><small>+${(7 * item.weight * item.fit).toFixed(2)} points</small></li>`,
+    ).join(""),
+    PSL_EXAMPLE_SCORE: pslExample.score.toFixed(1),
   };
   content = content.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
   const head = [
@@ -414,6 +425,12 @@ for (const [route, file, title, description] of releaseRoutes) {
     head.push('<link rel="stylesheet" href="/assets/face-outline.css">');
   if (outline?.tool)
     head.push('<script type="module" src="/assets/face-outline-tool.js"></script>');
+  if (route === "/guides/hairstyles-for-your-face-shape/") {
+    head.push('<link rel="stylesheet" href="/assets/hair-guide.css">');
+    head.push('<script type="module" src="/assets/hair-guide.js"></script>');
+  }
+  if (route === pslPath)
+    head.push('<link rel="stylesheet" href="/assets/psl-scale.css">');
   if (guided) {
     head.push('<link rel="stylesheet" href="/assets/shape-atlas.css">');
     head.push('<script type="module" src="/assets/shape-atlas-view.js"></script>');

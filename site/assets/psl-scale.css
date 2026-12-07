@@ -1,0 +1,54 @@
+.psl-band-links {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.psl-band-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-align: center;
+  color: #2d4428;
+  background: #f7faed;
+  border: 1px solid #b9c8a8;
+  border-radius: 4px;
+  font-size: 0.79rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.psl-band-links a:hover, .psl-band-links a[aria-current="true"] {
+  color: #fff;
+  background: #344e30;
+  border-color: #344e30;
+}
+.psl-example-button { margin-top: 0.2rem; min-height: 44px; text-align: left; text-decoration: underline; }
+.psl-page .psl-quick form div { margin-top: 0.35rem; }
+.psl-reading-insight { margin: 0.75rem 0; color: #354931; }
+.psl-measurements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin: 0; }
+.psl-measurements > div { padding: 0.65rem; border: 1px solid #c6d1b4; border-radius: 6px; background: #f4f7e9; }
+.psl-measurements dt { font-weight: 700; }
+.psl-measurements dd { margin: 0.3rem 0 0; }
+.psl-measurements dd:last-child { font-size: 0.88rem; color: #435741; }
+.psl-page .outline-readings:empty { display: none; }
+.psl-chart tr:target { background: #dfe9cd; outline: 2px solid #728764; outline-offset: -2px; }
+.psl-taking-photo { padding-top: 0; }
+.psl-calculation { margin-top: 1.1rem; padding: 0.9rem 1rem; background: #fcfdf6; border: 1px solid #cbd3bd; border-radius: 8px; }
+.psl-calculation p { margin: 0.4rem 0; }
+.psl-calculation ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0.7rem 0 0; gap: 0.65rem; }
+.psl-calculation li { display: grid; align-content: start; gap: 0.2rem; padding-top: 0.4rem; border-top: 1px solid #c3cdb5; }
+.psl-calculation li small { color: #435741; font-size: 0.83rem; }
+@media (max-width: 740px) {
+  .psl-page .outline-hero { padding-block: 1.05rem 0.75rem; }
+  .psl-page .psl-quick { margin-block: 0.55rem; }
+  .psl-page .outline-output { grid-row: 2; }
+  .psl-band-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .psl-calculation ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 470px) {
+  .psl-measurements { grid-template-columns: minmax(0, 1fr); }
+  .psl-band-links { margin-top: 0.48rem; }
+}

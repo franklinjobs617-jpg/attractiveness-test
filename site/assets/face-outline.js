@@ -85,12 +85,16 @@ export function lookupPsl(score) {
   return pslBands.findLast((band) => rounded >= band.min);
 }
 
-const pslRules = [
-  { label: "Left–right gap", target: 0, tolerance: 0.30, weight: 0.35 },
+export const pslRules = [
+  { label: "Left–right gap", target: 0, tolerance: 0.30, weight: 0.35, percent: true },
   { label: "Inner-eye gap", target: 1, tolerance: 0.95, weight: 0.25 },
   { label: "Jaw to cheek width", target: 0.78, tolerance: 0.34, weight: 0.20 },
   { label: "Brow–chin to cheek width", target: 1.05, tolerance: 0.60, weight: 0.20 },
 ];
+
+export function formatPslReading(value, { percent }) {
+  return percent ? (value * 100).toFixed(1) + "%" : value.toFixed(2) + "×";
+}
 
 export function pslEstimate(symmetry, eyeGap, outline) {
   const values = [symmetry, eyeGap, outline[2], outline[0]];

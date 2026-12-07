@@ -166,8 +166,20 @@
   padding: clamp(0.82rem, 2vw, 1.2rem);
 }
 .face-atlas-copy h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
   font-size: clamp(1.3rem, 2.75vw, 1.85rem);
   letter-spacing: -0.035em;
+}
+.face-atlas-outline {
+  flex: none;
+  color: #48623b;
+  fill: #ecf0e0;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
 }
 .face-atlas-copy dl { margin: 0; }
 .face-atlas-copy dt {
@@ -244,11 +256,97 @@
   align-items: center;
 }
 .shape-after p { max-width: 65ch; }
+.shape-method-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.3rem;
+  margin-top: 1.2rem;
+}
+.shape-method-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.shape-table-hint { display: none; color: #4c5542; font-size: 0.87rem; margin: 0.75rem 0 0; }
+.shape-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  margin-top: 0.8rem;
+  border: 1px solid #cbd4ba;
+  border-radius: 10px;
+  background: #fffef7;
+}
+.shape-table-scroll:focus-visible {
+  outline: 2px solid #4b653c;
+  outline-offset: 3px;
+}
+.shape-reference-table {
+  width: 100%;
+  min-width: 47rem;
+  border-spacing: 0;
+  text-align: left;
+  line-height: 1.4;
+}
+.shape-reference-table :is(th, td) {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid #d7ddc9;
+  vertical-align: middle;
+}
+.shape-reference-table thead { background: #e6edd7; }
+.shape-reference-table tbody th { background: #f9faef; }
+.shape-reference-table tr:last-child td,
+.shape-reference-table tbody tr:last-child th { border-bottom: 0; }
+.shape-reference-table tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  box-shadow: 1px 0 #d2d9c1;
+}
+.shape-reference-table thead th:first-child { background: #e6edd7; }
+.shape-reference-table th a {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 38px;
+  color: #34462c;
+}
+.shape-reference-table .face-atlas-outline { width: 23px; height: 23px; }
+.shape-manual-grid {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.68fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.2rem 2rem;
+  margin-top: 1.2rem;
+}
+.shape-measure-figure {
+  margin: 0;
+  padding: 0.7rem 1rem 0.9rem;
+  border: 1px solid #c6d0b3;
+  border-radius: 10px;
+  background: #f8f9ef;
+}
+.shape-measure-figure svg { display: block; width: min(100%, 300px); margin: auto; }
+.shape-measure-figure figcaption { text-align: center; color: #44523b; font-size: 0.89rem; }
+.shape-measure-outline { fill: #e8edd9; stroke: #536546; stroke-width: 2; }
+.shape-measure-landmarks { fill: none; stroke: #7d8a71; stroke-width: 1.6; }
+.shape-measure-width { fill: none; stroke: #2c5b44; stroke-width: 2; }
+.shape-measure-length { fill: none; stroke: #9c4d34; stroke-width: 2; stroke-dasharray: 5 2; }
+.shape-measure-marker circle { fill: #36533f; }
+.shape-measure-marker circle:last-of-type { fill: #923f27; }
+.shape-measure-marker text { fill: white; font: 700 13px var(--display); text-anchor: middle; dominant-baseline: central; }
+.shape-manual-steps { margin: 0; padding-left: 1.7rem; display: grid; gap: 0.75rem; }
+.shape-manual-steps li::marker { color: #2c5b44; font-weight: 720; }
+.shape-manual-steps li:last-child::marker { color: #923f27; }
+.shape-manual-steps p { margin: 0.24rem 0 0; }
+.shape-reading {
+  margin-top: 1.15rem;
+  padding: 1rem 1.15rem;
+  border-left: 3px solid #728763;
+  background: #f9fbf0;
+}
+.shape-reading p { margin-top: 0.55rem; }
 @media (min-width: 741px) {
   .shape-preview { grid-column: 2; grid-row: 1 / span 2; }
 }
 @media (max-width: 850px) {
   .face-atlas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shape-table-hint { display: block; }
 }
 @media (max-width: 580px) {
   .face-shape-page .shape-intro { padding-block: 1.05rem 0.75rem; }
@@ -275,6 +373,7 @@
   .shape-preview-tabs button { padding-inline: 0.13rem; font-size: clamp(0.62rem, 2.9vw, 0.75rem); }
   .shape-preview-head { flex-wrap: wrap; }
   .face-atlas-grid, .shape-pair-panel, .shape-after { grid-template-columns: 1fr; }
+  .shape-manual-grid { grid-template-columns: minmax(0, 1fr); }
   .shape-after .button { justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {

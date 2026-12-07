@@ -216,6 +216,8 @@ const specialtyTemplate = await read("templates/specialty-tool.html");
 const outlineTemplate = await read("templates/face-outline-studio.html");
 const profileImage = (key, lazy = true) =>
   `<img src="/assets/shape-atlas/${key}.webp" width="512" height="512"${lazy ? ' loading="lazy"' : ""} alt="${escapeText(profiles[key].alt)}">`;
+const shapeOutline = ({ outline }) =>
+  `<svg class="face-atlas-outline" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><path d="${outline}"/></svg>`;
 const shapePreview = (await read("templates/shape-preview.html")).replace(
   "{{SHAPE_TABS}}",
   Object.entries(profiles).map(([key, { label }]) =>
@@ -226,7 +228,7 @@ const shapeCards = Object.entries(profiles).map(([key, shape]) => `
   <article class="face-atlas-card" id="shape-${key}">
     <figure>${profileImage(key)}<figcaption>${escapeText(shape.cue)}</figcaption></figure>
     <div class="face-atlas-copy">
-      <h3>${shape.label}</h3>
+      <h3>${shape.label}${shapeOutline(shape)}</h3>
       <dl>
         <dt>Where it looks widest</dt><dd>${escapeText(shape.width)}</dd>
         <dt>What the jaw does</dt><dd>${escapeText(shape.jaw)}</dd>
@@ -236,6 +238,9 @@ const shapeCards = Object.entries(profiles).map(([key, shape]) => `
       <a href="/guides/hairstyles-for-your-face-shape/#${key}">Haircut ideas for ${shape.label.toLowerCase()} faces</a>
     </div>
   </article>`).join("");
+const shapeReferenceRows = Object.entries(profiles).map(([key, shape]) =>
+  `<tr><th scope="row"><a href="#shape-${key}">${shapeOutline(shape)}${shape.label}</a></th>${shape.reference.map((value) => `<td>${escapeText(value)}</td>`).join("")}</tr>`,
+).join("\n");
 const pairButtons = comparisons.map(({ id, shapes }, index) =>
   `<button type="button" data-compare-pair="${id}" aria-pressed="${index === 0}">${shapes.map((key) => profiles[key].label).join(" vs ")} </button>`,
 ).join("");
@@ -346,6 +351,7 @@ for (const [route, file, title, description] of releaseRoutes) {
     STUDIO_PROPORTION: escapeText(samples.studio.proportion),
     STUDIO_INSIGHT: escapeText(samples.studio.insight),
     SHAPE_CARDS: shapeCards,
+    SHAPE_REFERENCE_ROWS: shapeReferenceRows,
     SHAPE_PAIR_BUTTONS: pairButtons,
     SHAPE_PAIR_PANELS: pairPanels,
     PSL_ROWS: pslBands.map(({ label, title, text }) =>

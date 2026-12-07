@@ -1,6 +1,8 @@
 export const profiles = {
   oval: {
     label: "Oval",
+    outline: "M16 3C22 3 27 8 27 15C27 22 22 29 16 29C10 29 5 22 5 15C5 8 10 3 16 3Z",
+    reference: ["Longer than wide", "A little narrower", "Often the widest", "Narrows gently", "Gradual taper at both ends"],
     cue: "Look for a gradual taper",
     alt: "Front-facing adult with a lightly curved jaw and a longer-than-wide silhouette",
     width: "The cheek area is often widest, with the face tapering gently toward the forehead and chin.",
@@ -10,6 +12,8 @@ export const profiles = {
   },
   round: {
     label: "Round",
+    outline: "M16 5C23 5 28 10 28 17C28 24 23 28 16 28C9 28 4 24 4 17C4 10 9 5 16 5Z",
+    reference: ["Length and width look close", "Less wide than cheeks", "Full through the middle", "Soft, continuous curve", "Full cheeks and a rounded chin"],
     cue: "Look for cheek fullness and a curve",
     alt: "Front-facing adult with fuller cheeks and a smoothly rounded jaw",
     width: "Overall length and width look close, with the fullest area through the cheeks.",
@@ -19,6 +23,8 @@ export const profiles = {
   },
   square: {
     label: "Square",
+    outline: "M8 5Q16 3 24 5Q28 6 28 10L27 22Q27 26 23 27L16 29L9 27Q5 26 5 22L4 10Q4 6 8 5Z",
+    reference: ["Length and width look close", "Similar to cheeks", "Similar to forehead and jaw", "Broad with visible corners", "The jaw makes a distinct turn"],
     cue: "Look for defined jaw corners",
     alt: "Front-facing adult with a broad low jaw and clearly visible jaw corners",
     width: "The lower face stays relatively broad compared with the cheeks. The overall outline often looks as wide as it is long.",
@@ -28,6 +34,8 @@ export const profiles = {
   },
   heart: {
     label: "Heart",
+    outline: "M4 11Q4 3 16 3Q28 3 28 11C28 18 21 26 16 29C11 26 4 18 4 11Z",
+    reference: ["Length is less telling than width", "Broadest area", "Often a little narrower", "Tapers to a narrow chin", "Top of the face looks widest"],
     cue: "Look for a wider upper face",
     alt: "Front-facing adult with a broad upper outline that tapers into a narrow chin",
     width: "The upper outline near the temples looks broad relative to the lower face.",
@@ -37,6 +45,8 @@ export const profiles = {
   },
   diamond: {
     label: "Diamond",
+    outline: "M16 3Q21 3 23 8L28 15Q29 17 26 20L18 28Q16 30 14 28L6 20Q3 17 4 15L9 8Q11 3 16 3Z",
+    reference: ["Length is less telling than width", "Narrower than cheeks", "Clearly the widest", "Narrows toward the chin", "Most width sits through the middle"],
     cue: "Look for the widest point at the cheeks",
     alt: "Front-facing adult with prominent cheek width and a narrower forehead and chin",
     width: "The cheekbones stand out as the widest part, with narrower-looking temples above.",
@@ -46,6 +56,8 @@ export const profiles = {
   },
   oblong: {
     label: "Oblong",
+    outline: "M16 2Q25 2 25 10L25 20Q24 30 16 30Q8 30 7 20L7 10Q7 2 16 2Z",
+    reference: ["Noticeably longer than wide", "Often similar to cheeks", "Little flare at the sides", "Often similar in width to upper face", "Longer outline with straighter sides"],
     cue: "Look for length and straighter sides",
     alt: "Front-facing adult with a long narrow face and relatively parallel sides",
     width: "Length is the dominant impression, and the sides can look relatively straight from the cheek area down.",

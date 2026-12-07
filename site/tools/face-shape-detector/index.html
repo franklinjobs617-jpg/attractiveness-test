@@ -13,6 +13,7 @@
       <li><h3>Show the outside edge</h3><p>Use even light, pull the hair off the temples and leave room below the chin. Look for both sides of the jaw in the preview.</p></li>
       <li><h3>Open the match</h3><p>Read the brow-to-chin length and the upper, jaw and chin spans relative to cheek width. If two profiles are close, compare their visible cues or refine the result.</p></li>
     </ol>
+    <p class="shape-method-links"><a href="#measure-face-shape">Measure by hand without a photo</a><a href="#face-shapes-compared">Compare all six shapes</a></p>
   </section>
   <section class="shape-atlas-band" id="face-shape-atlas">
     <div class="wrap outline-section" aria-labelledby="shape-types">
@@ -26,6 +27,54 @@
     <p class="outline-section-lead">Pick the two shapes you are deciding between. Each comparison calls out the one part of the outline to check first.</p>
     <div class="shape-pair-switch" role="group" aria-label="Choose two face shapes" hidden>{{SHAPE_PAIR_BUTTONS}}</div>
     <div class="shape-pair-panels">{{SHAPE_PAIR_PANELS}}</div>
+  </section>
+  <section class="wrap outline-section shape-reference" id="face-shapes-compared" aria-labelledby="shape-reference-title">
+    <h2 id="shape-reference-title">Face shapes compared</h2>
+    <p class="outline-section-lead">Start with the widest part of your face. Then check the jaw and how long the outline looks. These are visual cues you can use at a mirror.</p>
+    <p class="shape-table-hint" id="shape-table-hint">Scroll across to see the jaw and distinguishing features.</p>
+    <div class="shape-table-scroll" role="region" aria-label="Face shape comparison table" aria-describedby="shape-table-hint" tabindex="0">
+      <table class="shape-reference-table">
+        <thead><tr><th scope="col">Face shape</th><th scope="col">Length vs. width</th><th scope="col">Forehead</th><th scope="col">Cheekbones</th><th scope="col">Jaw</th><th scope="col">First clue to check</th></tr></thead>
+        <tbody>{{SHAPE_REFERENCE_ROWS}}</tbody>
+      </table>
+    </div>
+  </section>
+  <section class="outline-paper" id="measure-face-shape">
+    <div class="wrap outline-section" aria-labelledby="shape-manual-title">
+      <h2 id="shape-manual-title">How to measure your face shape by hand</h2>
+      <p class="outline-section-lead">Use a mirror and a ruler or tape. Pull back your hair, keep your head level, and measure straight across each span without following the curve of the skin. Write everything down in the same unit.</p>
+      <div class="shape-manual-grid">
+        <figure class="shape-measure-figure">
+          <svg viewBox="0 0 300 270" role="img" aria-labelledby="manual-svg-title manual-svg-desc">
+            <title id="manual-svg-title">Four straight spans to measure</title>
+            <desc id="manual-svg-desc">Three horizontal spans cross the forehead, cheekbones and jaw. One vertical span connects the center of the hairline with the bottom of the chin.</desc>
+            <path class="shape-measure-outline" d="M150 27C203 27 231 63 231 106L226 139C223 163 210 193 191 209L166 230Q150 241 134 230L109 209C90 193 77 163 74 139L69 106C69 63 97 27 150 27Z"/>
+            <path class="shape-measure-landmarks" d="M79 65Q116 54 150 68Q184 54 221 65M105 106Q117 99 130 106M170 106Q183 99 195 106M146 145Q150 148 154 145M135 174Q150 168 165 174"/>
+            <path class="shape-measure-width" d="M72 82H228M72 77V87M228 77V87M75 132H225M75 127V137M225 127V137M94 181H206M94 176V186M206 176V186"/>
+            <path class="shape-measure-length" d="M150 68V235M144 68H156M144 235H156"/>
+            <g class="shape-measure-marker" aria-hidden="true">
+              <circle cx="55" cy="82" r="11"/><text x="55" y="82">1</text>
+              <circle cx="55" cy="132" r="11"/><text x="55" y="132">2</text>
+              <circle cx="77" cy="181" r="11"/><text x="77" y="181">3</text>
+              <circle cx="150" cy="251" r="11"/><text x="150" y="251">4</text>
+            </g>
+          </svg>
+          <figcaption>Measure between the endpoints of each line.</figcaption>
+        </figure>
+        <ol class="shape-manual-steps">
+          <li><strong>Forehead width</strong><p>Measure the broadest point between the brows and hairline, from one side of the visible forehead to the other.</p></li>
+          <li><strong>Cheekbone width</strong><p>Find the widest part of the cheekbones below the outer eye corners. Measure across those two points.</p></li>
+          <li><strong>Jaw width</strong><p>Feel where each side of the jaw turns up toward the ear. Measure directly between the two corners.</p></li>
+          <li><strong>Face length</strong><p>Measure from the center of your hairline to the bottom of your chin, looking straight ahead.</p></li>
+        </ol>
+      </div>
+      <div class="shape-reading">
+        <h3>How to read your measurements</h3>
+        <p>Compare forehead, cheekbone and jaw width first. Then divide face length by cheekbone width. For example, 18 cm ÷ 14 cm is about 1.29. That describes a longer outline. A soft taper suggests oval, while straighter sides and similar widths suggest oblong.</p>
+        <p>Treat small differences as a tie and check the jaw in the mirror. If you are unsure where to place the ruler, take a second reading before choosing a profile. <a href="#face-shapes-compared">Check the six-shape table</a>.</p>
+        <p>The manual length starts at your hairline. The photo tool starts near the brows, so its length-to-width reading will usually differ.</p>
+      </div>
+    </div>
   </section>
   <section class="outline-paper">
     <div class="wrap outline-section shape-after">
@@ -46,6 +95,15 @@
       <dt>Why did a different photo give me a different shape?</dt><dd>Camera distance, head angle and hidden edges change the measured outline. Use an eye-level photo in even light, taken from a similar distance. If two matches repeatedly appear, use the guide to compare both.</dd>
       <dt>Do the same shape rules apply to men and women?</dt><dd>The tool uses the same six profiles for every photo. Compare the visible outline, then choose style suggestions based on your own texture, routine and the effect you want.</dd>
       <dt>Is this face shape detector free and private?</dt><dd>Photo checks, guided demos and results are free without an account. The image stays on your device. Select Clear photo to remove the working image and result.</dd>
+      <dt>Can I find my face shape online without downloading an app?</dt><dd>Yes. Open this page in a browser and choose a front-facing photo. You can also run a guided sample before using your own photo.</dd>
+      <dt>Can I use my camera as a face shape detector?</dt><dd>Choose Use camera and grant camera access to take one photo. Face forward at eye level and keep your forehead and jaw visible. If your browser blocks the camera, take a photo with your camera app and select it from the device.</dd>
+      <dt>How do I find my face shape without uploading a photo?</dt><dd>Use the <a href="#measure-face-shape">four manual measurements</a> and compare them with the six-shape table. You can also compare the widest part and jaw contour directly in a mirror if you have no ruler handy.</dd>
+      <dt>How accurate is a face shape detector?</dt><dd>It estimates the closest styling profile from the visible outline. Results are easier to repeat with a level front photo, even light and an unobstructed jaw. For a close result, try a second photo from a similar distance and check the two shapes side by side.</dd>
+      <dt>How can my face shape help me choose glasses?</dt><dd>Start with a comfortable bridge and a frame that sits level without pressing at your temples. Then compare the look of two shapes. If you want contrast with a rounded outline, try an angular frame. If you want to soften a defined jaw, try a curved frame.</dd>
+      <dt>How can I choose a haircut after I find my face shape?</dt><dd>Open the <a href="/guides/hairstyles-for-your-face-shape/">haircut guide</a> for your closest shape. Choose an option that suits your natural texture and the time you spend styling it. Compare one look that emphasizes your outline with one that moves volume elsewhere.</dd>
+      <dt>What if two face shapes are a close match?</dt><dd>Read both profiles and use the feature that separates them. For round and square, start at the jaw corners. For heart and diamond, check where the outline is widest. Both profiles can give you styling ideas when the difference is small.</dd>
+      <dt>Are oblong and rectangular face shapes the same?</dt><dd>Both terms describe a face that looks longer than wide. Rectangular often emphasizes clearer corners at the jaw, while oblong emphasizes length and straighter sides. This tool uses oblong as its long-face profile.</dd>
+      <dt>What if my jaw looks wider than my forehead?</dt><dd>Some styling guides call this a triangular or pear-shaped outline. This tool groups photos into six profiles and may give you a nearby match. Check the manual widths and choose styling ideas based on the wider jaw you can see.</dd>
     </dl>
   </section>
 </main>

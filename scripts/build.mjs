@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pslBands } from "../site/assets/face-outline.js";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dir = (path) => join(root, path);
 const read = (path) => readFile(dir(path), "utf8");
@@ -13,6 +14,8 @@ if (base && base !== "https://facescorecard.com")
 const production =
   base &&
   (!process.env.CF_PAGES_BRANCH || process.env.CF_PAGES_BRANCH === "main");
+const pslOnly = process.env.FACE_SCORECARD_RELEASE === "psl";
+const pslPath = "/tools/psl-scale/";
 const routes = [
   [
     "/",
@@ -99,6 +102,27 @@ for (const [slug, tool] of Object.entries(specialty))
     tool.title + " | Face Scorecard",
     tool.description,
   ]);
+const outlinePages = {
+  "/tools/face-shape-detector/": {
+    title: "Face Shape Detector | Face Scorecard",
+    description: "Find your face shape from a photo. See the outline and measured ratios, compare close matches and get haircut ideas. Free and private.",
+    tool: "face_shape_detector",
+    action: "Check your face shape",
+  },
+  [pslPath]: {
+    title: "PSL Scale & Score Test | Face Scorecard",
+    description: "Look up a 1–8 PSL rating or estimate a PSL score range from a front-facing photo. See the measurement formula and score bands.",
+    tool: "psl_scale",
+    action: "Estimate from a photo",
+  },
+  "/guides/hairstyles-for-your-face-shape/": {
+    title: "Hairstyles for Your Face Shape | Face Scorecard",
+    description: "Choose a haircut for your face shape, hair texture and routine. Compare six face shapes, style illustrations and what to ask your stylist.",
+  },
+};
+for (const [route, page] of Object.entries(outlinePages))
+  routes.push([route, route.slice(1) + "index.html", page.title, page.description]);
+const releaseRoutes = pslOnly ? routes.filter(([route]) => route === pslPath || route === "/404") : routes;
 const samples = JSON.parse(await read("site/samples.json"));
 const faq = JSON.parse(await read("site/faq.json"));
 const escapeText = (s) =>
@@ -188,13 +212,21 @@ const referenceRows = referenceValues
   })
   .join("");
 const specialtyTemplate = await read("templates/specialty-tool.html");
+const outlineTemplate = await read("templates/face-outline-studio.html");
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(dir("site/assets"), join(dist, "assets"), { recursive: true });
 const header = await read("templates/header.html"),
   footer = await read("templates/footer.html");
-for (const [route, file, title, description] of routes) {
+for (const [route, file, title, description] of releaseRoutes) {
   let content = await read("site/" + file);
+  const outline = outlinePages[route];
+  if (outline?.tool)
+    content = content.replace("{{OUTLINE_STUDIO}}", outlineTemplate
+      .replace("{{OUTLINE_MODE}}", outline.tool)
+      .replace("{{OUTLINE_ACTION}}", outline.action));
+  if (pslOnly && route === "/404")
+    content = `<main id="main" class="wrap reading"><h1>Page not found</h1><p><a href="${pslPath}">Open the PSL Scale</a></p></main>`;
   const home = route === "/";
   const article = route.startsWith("/blog/");
   const tool = route.startsWith("/tools/")
@@ -209,13 +241,17 @@ for (const [route, file, title, description] of routes) {
         .replace("{{SPECIALTY_INPUT}}", escapeText(tool.input)),
     );
   const indexable = production && route !== "/404";
-  const nav = [
+  const nav = (pslOnly ? [
+    [pslPath + "#look-up", "Look up a score"],
+    [pslPath + "#outline-studio", "Estimate from a photo"],
+    [pslPath + "#psl-chart", "Score bands"],
+  ] : [
     ["/#tools", "Tools"],
     ["/#report-preview", "Sample report"],
     ["/#examples", "Examples"],
     ["/#guides", "Guides"],
     ["/method/", "Method"],
-  ]
+  ])
     .map(
       ([url, label]) =>
         '<a href="' +
@@ -246,6 +282,9 @@ for (const [route, file, title, description] of routes) {
     STUDIO_SPACING: escapeText(samples.studio.spacing),
     STUDIO_PROPORTION: escapeText(samples.studio.proportion),
     STUDIO_INSIGHT: escapeText(samples.studio.insight),
+    PSL_ROWS: pslBands.map(({ label, title, text }) =>
+      `<tr><th scope="row">${escapeText(label)}</th><td><strong>${escapeText(title)}</strong><p>${escapeText(text)}</p></td></tr>`,
+    ).join("\n"),
   };
   content = content.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key]);
   const head = [
@@ -298,6 +337,10 @@ for (const [route, file, title, description] of routes) {
   }
   if (tool)
     head.push('<script type="module" src="/assets/specialty.js"></script>');
+  if (outline)
+    head.push('<link rel="stylesheet" href="/assets/face-outline.css">');
+  if (outline?.tool)
+    head.push('<script type="module" src="/assets/face-outline-tool.js"></script>');
   if (home) {
     head.push(
       '<link rel="preload" href="/assets/titles.woff2" as="font" type="font/woff2" crossorigin>',
@@ -344,9 +387,9 @@ for (const [route, file, title, description] of routes) {
     path,
     head.join("\n") +
       "</head><body>" +
-      header.replaceAll("{{NAV}}", nav) +
+      (pslOnly ? header.replace('href="/"', `href="${pslPath}"`) : header).replaceAll("{{NAV}}", nav) +
       content +
-      footer +
+      (pslOnly ? `<footer class="site-footer"><div class="wrap footer-row"><a href="${pslPath}">Face Scorecard</a><a href="${pslPath}#psl-faq-title">Privacy and how it works</a></div></footer>` : footer) +
       "</body></html>\n",
   );
 }
@@ -396,7 +439,7 @@ for (const [pkg, files] of [
     join(dist, "assets", pkg.split("/")[1] + "-LICENSE.txt"),
   );
 }
-const siteMap = routes
+const siteMap = releaseRoutes
   .filter(([r]) => r !== "/404")
   .map(([r]) => "<url><loc>" + base + r + "</loc></url>")
   .join("");
@@ -420,7 +463,7 @@ await writeFile(
 );
 console.log(
   "Built " +
-    routes.length +
+    releaseRoutes.length +
     " routes for " +
     (production ? base : "private preview (noindex)"),
 );

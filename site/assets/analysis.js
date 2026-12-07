@@ -229,7 +229,11 @@ export async function inspectPhoto(canvas) {
       const result = makeScorecard(measures, signals, quality);
       for (const item of result.metrics)
         item.lines = item.lines.map((line) => line.map(toPhotoPoint));
-      return { ...result, landmarks: reads[0].map(toPhotoPoint) };
+      return {
+        ...result,
+        landmarks: reads[0].map(toPhotoPoint),
+        alternateLandmarks: reads[1].map(toPhotoPoint),
+      };
     },
   };
 }

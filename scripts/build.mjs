@@ -214,6 +214,7 @@ const referenceRows = referenceValues
   .join("");
 const specialtyTemplate = await read("templates/specialty-tool.html");
 const outlineTemplate = await read("templates/face-outline-studio.html");
+const pslLookupTemplate = await read("templates/psl-lookup.html");
 const profileImage = (key, lazy = true) =>
   `<img src="/assets/shape-atlas/${key}.webp" width="512" height="512"${lazy ? ' loading="lazy"' : ""} alt="${escapeText(profiles[key].alt)}">`;
 const shapeOutline = ({ outline }) =>
@@ -303,6 +304,13 @@ for (const [route, file, title, description] of releaseRoutes) {
     content = content.replace("{{OUTLINE_STUDIO}}", outlineTemplate
       .replace("{{OUTLINE_MODE}}", outline.tool)
       .replace("{{OUTLINE_ACTION}}", outline.action)
+      .replace("{{OUTLINE_INTRO}}", guided
+        ? "Face the camera in soft light. Leave space above your brows and below your chin."
+        : "Use a front-facing photo in soft, even light.")
+      .replace("{{OUTLINE_FORMATS}}", guided
+        ? "Drag and drop on desktop · JPG, PNG, WebP or compatible HEIC · up to 10 MB"
+        : '<span class="psl-drag-note">Drop a photo · </span>JPG, PNG, WebP or compatible HEIC · Up to 10 MB')
+      .replace("\n{{OUTLINE_LOOKUP}}", route === pslPath ? "\n" + pslLookupTemplate.trimEnd() : "")
       .replace("{{SHAPE_PREVIEW}}", guided ? shapePreview : "")
       .replace("{{OUTLINE_PREVIEW_HIDDEN}}", guided ? " hidden" : "")
       .replace("{{OUTLINE_COMPARE_LINK}}", guided

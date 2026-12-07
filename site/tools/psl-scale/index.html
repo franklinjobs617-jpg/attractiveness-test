@@ -1,24 +1,9 @@
 <main id="main" class="outline-page psl-page">
-  <section class="outline-hero">
+  <section class="outline-hero psl-hero">
     <div class="wrap">
-      <p class="outline-breadcrumb">Face Scorecard / Face tools</p>
       <h1>PSL <em>Scale</em></h1>
-      <p class="outline-lead">Read a score you already have, or measure a front-facing photo. Both ways show where the number sits on this site’s 1–8 PSL scale.</p>
-      <nav class="outline-shortcuts" aria-label="PSL actions"><a href="#look-up">Look up a score</a><a href="#outline-studio">Estimate from a photo</a><a href="#psl-chart">See all score bands</a></nav>
+      <p class="outline-lead">Estimate your 1–8 rating from a photo or look up a score you already have.</p>
     </div>
-  </section>
-  <section class="wrap psl-quick" id="look-up" aria-labelledby="psl-lookup-title">
-    <div>
-      <h2 id="psl-lookup-title">Look up a PSL score</h2>
-      <p>Enter a rating you already have. No photo needed.</p>
-      <ol class="psl-band-links" aria-label="Score bands on this site">{{PSL_BAND_LINKS}}</ol>
-    </div>
-    <form id="psl-lookup">
-      <label for="psl-number">PSL rating from 1 to 8</label>
-      <div><input type="number" id="psl-number" min="1" max="8" step="0.1" inputmode="decimal" placeholder="e.g. 4.5" required><button class="button primary" type="submit">Find the band</button></div>
-      <button type="button" class="text-button psl-example-button" id="psl-lookup-example" hidden>Try 4.5 as an example</button>
-      <p id="psl-lookup-result" role="status"></p>
-    </form>
   </section>
   {{OUTLINE_STUDIO}}
   <section class="wrap outline-section psl-context" id="what-is-psl" aria-labelledby="psl-context-title">
@@ -37,6 +22,7 @@
   <section class="wrap outline-section" id="psl-chart" aria-labelledby="psl-chart-title">
     <h2 id="psl-chart-title">PSL scale chart</h2>
     <p class="outline-section-lead">PSL is an informal online rating convention. Here, 4 begins the midpoint band and 8 is the ceiling. The labels describe how this site interprets a score on that scale.</p>
+    <ol class="psl-band-links" aria-label="Score bands on this site">{{PSL_BAND_LINKS}}</ol>
     <table class="psl-chart">
       <caption class="sr-only">PSL score bands and their interpretation</caption>
       <thead><tr><th scope="col">Score</th><th scope="col">Band and meaning</th></tr></thead>

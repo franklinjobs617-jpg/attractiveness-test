@@ -298,12 +298,8 @@ if (form) {
   });
   field.addEventListener("invalid", () => { result.textContent = "Enter a score from 1 to 8, with up to one decimal place."; });
   example.hidden = false;
-  example.addEventListener("click", () => {
-    field.value = "4.5";
-    form.requestSubmit();
-  });
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
+
+  function showBand(eventName) {
     const band = lookupPsl(field.valueAsNumber);
     if (!band) {
       result.textContent = "Enter a score from 1 to 8.";
@@ -312,6 +308,15 @@ if (form) {
     }
     result.textContent = field.valueAsNumber.toFixed(1) + " · " + band.title + " (" + band.label + "). " + band.text;
     highlightBand(band.min);
-    track("psl_lookup_complete");
+    track(eventName);
+  }
+
+  example.addEventListener("click", () => {
+    field.value = "4.5";
+    showBand("psl_lookup_sample_complete");
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    showBand("psl_lookup_complete");
   });
 }

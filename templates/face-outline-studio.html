@@ -2,13 +2,13 @@
   <div class="outline-grid wrap">
     <div class="outline-work">
       <h2 id="photo-studio-title">{{OUTLINE_ACTION}}</h2>
-      <p class="outline-intro">Face the camera in soft light. Leave space above your brows and below your chin.</p>
+      <p class="outline-intro">{{OUTLINE_INTRO}}</p>
       <div class="outline-drop" id="outline-drop">
         <label class="button primary file-button">Choose a photo
           <input type="file" id="outline-file" aria-label="Choose a photo" aria-describedby="outline-formats" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
         </label>
         <button type="button" class="text-button" id="open-camera" hidden>Use camera</button>
-        <p id="outline-formats">Drag and drop on desktop · JPG, PNG, WebP or compatible HEIC · up to 10 MB</p>
+        <p id="outline-formats">{{OUTLINE_FORMATS}}</p>
       </div>
       <p class="outline-terms">Free · No account · Photo stays on this device</p>
       <div class="outline-samples" aria-label="Demo portraits">
@@ -17,6 +17,7 @@
       </div>
       <p id="outline-status" role="status" tabindex="-1"></p>
       <noscript><p>Turn on JavaScript to read photos on your device. You can still read the examples and method below.</p></noscript>
+{{OUTLINE_LOOKUP}}
     </div>
 {{SHAPE_PREVIEW}}
     <figure class="outline-portrait" id="outline-measurement-preview"{{OUTLINE_PREVIEW_HIDDEN}}>

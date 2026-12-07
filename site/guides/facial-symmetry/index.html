@@ -1,53 +1,31 @@
-<main id="main" class="wrap reading">
+<main id="main" class="wrap reading field-guide">
   <a class="back" href="/#guides">Attractiveness test guides</a>
-  <h1>What a facial symmetry <em>reading means.</em></h1>
-  <p class="lede">
-    Facial symmetry describes how closely paired points line up across a
-    centerline in a front-facing image. Start with the overlay, then look at the
-    number.
-  </p>
-
-  <h2>Where the lines come from</h2>
-  <p>
-    Face Scorecard levels the landmarks along the eye line and fits a centerline
-    using the eyes, nose, mouth and chin. It reflects seven pairs around that
-    line, then reports the average mismatch as a share of eye-to-eye distance.
-    An offset of 3% means the average mismatch in those pairs is about three
-    hundredths of that distance.
-  </p>
-  <figure class="article-example article-portrait">
-    <img
-      src="/assets/studio-measured.webp"
-      width="720"
-      height="900"
-      loading="lazy"
-      alt="An original portrait marked with the fitted centerline and paired points along the brows, cheeks and jaw"
-    />
-    <figcaption>
-      Read the centerline first, then look at where paired landmark points fall
-      on each side. The sample is generated and the coordinates come from the
-      same tool used for your photo.
-    </figcaption>
-  </figure>
-
-  <h2>What research has examined</h2>
-  <p>
-    A review by Little, Jones and DeBruine covers symmetry alongside other
-    factors people use in judging faces, including averageness and skin
-    appearance. It also discusses how preferences can vary among observers. The
-    research motivates measuring a visible property. It does not establish the
-    50% weight used in this tool.
-    <a href="https://pubmed.ncbi.nlm.nih.gov/21536551/"
-      >Little, Jones &amp; DeBruine, 2011</a
-    >
-  </p>
-
-  <h2>When to retake the picture</h2>
-  <p>
-    Turning toward the light or smiling differently can move the detected
-    points. Compare two front-facing shots taken at a similar distance with a
-    relaxed expression, then check whether the same pair still appears offset.
-    Leave small differences alone when the tool reports the readings are close.
-  </p>
-  <p><a class="button primary" href="/#examples">Open the worked samples</a></p>
+  <header class="field-intro">
+    <h1>What a facial symmetry <em>reading means.</em></h1>
+    <p class="lede">A symmetry reading summarizes how closely paired points line up across a centerline in a front-facing image. Read the line, the paired points and the unit together.</p>
+    <div class="field-links"><a class="button primary" href="/tools/facial-symmetry-test/">Run the symmetry test</a><a href="#symmetry-percentage">See a sample reading</a></div>
+  </header>
+  <section id="symmetry-percentage" class="field-split" aria-labelledby="symmetry-explainer-title">
+    <div>
+      <h2 id="symmetry-explainer-title">What {{STUDIO_SYMMETRY}} means on this portrait</h2>
+      <p>Imagine the distance between the eyes as 100 equal units. A {{STUDIO_SYMMETRY}} reading means the average mismatch between paired points in the leveled image spans about 3 of those units. This is a way to read the percentage, with no physical ruler needed.</p>
+      <dl class="field-window"><div><dt>Pairs</dt><dd>7</dd></div><div><dt>Eye distance</dt><dd>100 units</dd></div><div><dt>Sample offset</dt><dd>≈3 units</dd></div></dl>
+      <p>The tool levels the landmarks using the eye line, fits a centerline and compares reflected points across the brows, nose, mouth and jaw. Compare with the <strong>Photo only</strong> view to see which differences are visible in the same image.</p>
+    </div>
+    <figure class="field-figure">
+      <img src="/assets/studio-measured.webp" width="720" height="900" loading="lazy" alt="Generated adult portrait with facial centerline and paired landmark guides">
+      <figcaption>Sofia · The fitted centerline gives you a reference for the paired landmarks.</figcaption>
+    </figure>
+  </section>
+  <section aria-labelledby="sym-repeat-title">
+    <h2 id="sym-repeat-title">Check whether the offset repeats</h2>
+    <ol class="field-card-grid">
+      <li><h3>Start straight on</h3><p>Level the camera and light both sides of the face. Keep the mouth relaxed.</p></li>
+      <li><h3>Compare the crops</h3><p>Read the two values in the tool. They show whether a small framing change moved the reading.</p></li>
+      <li><h3>Retake if the photo was flagged</h3><p>Keep your distance and expression steady. Compare the same landmark areas in both shots.</p></li>
+    </ol>
+    <p>Little, Jones and DeBruine review symmetry alongside other cues people use to judge faces, including skin appearance and averageness. Face Scorecard’s 50% weight is a setting in its overall formula. The symmetry percentage is an image measurement.</p>
+    <p><a href="https://pubmed.ncbi.nlm.nih.gov/21536551/">Read the research review</a></p>
+    <div class="field-links"><a href="/tools/facial-symmetry-test/">Inspect paired points</a><a href="/tools/facial-ratio-calculator/">Measure spacing and proportions</a><a href="/tools/photo-mirror/">Compare image orientation</a></div>
+  </section>
 </main>

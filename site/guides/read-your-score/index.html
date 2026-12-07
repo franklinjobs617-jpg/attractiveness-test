@@ -1,49 +1,42 @@
-<main id="main" class="wrap reading">
+<main id="main" class="wrap reading field-guide">
   <a class="back" href="/#guides">Attractiveness test guides</a>
-  <h1>How to read your <em>score range.</em></h1>
-  <p class="lede">
-    The range shows what the tool calculated from two crops of one photo. Start
-    with photo quality, read the measurements and then decide whether a second
-    photo would help.
-  </p>
-
-  <h2>Start with the photo quality note</h2>
-  <p>
-    If one cheek is in shadow or your head is turned, retake in even light
-    before treating a change as meaningful. The tool can still provide an
-    estimate for some imperfect photos. It withholds a reading when usable
-    features can’t be located.
-  </p>
-  <h2>Read the measurements before the score</h2>
-  <p>
-    In the studio sample, one row reports eye spacing in eye widths. Another
-    reports the nose-to-mouth segment as a share of the nose-to-chin distance.
-    Use each row’s measurement lines to see the actual segments. The score
-    summarizes distance from the tool’s references. It uses no population
-    percentile or ranking of how attractive someone is to other people.
-  </p>
-  <div class="article-data">
-    <h3>Worked example · Same portrait, different lighting</h3>
-    <p>
-      The original is {{STUDIO_BAND}} and the shaded version is {{SIDE_BAND}}.
-      These bands overlap, and the main proportions stay close. Use that pair to
-      see why the image note and the measurements tell you more than the upper
-      end alone.
-    </p>
-    <p><a href="/#photo-tips">Open the lighting comparison</a></p>
-    <p><a href="/blog/what-an-attractiveness-test-measures/#light-test">Read the two-pair lighting study</a></p>
-  </div>
-  <h2>How to make a fair comparison</h2>
-  <p>
-    Keep the camera distance, pose and expression similar. Change only the light
-    or framing, and inspect the row that moved. Jenkins and colleagues found
-    that different ordinary photos of the same person can vary substantially in
-    appearance. Their work studied recognition and appearance in photos, and
-    does not validate any attractiveness score.
-    <a href="https://pubmed.ncbi.nlm.nih.gov/21890124/">Jenkins et al., 2011</a>
-  </p>
-  <p>
-    <a class="button primary" href="/#upload">Run your own comparison</a>
-    <a class="text-link" href="/method/">See the technical formula</a>
-  </p>
+  <header class="field-intro">
+    <h1>How to read your <em>score range.</em></h1>
+    <p class="lede">Read the photo warning first. If the photo is clear, check the measurements and then the range. A higher endpoint on a shadowed photo gives you a reason to inspect the crops.</p>
+    <ol class="field-card-grid">
+      <li><h3>Check the photo</h3><p>Retake with even light if a cheek is in shadow, or face the camera if the pose is flagged.</p></li>
+      <li><h3>Read both crops</h3><p>Open the score range details. The two inputs come from one image and show sensitivity to framing.</p></li>
+      <li><h3>Compare the same setup</h3><p>Keep distance, camera angle and expression steady. Inspect the row that changes.</p></li>
+    </ol>
+    <div class="field-links"><a href="#range-example">See a worked comparison</a><a class="button primary" href="/#upload">Check your own photo</a></div>
+  </header>
+  <section id="range-example" aria-labelledby="range-example-title">
+    <h2 id="range-example-title">Which photo should you use?</h2>
+    <figure class="field-figure">
+      <div class="field-pair">
+        <figure><img src="/assets/studio.webp" width="720" height="900" alt="Sofia’s original synthetic portrait"><figcaption>Original · {{STUDIO_BAND}} / 10</figcaption></figure>
+        <figure><img src="/assets/sidelight.webp" width="720" height="900" alt="Digitally shaded copy of the original Sofia portrait"><figcaption>Digitally shaded · {{SIDE_BAND}} / 10</figcaption></figure>
+      </div>
+      <figcaption>Both results come from the same synthetic portrait. In this case, the original stays clear while the shaded copy gets a strong side shadow warning.</figcaption>
+    </figure>
+    <table class="field-table">
+      <caption>Three first-crop readings in the worked comparison</caption>
+      <thead><tr><th scope="col">Reading</th><th scope="col">Original</th><th scope="col">Shaded copy</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Left–right difference</th><td>{{STUDIO_SYMMETRY}}</td><td>{{SIDE_SYMMETRY}}</td></tr>
+        <tr><th scope="row">Eye spacing</th><td>{{STUDIO_SPACING}}</td><td>{{SIDE_SPACING}}</td></tr>
+        <tr><th scope="row">Lower-face proportion</th><td>{{STUDIO_PROPORTION}}</td><td>{{SIDE_PROPORTION}}</td></tr>
+      </tbody>
+    </table>
+    <div class="field-note"><h3>Use the original in this example</h3><p>The bands overlap and the measurements are close. The original has the clearer photo conditions. The extra half-point at the high end of the shaded image’s range is an effect of the score taking the higher of two crops and rounding outward.</p></div>
+  </section>
+  <section aria-labelledby="range-correct-title">
+    <h2 id="range-correct-title">What the range tells you</h2>
+    <dl class="field-faq">
+      <dt>Can I read the two values behind the range?</dt><dd>Yes. Open How this photo got its score range under the measurements. The individual readings have two decimal places. The headline rounds outward to half points.</dd>
+      <dt>What does overlap tell me?</dt><dd>Look at the photographs and individual readings before deciding whether a change is meaningful. Distance, pose and expression can move a reading.</dd>
+      <dt>Does the number tell me how other people rate my face?</dt><dd>The number measures how this photo’s geometry fits the tool’s references. It has no population percentile or human rating calibration.</dd>
+    </dl>
+    <div class="field-links"><a href="/method/">See the formula</a><a href="/blog/what-an-attractiveness-test-measures/#light-test">Open the published sample comparisons</a><a href="/guides/take-a-test-photo/">Fix the setup for your retake</a></div>
+  </section>
 </main>

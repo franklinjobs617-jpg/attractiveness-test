@@ -1,29 +1,25 @@
 <main id="main" class="wrap specialty-page">
   <a class="back" href="/#tools">All face tools</a>
   <h1>Photo Mirror</h1>
-  <p class="lede">
-    Compare a photo as saved with a horizontally flipped copy. Switch between
-    the two at the same crop and size, without uploading your image.
-  </p>
+  <p class="lede">Flip a photo left to right, compare it with the saved view, and download the version you choose as a PNG.</p>
   {{SPECIALTY_TOOL}}
-  <div class="specialty-notes">
-    <section>
-      <h2>Which view should I use?</h2>
-      <p>
-        <strong>As saved</strong> keeps the file’s orientation and
-        <strong>Flipped</strong> swaps left and right. Some front cameras
-        already save a mirrored selfie, so check a readable word or familiar
-        detail before deciding which orientation to keep.
-      </p>
-    </section>
-    <section>
-      <h2>What changes when you flip?</h2>
-      <p>
-        Every pixel moves to the opposite side of the image, while the
-        proportions stay the same. Use the same photo in the symmetry test to
-        see where the paired points fall.
-        <a href="/tools/facial-symmetry-test/">Check facial symmetry</a>
-      </p>
-    </section>
-  </div>
+  <section class="field-section" aria-labelledby="mirror-example">
+    <h2 id="mirror-example">Spot the change in orientation</h2>
+    <figure class="field-figure">
+      <div class="field-pair">
+        <figure><img src="/assets/studio.webp" width="720" height="900" loading="lazy" alt="Sofia as saved, with her hair swept to the viewer’s left"><figcaption>As saved</figcaption></figure>
+        <figure><img class="flip-copy" src="/assets/studio.webp" width="720" height="900" loading="lazy" alt="Sofia horizontally flipped, with her hair swept to the viewer’s right"><figcaption>Flipped left to right</figcaption></figure>
+      </div>
+      <figcaption>Find the side where the hair falls. Try the same check with a hair part, a logo or readable text on your own photo.</figcaption>
+    </figure>
+  </section>
+  <section class="field-section">
+    <h2>Choose the view you want to keep</h2>
+    <dl class="field-faq">
+      <dt>Is the saved selfie already mirrored?</dt><dd>Camera settings can save a different orientation from the live preview. Use text in the frame or a familiar detail to identify the saved orientation.</dd>
+      <dt>What happens when I download?</dt><dd>The PNG matches the view you selected. Its working dimensions are displayed next to the download. Large inputs are resized to a maximum of 960 pixels on the long edge, and transparent areas use a white background. Your original file stays unchanged.</dd>
+      <dt>Can I mirror an image without a face?</dt><dd>Yes. This tool flips the selected file in your browser and does not run a face detector. Choose a JPEG copy if your browser cannot decode HEIC.</dd>
+    </dl>
+    <div class="field-links"><a href="/tools/facial-symmetry-test/">Inspect facial symmetry on a portrait</a><a href="/privacy/">See how local photos are handled</a></div>
+  </section>
 </main>

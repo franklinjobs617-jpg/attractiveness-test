@@ -1,70 +1,39 @@
-<main id="main" class="wrap reading">
+<main id="main" class="wrap reading field-guide">
   <a class="back" href="/#guides">Attractiveness test guides</a>
-  <h1>How to take a good <em>test photo.</em></h1>
-  <p class="lede">
-    Place your phone at eye level, step back and face a window. Use one person
-    in the frame, with the eyes, cheeks and chin visible. For a useful retest,
-    change one thing at a time.
-  </p>
-
-  <h2>Distance matters more than how tightly you crop</h2>
-  <p>
-    If the camera is very close, features nearest the lens occupy more of the
-    image. Move farther back, then crop around the face if needed. Ward and
-    colleagues modeled this effect for the nose in photos taken at 12 inches and
-    5 feet. Their model illustrates perspective distortion. It doesn’t establish
-    a required distance for this test.
-    <a href="https://pubmed.ncbi.nlm.nih.gov/29494735/">Ward et al., 2018</a>
-  </p>
-  <p>
-    A practical starting point is to set the phone at eye level about four to
-    five feet away and use a timer. Leave room around the face. If details
-    become too small, use the sharper of two photos or ask someone to take it
-    for you.
-  </p>
-
-  <h2>Make the face easy to read</h2>
-  <ul>
-    <li>
-      Turn toward a large window so both cheeks get light. Avoid a bright window
-      behind you.
-    </li>
-    <li>
-      Keep the camera upright and look toward the lens. Make sure the eyes and
-      corners of the mouth are visible.
-    </li>
-    <li>
-      Use a relaxed expression and avoid smoothing filters. Hold still long
-      enough for the camera to focus.
-    </li>
-  </ul>
-  <figure class="article-example">
-    <div class="article-pair">
-      <img
-        src="/assets/studio.webp"
-        width="720"
-        height="900"
-        loading="lazy"
-        alt="Sample portrait in the studio light"
-      /><img
-        src="/assets/sidelight.webp"
-        width="720"
-        height="900"
-        loading="lazy"
-        alt="The same sample portrait with a deep shadow on one cheek"
-      />
-    </div>
-    <figcaption>
-      Left: original. Right: a digitally shaded copy. Face Scorecard flags the
-      shadow while the primary geometry readings stay close.
-    </figcaption>
-  </figure>
-  <h2>What to do when a photo fails</h2>
-  <p>
-    Use a sharper original if the eyes are blurred. If the tool finds more than
-    one face, choose a solo portrait or crop to one face with its whole outline
-    visible. If the nose and both eyes can’t be located consistently, stand
-    square to the camera and retake.
-  </p>
-  <p><a class="button primary" href="/#upload">Test a photo</a></p>
+  <header class="field-intro">
+    <h1>How to take a good <em>test photo.</em></h1>
+    <p class="lede">Face a window, set the camera at eye level, and leave space around your brows and chin. Use one sharp, front-facing portrait with a relaxed expression.</p>
+    <ol class="field-card-grid">
+      <li><h3>Set your distance</h3><p>Step back from the lens. Keep one person in frame, then crop if you need to.</p></li>
+      <li><h3>Face the camera</h3><p>Keep the phone level. Look at the lens, with both cheeks and eye corners visible.</p></li>
+      <li><h3>Light both sides</h3><p>Turn toward soft light. Pause until the camera focuses, then take the picture.</p></li>
+    </ol>
+    <div class="field-links"><a class="button primary" href="/#upload">Check a photo now</a><a href="#retake-by-message">Fix a photo warning</a></div>
+  </header>
+  <section id="same-photo-light" aria-labelledby="photo-pair-title">
+    <h2 id="photo-pair-title">Same portrait, one change</h2>
+    <figure class="field-figure">
+      <div class="field-pair">
+        <figure><img src="/assets/studio.webp" width="720" height="900" alt="Sofia looking straight at the camera with soft light across both cheeks"><figcaption>Original · Clear enough to measure</figcaption></figure>
+        <figure><img src="/assets/sidelight.webp" width="720" height="900" alt="Sofia in the same position with digital dimming across one cheek"><figcaption>Digitally shaded copy · Strong side shadow</figcaption></figure>
+      </div>
+      <figcaption>We held pose and framing fixed in this synthetic example. Turn toward soft light if the same warning appears on your photo.</figcaption>
+    </figure>
+    <p>At close range, features nearer the lens occupy more of the picture. Ward and colleagues modeled this effect for noses at 12 inches and 5 feet. Use distance as a practical control. The experiment establishes no minimum distance for this tool.</p>
+    <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5876805/">Read Ward et al., 2018</a></p>
+  </section>
+  <section id="retake-by-message" aria-labelledby="retake-by-message-title">
+    <h2 id="retake-by-message-title">Fix the warning you see</h2>
+    <table class="field-table">
+      <thead><tr><th scope="col">What happened</th><th scope="col">Try this next</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Strong side shadow</th><td>Face a large window or soft light source. Keep distance and expression the same for the retake.</td></tr>
+        <tr><th scope="row">Face or camera turned</th><td>Hold the phone level at eye height and look straight at the lens.</td></tr>
+        <tr><th scope="row">No clear face or several faces</th><td>Pick a sharp, solo image. Keep the whole face and both cheeks visible.</td></tr>
+        <tr><th scope="row">Image too small or HEIC cannot open</th><td>Choose an original at least 160 px on both sides, or export a JPEG copy of the original.</td></tr>
+      </tbody>
+    </table>
+    <p>Change one thing between shots. That keeps the comparison useful when the new photo reads differently.</p>
+    <div class="field-links"><a href="/guides/read-your-score/">Check what changed in the result</a><a class="button primary" href="/#upload">Test a photo</a></div>
+  </section>
 </main>

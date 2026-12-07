@@ -19,6 +19,10 @@ const pslOnly = process.env.FACE_SCORECARD_RELEASE === "psl";
 const pslPath = "/tools/psl-scale/";
 const repeatabilityRoute = "/research/attractiveness-test-repeatability/";
 const repeatabilityDirectory = repeatabilityRoute.slice(1);
+const fieldGuideRoutes = new Set([
+  "/method/", "/privacy/", "/guides/take-a-test-photo/",
+  "/guides/read-your-score/", "/guides/facial-symmetry/",
+]);
 // Keep the research draft and its files out of production until approved.
 const includeRepeatabilityDraft = !production && !pslOnly;
 const routes = [
@@ -378,6 +382,9 @@ for (const [route, file, title, description] of releaseRoutes) {
     PORTRAIT_CASES: cases,
     STUDIO_BAND: band(samples.studio),
     SIDE_BAND: band(samples.sidelight),
+    SIDE_SYMMETRY: escapeText(samples.sidelight.symmetry),
+    SIDE_SPACING: escapeText(samples.sidelight.spacing),
+    SIDE_PROPORTION: escapeText(samples.sidelight.proportion),
     STUDIO_SYMMETRY: escapeText(samples.studio.symmetry),
     STUDIO_SPACING: escapeText(samples.studio.spacing),
     STUDIO_PROPORTION: escapeText(samples.studio.proportion),
@@ -455,6 +462,8 @@ for (const [route, file, title, description] of releaseRoutes) {
   }
   if (tool)
     head.push('<script type="module" src="/assets/specialty.js"></script>');
+  if (tool || fieldGuideRoutes.has(route))
+    head.push('<link rel="stylesheet" href="/assets/field-guide.css">');
   if (outline)
     head.push('<link rel="stylesheet" href="/assets/face-outline.css">');
   if (outline?.tool)

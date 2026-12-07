@@ -1,51 +1,38 @@
-<main id="main" class="wrap reading">
+<main id="main" class="wrap reading field-guide">
   <a class="back" href="/">Attractiveness test</a>
-  <h1>Your photo <em>stays yours.</em></h1>
-  <p class="lede">
-    Choosing a photo opens it inside your browser. Face Scorecard computes the
-    score on your device.
-  </p>
-  <h2>What happens to an image</h2>
-  <p>
-    The page reads a working copy in browser memory, finds facial points and
-    computes the observations. Your image, face coordinates, score and filename
-    stay in that page. We do not create face profiles or use your photos to
-    train a model.
-  </p>
-  <h2>Using your camera</h2>
-  <p>
-    The camera opens when you choose Use camera and grant permission. Face
-    Scorecard takes a single frame when you press Take photo and test. The live
-    stream closes when you close the camera window, submit the frame or leave
-    the page.
-  </p>
-  <h2>Clearing a result</h2>
-  <p>
-    The page keeps up to two results in memory for comparison. Choose
-    <strong>Clear results</strong>, reload, or close the page to discard both
-    scorecards. Face Scorecard does not put images or results in local storage,
-    cookies or a server database. Your original file stays on your device.
-  </p>
-  <h2>What the site downloads</h2>
-  <p>
-    Your browser requests the page, fonts and sample pictures from this site. On
-    your first test it also downloads the detection software and model files. As
-    with other websites, the hosting provider can receive routine request data
-    such as an IP address. The downloaded models do their work locally.
-  </p>
-  <h2>Testing without a personal photo</h2>
-  <p>
-    Use the built-in sample for the same scoring experience. If you choose your
-    own image, use one you own or have permission to use. This version has no ad
-    scripts or external analytics tags.
-  </p>
-  <p><a class="text-link" href="/#upload">Try a sample on the homepage</a></p>
-  <h2>Contact Face Scorecard</h2>
-  <p>
-    For a site issue or a question about this tool,
-    <a href="https://github.com/franklinjobs617-jpg/attractiveness-test/issues"
-      >contact the project on GitHub</a
-    >. Reports there are public, so please leave out your photo and personal
-    details.
-  </p>
+  <header class="field-intro">
+    <h1>Your photo <em>stays yours.</em></h1>
+    <p class="lede">Face Scorecard opens and measures photos inside your browser. While you work, the image and result stay in that page’s memory.</p>
+    <ul class="field-card-grid">
+      <li><h3>Choose a photo</h3><p>The browser reads a local working copy. Your saved file stays on your device.</p></li>
+      <li><h3>Use the camera</h3><p>The camera starts after you choose it and grant permission. Analysis uses the frame you capture.</p></li>
+      <li><h3>Clear your result</h3><p>Use Clear results or Clear photo. Reloading or closing the page discards the in-page result.</p></li>
+    </ul>
+  </header>
+  <section aria-labelledby="privacy-data">
+    <h2 id="privacy-data">What each step keeps</h2>
+    <table class="field-table">
+      <thead><tr><th scope="col">What you do</th><th scope="col">Where the data goes</th><th scope="col">What you can clear</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Run the main photo test</th><td>Up to two images and results in the page for comparison. No photos, file names, landmarks or results are sent for scoring.</td><td>Clear results, reload, or close the page.</td></tr>
+        <tr><th scope="row">Use a free tool</th><td>The current photo and result are handled in the browser. Opening another tool starts a fresh page.</td><td>Clear photo, reload, or close the page.</td></tr>
+        <tr><th scope="row">Download from Photo Mirror</th><td>A browser-created PNG goes to your device’s download location.</td><td>Delete the downloaded copy from your device separately.</td></tr>
+      </tbody>
+    </table>
+    <p>Face Scorecard does not store images or results in cookies, local storage or a server database, or use them to train a model.</p>
+  </section>
+  <section aria-labelledby="privacy-network">
+    <h2 id="privacy-network">Site requests and camera permission</h2>
+    <dl class="field-faq">
+      <dt>What does the browser download?</dt><dd>The page, fonts and sample images come from this site. A face measurement also loads the runtime and model files. The hosting provider may receive routine request data such as an IP address.</dd>
+      <dt>What gets tracked in this version?</dt><dd>This version has no ad scripts or external analytics tags. The page can record operation events in memory, such as completion, time taken or why a test failed. They contain no image, file name, face coordinates or score.</dd>
+      <dt>How do I stop the camera?</dt><dd>Close the camera window or finish capturing a frame. The live stream stops when that view closes or you leave the page. Manage the permission later in your browser’s site settings.</dd>
+    </dl>
+  </section>
+  <section aria-labelledby="privacy-contact">
+    <h2 id="privacy-contact">Try without a personal photo</h2>
+    <p>Select a built-in portrait on the homepage to run the same scoring workflow. If you choose your own image, use one you own or have permission to use.</p>
+    <p>For a site issue or a question, use the <a href="https://github.com/franklinjobs617-jpg/attractiveness-test/issues">project issue tracker</a>. Keep photos and personal details out of public reports.</p>
+    <a class="button primary" href="/#upload">Try a sample</a>
+  </section>
 </main>

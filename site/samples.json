@@ -25,6 +25,7 @@
   "sidelight": {
     "low": 7.5,
     "high": 8.5,
+    "symmetry": "2%",
     "spacing": "1.60×",
     "proportion": "29%"
   },

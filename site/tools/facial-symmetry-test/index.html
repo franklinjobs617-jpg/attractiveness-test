@@ -1,35 +1,28 @@
 <main id="main" class="wrap specialty-page">
   <a class="back" href="/#tools">All face tools</a>
   <h1>Facial Symmetry Test</h1>
-  <p class="lede">
-    See which paired features line up across your facial centerline. The result
-    includes a clear overlay and the average offset for this photo.
-  </p>
+  <p class="lede">See a centerline and seven pairs of landmarks on a front-facing portrait. The result gives the average left–right difference as a percentage of eye-to-eye distance.</p>
   {{SPECIALTY_TOOL}}
-  <div class="specialty-notes">
-    <section>
-      <h2>Read the overlay</h2>
-      <p>
-        The portrait is leveled along the eye line. The tool fits a vertical
-        axis through the central features, then compares seven pairs around it
-        across the brows, nose, mouth and jaw. Click the reading to show or hide
-        the lines while inspecting the same photo.
-      </p>
-      <p>
-        In the studio sample, the average mismatch is
-        <strong>{{STUDIO_SYMMETRY}}</strong> of the eye-to-eye distance. Small
-        differences can come from expression, lighting or the camera angle.
-        <a href="/guides/facial-symmetry/">Read the evidence guide</a>
-      </p>
-    </section>
-    <section>
-      <h2>Check whether it repeats</h2>
-      <p>
-        Take two relaxed front-facing photos at the same distance. If the image
-        has a strong shadow, retake in even light first. Use the overall
-        scorecard to compare the two reads side by side.
-        <a href="/#upload">Open the attractiveness test</a>
-      </p>
-    </section>
-  </div>
+  <section class="field-section field-split" aria-labelledby="sym-example">
+    <div>
+      <h2 id="sym-example">What a {{STUDIO_SYMMETRY}} reading looks like</h2>
+      <p>In Sofia’s sample, the average gap after reflecting the paired landmarks is about {{STUDIO_SYMMETRY}} of the distance between her eyes. Select <strong>Photo only</strong> to inspect the same crop without the lines.</p>
+      <p>Look at the brows, nose, mouth and jaw. The tool levels the photo using the eye line and measures against a centerline fitted to the photo.</p>
+      <a class="text-link" href="/guides/facial-symmetry/">Learn how to read the centerline</a>
+    </div>
+    <figure class="field-figure">
+      <img src="/assets/studio-measured.webp" width="720" height="900" loading="lazy" alt="Sofia’s generated sample portrait with centerline and horizontal landmark guides">
+      <figcaption>Original synthetic sample. The running tool shows the individual paired landmarks used for your photo.</figcaption>
+    </figure>
+  </section>
+  <section class="field-section" aria-labelledby="sym-retake">
+    <h2 id="sym-retake">Check whether the reading repeats</h2>
+    <dl class="field-faq">
+      <dt>Which photo should I trust for a comparison?</dt><dd>Start with the photo in even light and a straight-on pose. Keep distance and expression the same across a retake.</dd>
+      <dt>How do I read the two crop values?</dt><dd>Both come from one image. Look for how much the change in framing moves the reading, then compare a second photo if needed.</dd>
+      <dt>Why did the tool return no overlay?</dt><dd>Use one clear face with the eyes, mouth and chin fully visible. Choose another photo directly from the tool.</dd>
+      <dt>Is the percentage a ranking?</dt><dd>It is a measurement of paired landmarks in your photo, expressed relative to the eye-to-eye distance.</dd>
+    </dl>
+    <div class="field-links"><a href="/#upload">Compare two test photos</a><a href="/guides/take-a-test-photo/">Fix a photo-quality issue</a></div>
+  </section>
 </main>

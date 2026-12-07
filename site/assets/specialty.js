@@ -11,11 +11,18 @@ const sample = byId("specialty-sample");
 const status = byId("specialty-status");
 const output = byId("specialty-output");
 const result = byId("specialty-result");
+const caption = byId("specialty-caption");
 const quality = byId("specialty-quality");
 const views = byId("specialty-views");
 const mode = root.dataset.tool;
 let generation = 0;
 let queue = Promise.resolve();
+
+const toolId = { symmetry: "facial_symmetry_test", ratios: "facial_ratio_calculator", mirror: "photo_mirror" }[mode];
+function track(event, detail = {}) {
+  window.dataLayer ??= [];
+  window.dataLayer.push({ event, tool_id: toolId, ...detail });
+}
 
 function notice(message, error = false) {
   status.textContent = message;
@@ -44,7 +51,52 @@ function draw(canvas, assessment, metric, flipped, label) {
   }
 }
 
-function display(canvas, assessment, kind) {
+function downloadableView(canvas, flipped, active) {
+  const button = document.createElement("button");
+  button.className = "button secondary";
+  button.type = "button";
+  button.textContent = "Download this view as PNG";
+  const dimensions = document.createElement("small");
+  dimensions.textContent = `${canvas.width} × ${canvas.height} px · Preview size`;
+  const row = document.createElement("div");
+  row.className = "specialty-download";
+  const feedback = document.createElement("small");
+  feedback.setAttribute("role", "status");
+  feedback.hidden = true;
+  row.append(button, dimensions, feedback);
+  button.addEventListener("click", () => {
+    feedback.hidden = true;
+    const copy = document.createElement("canvas");
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const ctx = copy.getContext("2d");
+    if (flipped()) ctx.setTransform(-1, 0, 0, 1, copy.width, 0);
+    ctx.drawImage(canvas, 0, 0);
+    const name = flipped() ? "photo-mirror-flipped.png" : "photo-mirror-as-saved.png";
+    button.disabled = true;
+    copy.toBlob((blob) => {
+      if (active !== generation) return;
+      button.disabled = false;
+      if (!blob) {
+        feedback.textContent = "The PNG could not be created. Try downloading again.";
+        feedback.hidden = false;
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      row.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      track("photo_download", { output_format: "png" });
+    }, "image/png");
+  });
+  return row;
+}
+
+function display(canvas, assessment, kind, active) {
   const label = kind === "sample" ? "Sample photo" : "Your photo";
   const options = assessment
     ? assessment.metrics
@@ -80,6 +132,10 @@ function display(canvas, assessment, kind) {
     : "";
   quality.hidden = !assessment;
   const detail = document.createElement("p");
+  const crops = document.createElement("p");
+  crops.className = "specialty-crops";
+  crops.setAttribute("aria-live", "polite");
+  let selected = 0;
   const buttons = options.map((item, i) => {
     const button = document.createElement("button");
     button.type = "button";
@@ -88,10 +144,17 @@ function display(canvas, assessment, kind) {
     return button;
   });
   function activate(index) {
+    selected = index;
     buttons.forEach((button, i) =>
       button.setAttribute("aria-pressed", String(index === i)),
     );
     detail.textContent = options[index].description;
+    const metric = options[index].metric;
+    crops.hidden = !metric;
+    crops.textContent = metric
+      ? `First crop ${describeValue(metric.id, metric.value)} · Second crop ${describeValue(metric.id, metric.alternateValue)}`
+      : "";
+    caption.textContent = `${label} · ${options[index].title}`;
     draw(
       canvas,
       assessment,
@@ -103,14 +166,28 @@ function display(canvas, assessment, kind) {
   const group = document.createElement("div");
   group.className = "specialty-choices";
   group.append(...buttons);
-  views.replaceChildren(group, detail);
+  views.replaceChildren(group, detail, crops);
+  if (mode === "mirror") views.append(downloadableView(canvas, () => selected === 1, active));
   activate(0);
   output.hidden = false;
   result.focus({ preventScroll: true });
+  preview.scrollIntoView({ block: "nearest" });
+}
+
+function clearView() {
+  preview.replaceChildren(originalExample);
+  caption.textContent = "Sofia · Built-in sample portrait";
+  views.replaceChildren();
+  quality.textContent = "";
+  output.hidden = true;
 }
 
 function run(read, kind) {
   const active = ++generation;
+  const start = performance.now();
+  const eventPrefix = kind === "sample" ? "sample" : "test";
+  track(eventPrefix + "_start");
+  clearView();
   root.setAttribute("aria-busy", "true");
   notice(
     mode === "mirror"
@@ -126,8 +203,9 @@ function run(read, kind) {
         if (active !== generation) return;
         const assessment = mode === "mirror" ? null : await analyze(image);
         if (active !== generation) return;
-        display(image, assessment, kind);
+        display(image, assessment, kind, active);
         notice("Result ready.");
+        track(eventPrefix + "_complete", { duration_ms: Math.round(performance.now() - start) });
       } catch (error) {
         if (active !== generation) return;
         notice(
@@ -137,6 +215,7 @@ function run(read, kind) {
           true,
         );
         status.focus();
+        track(eventPrefix + "_error", { reason: error instanceof PhotoIssue ? error.code : "engine" });
       } finally {
         if (active === generation) root.removeAttribute("aria-busy");
       }
@@ -146,6 +225,14 @@ file.addEventListener("change", () => {
   const image = file.files[0];
   file.value = "";
   if (image) run(() => image, "photo");
+});
+const drop = byId("specialty-drop");
+drop.addEventListener("dragover", (event) => event.preventDefault());
+drop.addEventListener("drop", (event) => {
+  event.preventDefault();
+  const files = event.dataTransfer.files;
+  if (files.length === 1) run(() => files[0], "photo");
+  else if (files.length > 1) notice("Choose one image at a time.", true);
 });
 sample.addEventListener("click", () =>
   run(async () => {
@@ -157,10 +244,7 @@ sample.addEventListener("click", () =>
 byId("specialty-clear").addEventListener("click", () => {
   generation++;
   root.removeAttribute("aria-busy");
-  preview.replaceChildren(originalExample);
-  views.replaceChildren();
-  quality.textContent = "";
-  output.hidden = true;
+  clearView();
   notice("Photo cleared.");
   file.focus();
 });

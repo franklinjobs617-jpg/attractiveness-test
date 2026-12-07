@@ -52,3 +52,36 @@
   .psl-measurements { grid-template-columns: minmax(0, 1fr); }
   .psl-band-links { margin-top: 0.48rem; }
 }
+
+.psl-context h3 { margin: 1rem 0 0.36rem; }
+.psl-context { padding-bottom: 0; }
+.psl-category-grid, .psl-conversion-example dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-block: 0.75rem 0.95rem;
+}
+.psl-category-grid > div, .psl-conversion-example dl > div {
+  background: #f5f7eb;
+  border: 1px solid #cbd3bd;
+  border-radius: 6px;
+  padding: 0.65rem 0.85rem;
+}
+.psl-category-grid dt, .psl-conversion-example dt { font-weight: 700; }
+.psl-category-grid dd, .psl-conversion-example dd { margin: 0.25rem 0 0; }
+.psl-band-note, .psl-reading-sources { margin-top: 0.8rem; max-width: 72ch; }
+.psl-conversion-example, .psl-limit-panel {
+  background: #fbfcf4;
+  border: 1px solid #cbd3bd;
+  border-radius: 9px;
+  padding: clamp(0.85rem, 3vw, 1.5rem);
+}
+.psl-conversion-example dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.psl-limit-panel { border-left: 4px solid #627c54; background: #ebf0df; }
+.psl-limit-panel ul { margin: 0.5rem 0 0; padding-left: 1.25rem; }
+.psl-limit-panel li + li { margin-top: 0.65rem; }
+.psl-limits { padding-block: 0; }
+@media (max-width: 500px) {
+  .psl-category-grid { grid-template-columns: minmax(0, 1fr); }
+  .psl-conversion-example dl > div { padding: 0.5rem 0.4rem; }
+}

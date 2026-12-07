@@ -5,6 +5,12 @@ export const shapeNames = {
   heart: "Heart", diamond: "Diamond",
 };
 
+export const outlineDemos = {
+  studio: { name: "Sofia", jaw: "", cue: "Photo only" },
+  kai: { name: "Kai", jaw: "angled", cue: "Defined jaw corners" },
+  maya: { name: "Maya", jaw: "rounded", cue: "Rounded jaw curve" },
+};
+
 const shapeProfiles = {
   // Brow-to-chin length, upper width, jaw width, chin span. Each is divided by cheek span.
   oval: [1.05, 1.07, 0.73, 0.33],
@@ -53,6 +59,15 @@ export function rankOutline(values, forehead, jaw) {
     return { key, distance };
   });
   return options.sort((a, b) => a.distance - b.distance);
+}
+
+export function matchOutline(first, second, forehead, jaw) {
+  const [firstMatch, runnerUp] = rankOutline(first, forehead, jaw);
+  const [secondMatch] = rankOutline(second, forehead, jaw);
+  const alternative = firstMatch.key !== secondMatch.key
+    ? secondMatch.key
+    : runnerUp.distance - firstMatch.distance <= 0.45 ? runnerUp.key : null;
+  return { primary: firstMatch.key, alternative };
 }
 
 export const pslBands = [

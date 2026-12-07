@@ -1,0 +1,173 @@
+.site-masthead {
+  position: relative;
+  z-index: 4;
+  background: #fcfbf6;
+  border-color: #e3e1d1;
+}
+.site-masthead .nav-inner { gap: 1.2rem; }
+.site-masthead .wide-nav {
+  align-items: center;
+  gap: 0.35rem;
+}
+.site-masthead .wide-nav > a,
+.site-masthead .site-group > summary {
+  padding: 0.64rem 0.82rem;
+}
+.site-group { position: relative; }
+.site-group > summary,
+.site-masthead .nav-menu > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 660;
+  color: #343a31;
+  border-radius: 6px;
+}
+.site-group > summary::-webkit-details-marker { display: none; }
+.site-group > summary::after {
+  content: "";
+  width: 0.35rem;
+  height: 0.35rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-0.13rem) rotate(45deg);
+}
+.site-group[open] > summary::after { transform: translateY(0.08rem) rotate(225deg); }
+.site-group[open] > summary,
+.site-group > summary:hover,
+.site-group:has([aria-current="page"]) > summary {
+  background: #eeeee3;
+  color: #1f3824;
+}
+.site-group-panel,
+.site-masthead .nav-menu nav {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.66rem;
+  background: #fffef8;
+  border: 1px solid #d9ddcc;
+  border-radius: 10px;
+  box-shadow: 0 13px 32px #27362322;
+}
+.site-group-panel {
+  top: calc(100% + 0.37rem);
+  left: 0;
+  width: 245px;
+}
+.site-group-panel a,
+.mobile-nav-group a {
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  padding: 0.32rem 0.52rem;
+  border-radius: 5px;
+}
+.site-group-panel a:hover,
+.mobile-nav-group a:hover,
+.site-group-panel a[aria-current],
+.mobile-nav-group a[aria-current] {
+  background: #eef1e1;
+  color: #253b24;
+}
+.site-masthead :is(.wide-nav, .nav-menu) a.site-nav-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.45rem 0.82rem;
+  margin-left: 0.3rem;
+  border: 1px solid #2e4530;
+  border-radius: 6px;
+  background: #2e4530;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 690;
+}
+.site-masthead :is(.wide-nav, .nav-menu) a.site-nav-action:hover { background: #405b3d; }
+.site-masthead .nav-menu nav {
+  top: calc(100% + 0.25rem);
+  width: min(330px, calc(100vw - 36px));
+  max-height: min(70vh, 565px);
+  max-height: min(70dvh, 565px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mobile-nav-group {
+  display: grid;
+  gap: 0.1rem;
+}
+.mobile-nav-group + .mobile-nav-group {
+  border-top: 1px solid #dde0d2;
+  padding-top: 0.47rem;
+}
+.mobile-nav-group > strong {
+  color: #4b5446;
+  padding-left: 0.52rem;
+  font-size: 0.83rem;
+}
+.site-masthead .nav-menu a.site-nav-action {
+  margin-left: 0;
+  margin-bottom: 0.3rem;
+}
+.site-footer.site-directory {
+  background: #202920;
+  color: #f6f4e9;
+}
+.directory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2.6rem);
+  padding-block: clamp(1.8rem, 4.5vw, 3.55rem);
+}
+.directory-intro .brand { color: #faf9f0; }
+.directory-intro p {
+  color: #dcdfd0;
+  font-size: 0.94rem;
+  margin-top: 0.78rem;
+  max-width: 30ch;
+}
+.directory-grid nav {
+  display: grid;
+  align-content: start;
+  gap: 0.28rem;
+}
+.directory-grid nav strong {
+  margin: 0.18rem 0 0.5rem;
+  font-size: 0.95rem;
+  color: #f6f4e9;
+}
+.directory-grid nav a {
+  display: flex;
+  align-items: center;
+  min-height: 29px;
+  color: #dfe3d5;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.directory-grid nav a:hover,
+.directory-grid nav [aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  color: #f6facd;
+}
+.site-footer a:focus-visible,
+.site-masthead :is(a, summary):focus-visible {
+  outline: 2px solid #9ba83b;
+  outline-offset: 3px;
+}
+.site-directory .standalone-footer-links {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+@media (max-width: 790px) {
+  .site-masthead .wide-nav { display: none; }
+  .site-masthead .nav-menu { display: block; }
+  .directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .directory-intro { grid-column: 1 / -1; }
+  .directory-grid nav a { min-height: 36px; }
+}

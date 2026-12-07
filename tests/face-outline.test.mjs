@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lookupPsl, measureOutline, pslEstimate, rankOutline } from "../site/assets/face-outline.js";
+import { lookupPsl, matchOutline, measureOutline, outlineDemos, pslEstimate, rankOutline } from "../site/assets/face-outline.js";
 
 test("PSL lookup accepts endpoints and places exact band boundaries correctly", () => {
   assert.equal(lookupPsl(1)?.min, 1);
@@ -34,4 +34,13 @@ test("widths are normalized using physical image dimensions", () => {
   const result = measureOutline(points, 500, 800);
   assert.ok(Math.abs(result.values[0] - 1.2) < 1e-9);
   assert.equal(result.lines.length, 4);
+});
+
+test("guided examples preserve the photo-only result and can show a different outline", () => {
+  const kai = [1.03, 1.07, 0.73, 0.34];
+  const maya = [1.03, 1.07, 0.71, 0.33];
+  assert.deepEqual(matchOutline(kai, kai), { primary: "oval", alternative: null });
+  assert.deepEqual(matchOutline(kai, kai, "", outlineDemos.kai.jaw), { primary: "square", alternative: "oval" });
+  assert.equal(matchOutline(maya, maya, "", outlineDemos.maya.jaw).primary, "round");
+  assert.equal(matchOutline(maya, maya).primary, "oval");
 });

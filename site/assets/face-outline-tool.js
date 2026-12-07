@@ -2,7 +2,7 @@ import { readPhoto, analyze } from "./analysis.js";
 import { PhotoIssue } from "./scoring.js";
 import { portrait } from "./portrait.js";
 import { setupCamera } from "./camera.js";
-import { lookupPsl, measureOutline, pslEstimate, rankOutline, shapeNames } from "./face-outline.js";
+import { lookupPsl, matchOutline, measureOutline, outlineDemos, pslEstimate, shapeNames } from "./face-outline.js";
 
 const id = (value) => document.getElementById(value);
 const studio = id("outline-studio");
@@ -17,6 +17,9 @@ const status = id("outline-status");
 const readings = id("outline-readings");
 const controls = id("outline-controls");
 const guide = id("outline-guide");
+const otherGuide = id("outline-other-guide");
+const evidence = id("outline-evidence");
+const sampleButtons = [...studio.querySelectorAll("[data-outline-sample]")];
 let generation = 0;
 let work = Promise.resolve();
 
@@ -54,7 +57,11 @@ function outlineChoice(question, choices) {
   return { field, select };
 }
 
-function shapeResult(first, second) {
+function labelMatch({ primary, alternative }) {
+  return shapeNames[primary] + (alternative ? " or " + shapeNames[alternative] : "");
+}
+
+function shapeResult(first, second, demo) {
   const forehead = outlineChoice("How wide is your forehead compared with your cheekbones?", [
     ["", "Skip this step"],
     ["wide", "My forehead looks wider"],
@@ -72,33 +79,31 @@ function shapeResult(first, second) {
   const hint = document.createElement("p");
   reveal.textContent = "Refine the match using your outline";
   hint.textContent = "Check the portrait and choose only the features you can see clearly.";
+  jaw.select.value = demo?.jaw ?? "";
+  correction.open = Boolean(demo?.jaw);
   correction.append(reveal, hint, forehead.field, jaw.field);
   controls.replaceChildren(correction);
   const meaning = id("outline-meaning");
+  const automatic = matchOutline(first.values, second.values);
 
   function update() {
-    const ranked = rankOutline(first.values, forehead.select.value, jaw.select.value);
-    const widerCrop = rankOutline(second.values, forehead.select.value, jaw.select.value);
-    const [a, b] = ranked;
-    const secondary = a.key !== widerCrop[0].key ? widerCrop[0] : b;
-    const close = a.key !== widerCrop[0].key || b.distance - a.distance <= 0.45;
-    title.textContent = close
-      ? shapeNames[a.key] + " or " + shapeNames[secondary.key]
-      : "Closest shape: " + shapeNames[a.key];
-    meaning.textContent = close
-      ? "These outlines are close. Compare the jaw and forehead cues in the guide before settling on a label."
-      : "Use this visible-outline match to choose styles to discuss with a stylist.";
-    if (forehead.select.value || jaw.select.value)
-      meaning.textContent += " This match includes your outline choices.";
-    guide.href = "/guides/hairstyles-for-your-face-shape/#" + a.key;
-    guide.textContent = close ? "See styles for " + shapeNames[a.key].toLowerCase() : "See " + shapeNames[a.key].toLowerCase() + " hairstyle ideas";
-    const other = controls.querySelector("a");
-    if (other) other.remove();
-    if (close) {
-      const link = document.createElement("a");
-      link.href = "/guides/hairstyles-for-your-face-shape/#" + secondary.key;
-      link.textContent = "Compare " + shapeNames[secondary.key].toLowerCase() + " hairstyle ideas";
-      controls.append(link);
+    const refined = Boolean(forehead.select.value || jaw.select.value);
+    const preset = demo?.jaw && !forehead.select.value && jaw.select.value === demo.jaw;
+    const match = refined ? matchOutline(first.values, second.values, forehead.select.value, jaw.select.value) : automatic;
+    title.textContent = (refined ? "Refined match: " : "Photo match: ") + labelMatch(match);
+    evidence.hidden = !refined;
+    evidence.textContent = "Photo-only match: " + labelMatch(automatic) +
+      (preset ? " · Guide cue: " + demo.cue : "");
+    meaning.textContent = match.alternative
+      ? "Both shapes are plausible. Compare the two haircut sections and use the shape you see in the mirror."
+      : "Use this outline as a starting point when choosing a haircut.";
+    const guidePath = "/guides/hairstyles-for-your-face-shape/#";
+    guide.href = guidePath + match.primary;
+    guide.textContent = shapeNames[match.primary] + " haircut ideas";
+    otherGuide.hidden = !match.alternative;
+    if (match.alternative) {
+      otherGuide.href = guidePath + match.alternative;
+      otherGuide.textContent = "Compare " + shapeNames[match.alternative].toLowerCase() + " styles";
     }
   }
 
@@ -142,14 +147,20 @@ function reset() {
   readings.replaceChildren();
   controls.replaceChildren();
   guide.hidden = true;
+  otherGuide.hidden = true;
+  evidence.hidden = true;
+  evidence.textContent = "";
+  for (const button of sampleButtons) button.setAttribute("aria-pressed", "false");
   for (const idValue of ["outline-result", "outline-meaning", "outline-quality", "outline-source"])
     id(idValue).textContent = "";
 }
 
-function run(load, sample) {
+function run(load, sampleButton) {
   const current = ++generation;
   const start = performance.now();
   reset();
+  const sample = sampleButton && outlineDemos[sampleButton.dataset.outlineSample];
+  sampleButton?.setAttribute("aria-pressed", "true");
   studio.setAttribute("aria-busy", "true");
   status.textContent = "Checking the photo and measuring on this device…";
   track(sample ? "sample_start" : "test_start");
@@ -165,14 +176,14 @@ function run(load, sample) {
         throw new PhotoIssue("retake", quality.label + ". " + quality.text);
       const first = measureOutline(assessment.landmarks, image.width, image.height);
       const second = measureOutline(assessment.alternateLandmarks, image.width, image.height);
-      const source = sample ? "Demo · " + sample : "Your photo";
+      const source = sample ? "Demo · " + sample.name : "Your photo";
       id("outline-source").textContent = source;
       id("outline-quality").textContent = quality.label;
       showOutline(image, assessment, first, source);
-      if (tool === "face_shape_detector") shapeResult(first, second);
+      if (tool === "face_shape_detector") shapeResult(first, second, sample);
       else photoPsl(assessment, first, second);
       output.hidden = false;
-      status.textContent = "Result ready.";
+      status.textContent = title.textContent + ".";
       title.focus({ preventScroll: true });
       title.scrollIntoView({ block: "nearest" });
       track(sample ? "sample_complete" : "test_complete", { duration_ms: Math.round(performance.now() - start) });
@@ -194,12 +205,16 @@ file.addEventListener("change", () => {
   file.value = "";
   if (chosen) run(() => chosen);
 });
-for (const button of studio.querySelectorAll("[data-outline-sample]"))
+for (const button of sampleButtons)
   button.addEventListener("click", () => run(async () => {
     const response = await fetch("/assets/" + button.dataset.outlineSample + ".webp");
     if (!response.ok) throw new Error("Sample unavailable");
     return response.blob();
-  }, button.textContent.trim()));
+  }, button));
+if (tool === "face_shape_detector") {
+  const demo = new URLSearchParams(window.location.search).get("demo");
+  sampleButtons.find((button) => button.dataset.outlineSample === demo)?.click();
+}
 const drop = id("outline-drop");
 for (const eventName of ["dragover", "drop"])
   drop.addEventListener(eventName, (event) => event.preventDefault());
@@ -223,11 +238,13 @@ setupCamera((photo) => run(() => photo), null, () => file.click());
 
 const form = id("psl-lookup");
 if (form) {
+  const field = id("psl-number");
+  const result = id("psl-lookup-result");
+  field.addEventListener("input", () => { result.textContent = ""; });
+  field.addEventListener("invalid", () => { result.textContent = "Enter a score from 1 to 8, with up to one decimal place."; });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const field = id("psl-number");
     const band = lookupPsl(field.valueAsNumber);
-    const result = id("psl-lookup-result");
     if (!band) {
       result.textContent = "Enter a score from 1 to 8.";
       field.focus();

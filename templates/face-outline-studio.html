@@ -12,12 +12,8 @@
       </div>
       <p class="outline-terms">Free · No account · Photo stays on this device</p>
       <div class="outline-samples" aria-label="Demo portraits">
-        <p>Try a demo portrait</p>
-        <div>
-          <button type="button" data-outline-sample="studio"><img src="/assets/studio.webp" width="50" height="58" alt="">Sofia</button>
-          <button type="button" data-outline-sample="kai"><img src="/assets/kai.webp" width="50" height="58" alt="">Kai</button>
-          <button type="button" data-outline-sample="maya"><img src="/assets/maya.webp" width="50" height="58" alt="">Maya</button>
-        </div>
+        <p>{{OUTLINE_SAMPLE_HEADING}}</p>
+        <div>{{OUTLINE_SAMPLE_CHOICES}}</div>{{OUTLINE_SAMPLE_TIP}}
       </div>
       <p id="outline-status" role="status" tabindex="-1"></p>
       <noscript><p>Turn on JavaScript to read photos on your device. You can still read the examples and method below.</p></noscript>
@@ -31,12 +27,14 @@
         <p id="outline-source"></p>
         <h2 id="outline-result" tabindex="-1"></h2>
         <p id="outline-meaning"></p>
+        <p id="outline-evidence" hidden></p>
         <p id="outline-quality"></p>
       </div>
       <div id="outline-controls"></div>
       <dl class="outline-readings" id="outline-readings"></dl>
       <div class="outline-result-actions">
         <a id="outline-guide" class="button secondary" hidden></a>
+        <a id="outline-other-guide" class="text-link" hidden></a>
         <button type="button" class="text-button" id="outline-again">Choose another photo</button>
         <button type="button" class="text-button" id="outline-clear">Clear photo</button>
       </div>

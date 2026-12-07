@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { pslBands } from "../site/assets/face-outline.js";
+import { outlineDemos, pslBands } from "../site/assets/face-outline.js";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dir = (path) => join(root, path);
 const read = (path) => readFile(dir(path), "utf8");
@@ -218,13 +218,48 @@ await mkdir(dist, { recursive: true });
 await cp(dir("site/assets"), join(dist, "assets"), { recursive: true });
 const header = await read("templates/header.html"),
   footer = await read("templates/footer.html");
+const toolLinks = [
+  ["/", "Attractiveness Test"],
+  ["/tools/face-shape-detector/", "Face Shape Detector"],
+  [pslPath, "PSL Scale"],
+  ["/tools/facial-symmetry-test/", "Facial Symmetry Test"],
+  ["/tools/facial-ratio-calculator/", "Facial Ratio Calculator"],
+  ["/tools/photo-mirror/", "Photo Mirror"],
+];
+const guideLinks = [
+  ["/guides/hairstyles-for-your-face-shape/", "Hairstyles by face shape"],
+  ["/guides/take-a-test-photo/", "How to take a test photo"],
+  ["/guides/read-your-score/", "How to read a score range"],
+  ["/guides/facial-symmetry/", "What facial symmetry measures"],
+  ["/blog/what-an-attractiveness-test-measures/", "Attractiveness test research"],
+];
+const methodLinks = [
+  ["/#how-it-works", "How the test works"],
+  ["/#report-preview", "Sample report"],
+  ["/#examples", "Sample results"],
+  ["/method/", "Scoring method"],
+  ["/privacy/", "Photo privacy"],
+];
+const pslLinks = [
+  [pslPath + "#look-up", "Look up a score"],
+  [pslPath + "#outline-studio", "Estimate from a photo"],
+  [pslPath + "#psl-chart", "Score bands"],
+  [pslPath + "#psl-formula", "Scoring method"],
+  [pslPath + "#psl-faq-title", "Photo privacy and FAQ"],
+];
 for (const [route, file, title, description] of releaseRoutes) {
   let content = await read("site/" + file);
   const outline = outlinePages[route];
+  const guided = outline?.tool === "face_shape_detector";
   if (outline?.tool)
     content = content.replace("{{OUTLINE_STUDIO}}", outlineTemplate
       .replace("{{OUTLINE_MODE}}", outline.tool)
-      .replace("{{OUTLINE_ACTION}}", outline.action));
+      .replace("{{OUTLINE_ACTION}}", outline.action)
+      .replace("{{OUTLINE_SAMPLE_HEADING}}", guided ? "Try a guided demo" : "Try a demo portrait")
+      .replace("{{OUTLINE_SAMPLE_TIP}}", guided ? '<p class="outline-sample-tip">Two demos include visible jaw cues from the guide. The result shows the photo-only match separately.</p>' : "")
+      .replace("{{OUTLINE_SAMPLE_CHOICES}}", Object.entries(outlineDemos).map(([image, { name, cue }]) =>
+        `<button type="button" data-outline-sample="${image}" aria-pressed="false"><img src="/assets/${image}.webp" width="50" height="58" alt=""><span>${name}${guided ? `<small>${cue}</small>` : ""}</span></button>`,
+      ).join("")));
   if (pslOnly && route === "/404")
     content = `<main id="main" class="wrap reading"><h1>Page not found</h1><p><a href="${pslPath}">Open the PSL Scale</a></p></main>`;
   const home = route === "/";
@@ -241,28 +276,20 @@ for (const [route, file, title, description] of releaseRoutes) {
         .replace("{{SPECIALTY_INPUT}}", escapeText(tool.input)),
     );
   const indexable = production && route !== "/404";
-  const nav = (pslOnly ? [
-    [pslPath + "#look-up", "Look up a score"],
-    [pslPath + "#outline-studio", "Estimate from a photo"],
-    [pslPath + "#psl-chart", "Score bands"],
-  ] : [
-    ["/#tools", "Tools"],
-    ["/#report-preview", "Sample report"],
-    ["/#examples", "Examples"],
-    ["/#guides", "Guides"],
-    ["/method/", "Method"],
-  ])
-    .map(
-      ([url, label]) =>
-        '<a href="' +
-        url +
-        '"' +
-        (url === route ? ' aria-current="page"' : "") +
-        ">" +
-        label +
-        "</a>",
-    )
-    .join("");
+  const link = ([url, label]) =>
+    `<a href="${url}"${url === route ? ' aria-current="page"' : ""}>${label}</a>`;
+  const links = (items) => items.map(link).join("");
+  const panel = (label, items) =>
+    `<details class="site-group" data-site-disclosure><summary>${label}</summary><div class="site-group-panel">${links(items)}</div></details>`;
+  const mobileGroup = (label, items) =>
+    `<div class="mobile-nav-group"><strong>${label}</strong>${links(items)}</div>`;
+  const testEntry = '<a class="site-nav-action" href="/#upload">Test a photo</a>';
+  const desktopNav = pslOnly
+    ? links(pslLinks.slice(0, 3))
+    : panel("Tools", toolLinks) + panel("Guides", guideLinks) + link(methodLinks[1]) + testEntry;
+  const mobileNav = pslOnly ? mobileGroup("PSL Scale", pslLinks) : testEntry +
+    mobileGroup("Photo tools", toolLinks) + mobileGroup("Guides &amp; research", guideLinks) +
+    mobileGroup("How it works", methodLinks);
   const values = {
     FAQ: faqHtml,
     REFERENCE_ROWS: referenceRows,
@@ -296,6 +323,7 @@ for (const [route, file, title, description] of releaseRoutes) {
     '<link rel="stylesheet" href="/assets/site.css">',
     '<link rel="stylesheet" href="/assets/editorial.css">',
     '<link rel="stylesheet" href="/assets/studio.css">',
+    '<link rel="stylesheet" href="/assets/navigation.css">',
     '<script type="module" src="/assets/interaction.js"></script>',
   ];
   if (article)
@@ -387,9 +415,14 @@ for (const [route, file, title, description] of releaseRoutes) {
     path,
     head.join("\n") +
       "</head><body>" +
-      (pslOnly ? header.replace('href="/"', `href="${pslPath}"`) : header).replaceAll("{{NAV}}", nav) +
+      header.replace("{{BRAND_URL}}", pslOnly ? pslPath : "/")
+        .replace("{{WIDE_NAV}}", desktopNav).replace("{{MOBILE_NAV}}", mobileNav) +
       content +
-      (pslOnly ? `<footer class="site-footer"><div class="wrap footer-row"><a href="${pslPath}">Face Scorecard</a><a href="${pslPath}#psl-faq-title">Privacy and how it works</a></div></footer>` : footer) +
+      (pslOnly
+        ? `<footer class="site-footer site-directory"><div class="wrap directory-grid standalone-footer-links"><div class="directory-intro"><a class="brand" href="${pslPath}">Face Scorecard</a><p>Look up a PSL band or estimate a photo score on your device.</p></div><nav aria-label="PSL tools and method"><strong>PSL scale</strong>${links(pslLinks)}</nav></div></footer>`
+        : footer.replace("{{FOOTER_TOOLS}}", links(toolLinks))
+          .replace("{{FOOTER_GUIDES}}", links(guideLinks))
+          .replace("{{FOOTER_METHOD}}", links(methodLinks))) +
       "</body></html>\n",
   );
 }

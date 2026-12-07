@@ -131,6 +131,25 @@
 .outline-samples button:hover {
   background: #e9efd9;
 }
+.outline-samples button[aria-pressed="true"] {
+  background: #e5edce;
+  border-color: #647653;
+}
+.outline-samples button span {
+  text-align: left;
+}
+.outline-samples button small {
+  display: block;
+  color: var(--outline-muted);
+  font-size: 0.73rem;
+  font-weight: 550;
+}
+.outline-samples p.outline-sample-tip {
+  margin-top: 0.55rem;
+  color: var(--outline-muted);
+  font-size: 0.83rem;
+  font-weight: 500;
+}
 .outline-samples img {
   display: block;
   width: 34px;
@@ -181,6 +200,15 @@
 }
 #outline-quality {
   margin-top: 0.4rem;
+}
+#outline-evidence {
+  margin-top: 0.62rem;
+  padding: 0.52rem 0.62rem;
+  border-left: 3px solid #859965;
+  background: #edf1df;
+  color: #344731;
+  font-size: 0.87rem;
+  font-weight: 630;
 }
 .outline-readings {
   display: grid;
@@ -372,6 +400,16 @@ ol.outline-steps {
 }
 .hair-shape figure { margin: 0; max-width: 350px; }
 .hair-shape figcaption { margin-top: 0.37rem; color: var(--outline-muted); font-size: 0.86rem; }
+.hair-shape figcaption a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.48rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--outline-rule);
+  border-radius: 6px;
+  background: #f1f5e7;
+}
 .hair-shape img { aspect-ratio: 5/4; object-fit: cover; object-position: center 34%; }
 .hair-pick { margin-block: 0.45rem; font-weight: 680; }
 .hair-shape dl { margin-block: 0.55rem 0; }

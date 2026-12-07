@@ -26,7 +26,10 @@
         <tr><th scope="row">Lower-face proportion</th><td>{{STUDIO_PROPORTION}}</td><td>{{SIDE_PROPORTION}}</td></tr>
       </tbody>
     </table>
-    <div class="field-note"><h3>Why the shaded photo reads higher</h3><p>The bands overlap and the measurements are close. The original has the clearer photo conditions. The extra half-point at the high end of the shaded image’s range is an effect of the score taking the higher of two crops and rounding outward.</p></div>
+    <div class="field-range-compare" aria-label="Score ranges on an expanded scale from 7.5 to 8.5">
+      {{SCORE_GUIDE_RANGES}}
+    </div>
+    <div class="field-note"><h3>Why the shaded photo has a higher endpoint</h3><p>The bands overlap and the measurements are close. The original has the clearer photo conditions. The extra half-point at the high end of the shaded image’s range is an effect of the score taking the higher of two crops and rounding outward.</p></div>
   </section>
   <section aria-labelledby="range-correct-title">
     <ol class="field-card-grid">
@@ -39,6 +42,8 @@
     <dl class="field-faq">
       <dt>Can I read the two values behind the range?</dt><dd>Yes. Open How this photo got its score range under the measurements. The individual readings have two decimal places. The headline rounds outward to half points.</dd>
       <dt>What does overlap tell me?</dt><dd>Look at the photographs and individual readings before deciding whether a change is meaningful. Distance, pose and expression can move a reading.</dd>
+      <dt>What do the lower and upper endpoints mean?</dt><dd>The lower endpoint is the smaller crop score rounded down to the nearest half point. The higher endpoint is the larger crop score rounded up to the nearest half point. Both come from the same image. A wider band can reflect crop sensitivity or a value landing near a rounding boundary.</dd>
+      <dt>Can I convert this result to PSL or a score from another site?</dt><dd>Each test measures a different set of landmarks or applies different weights. On Face Scorecard the <a href="/tools/psl-scale/">PSL estimate</a> has its own 1–8 calculation and inputs. Read each result with its own method and compare photos within one setup.</dd>
       <dt>Does the number tell me how other people rate my face?</dt><dd>The number measures how this photo’s geometry fits the tool’s references. It has no population percentile or human rating calibration.</dd>
     </dl>
     <div class="field-links"><a href="/method/">See the formula</a><a href="/blog/what-an-attractiveness-test-measures/#light-test">Open the published sample comparisons</a><a href="/guides/take-a-test-photo/">Fix the setup for your retake</a></div>

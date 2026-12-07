@@ -245,3 +245,25 @@
   .specialty-figure .specialty-preview img { max-height: 191px; }
   .specialty-figure .specialty-preview canvas { max-height: 220px; }
 }
+.field-range-compare {
+  display: grid;
+  gap: .65rem;
+  margin: 1rem 0;
+  padding: .75rem;
+  border: 1px solid var(--field-border);
+  background: #f1f4e8;
+  border-radius: .65rem;
+}
+.field-range-compare > div {
+  display: grid;
+  grid-template-columns: minmax(6.3rem, auto) 1fr auto;
+  align-items: center;
+  gap: .5rem;
+  font-size: .9rem;
+}
+.field-range-track { background: #e1e4d8; border-radius: 1rem; position: relative; height: 12px; }
+.field-range-track i { position: absolute; inset: 0 auto 0 var(--left); width: var(--width); border-radius: inherit; background: #3c674f; }
+.field-range-compare > :nth-child(2) i { background: #89643d; }
+.specialty-workbench[data-tool="mirror"] .specialty-preview {
+  background: repeating-conic-gradient(#e7e1d7 0% 25%,#fbf7ed 0% 50%) 50% / 20px 20px;
+}

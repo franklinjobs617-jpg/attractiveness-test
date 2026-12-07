@@ -1,5 +1,6 @@
 import { readPhoto, analyze } from "./analysis.js";
-import { describeValue, PhotoIssue } from "./scoring.js";
+import { PhotoIssue } from "./scoring.js";
+import { extraPhotoMetrics, formatPhotoMetric } from "./photo-metrics.js";
 import { portrait } from "./portrait.js";
 
 const root = document.getElementById("specialty-tool");
@@ -59,7 +60,7 @@ function downloadableView(canvas, flipped, active) {
   button.type = "button";
   button.textContent = "Download this view as PNG";
   const dimensions = document.createElement("small");
-  dimensions.textContent = `${canvas.width} × ${canvas.height} px · Preview size`;
+  dimensions.textContent = `${canvas.width} × ${canvas.height} px · PNG output`;
   const row = document.createElement("div");
   row.className = "specialty-download";
   const feedback = document.createElement("small");
@@ -99,20 +100,17 @@ function downloadableView(canvas, flipped, active) {
 }
 
 function display(canvas, assessment, kind, active) {
-  const label = kind === "sample" ? "Sample photo" : "Your photo";
+  const label = mode === "mirror" ? (kind === "sample" ? "Sample image" : "Your image") : (kind === "sample" ? "Sample photo" : "Your photo");
   const options = assessment
-    ? assessment.metrics
-        .filter((metric) =>
-          mode === "symmetry"
-            ? metric.id === "symmetry"
-            : metric.id !== "symmetry",
-        )
-        .map((metric) => ({
-          title: metric.label,
-          value: describeValue(metric.id, metric.value),
-          metric,
-          description: metric.text,
-        }))
+    ? [
+        ...assessment.metrics.filter(({ id }) => mode === "symmetry" ? id === "symmetry" : id !== "symmetry"),
+        ...extraPhotoMetrics(mode, assessment, canvas),
+      ].map((metric) => ({
+        title: metric.label,
+        value: formatPhotoMetric(mode, metric),
+        metric,
+        description: metric.text,
+      }))
     : [
         {
           title: "As saved",
@@ -123,7 +121,7 @@ function display(canvas, assessment, kind, active) {
           description: "The same image reversed horizontally.",
         },
       ];
-  if (mode === "symmetry")
+  if (assessment)
     options.push({
       title: "Photo only",
       description: "Inspect the same crop without the measurement lines.",
@@ -154,7 +152,7 @@ function display(canvas, assessment, kind, active) {
     const metric = options[index].metric;
     crops.hidden = !metric;
     crops.textContent = metric
-      ? `First crop ${describeValue(metric.id, metric.value)} · Second crop ${describeValue(metric.id, metric.alternateValue)}`
+      ? `First crop ${formatPhotoMetric(mode, metric)} · Second crop ${formatPhotoMetric(mode, metric, metric.alternateValue)}`
       : "";
     caption.textContent = `${label} · ${options[index].title}`;
     draw(
@@ -170,7 +168,7 @@ function display(canvas, assessment, kind, active) {
   group.append(...buttons);
   views.replaceChildren(group, detail, crops);
   if (mode === "mirror") views.append(downloadableView(canvas, () => selected === 1, active));
-  activate(0);
+  activate(mode === "mirror" ? 1 : 0);
   output.hidden = false;
   proof.hidden = true;
   result.focus({ preventScroll: true });
@@ -203,7 +201,7 @@ function run(read, kind) {
     .then(async () => {
       if (active !== generation) return;
       try {
-        const image = await readPhoto(await read());
+        const image = await readPhoto(await read(), mode === "mirror" ? { preserveImage: true } : undefined);
         if (active !== generation) return;
         const assessment = mode === "mirror" ? null : await analyze(image);
         if (active !== generation) return;
@@ -240,7 +238,7 @@ drop.addEventListener("drop", (event) => {
 });
 sample.addEventListener("click", () =>
   run(async () => {
-    const response = await fetch("/assets/studio.webp");
+    const response = await fetch(mode === "mirror" ? "/assets/results/mirror-example.png" : "/assets/studio.webp");
     if (!response.ok) throw Error("Sample unavailable");
     return response.blob();
   }, "sample"),
@@ -252,3 +250,12 @@ byId("specialty-clear").addEventListener("click", () => {
   notice("Photo cleared.");
   file.focus();
 });
+
+if (mode === "mirror") {
+  window.addEventListener("paste", (event) => {
+    const images = [...(event.clipboardData?.files ?? [])].filter((item) => item.type.startsWith("image/"));
+    if (images.length !== 1) return;
+    event.preventDefault();
+    run(() => images[0], "photo");
+  });
+}

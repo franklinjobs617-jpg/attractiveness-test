@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { formatPslReading, lookupPsl, outlineDemos, pslBands, pslEstimate, pslRules } from "../site/assets/face-outline.js";
 import { comparisons, profiles } from "../site/assets/shape-atlas.js";
+import { compareWithPhi, describeDifference, goldenSample, guideNames, ratioFromGuides } from "../site/assets/golden-ratio.js";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dir = (path) => join(root, path);
 const read = (path) => readFile(dir(path), "utf8");
@@ -17,6 +18,7 @@ const production =
   (!process.env.CF_PAGES_BRANCH || process.env.CF_PAGES_BRANCH === "main");
 const pslOnly = process.env.FACE_SCORECARD_RELEASE === "psl";
 const pslPath = "/tools/psl-scale/";
+const phiPath = "/tools/golden-ratio-face/";
 const repeatabilityRoute = "/research/attractiveness-test-repeatability/";
 const repeatabilityDirectory = repeatabilityRoute.slice(1);
 const fieldGuideRoutes = new Set([
@@ -26,6 +28,8 @@ const fieldGuideRoutes = new Set([
 // Keep the research draft and its files out of production until approved.
 const includeRepeatabilityDraft = !production && !pslOnly;
 const routes = [
+  [phiPath, "tools/golden-ratio-face/index.html", "Golden Ratio Face Calculator | Face Scorecard",
+    "Measure face length and width from a photo or type two dimensions. Adjust the guides and compare your result with the golden ratio, 1.618."],
   [
     "/",
     "index.html",
@@ -47,8 +51,8 @@ const routes = [
   [
     "/guides/facial-symmetry/",
     "guides/facial-symmetry/index.html",
-    "What a Facial Symmetry Reading Means | Face Scorecard",
-    "See how facial symmetry is measured from paired landmarks, what research says and when to retake.",
+    "What Is Facial Symmetry? How to Read the Percentage | Face Scorecard",
+    "Learn what facial symmetry means, how to read the percentage from seven pairs of landmarks, and why a photo can change the result.",
   ],
   [
     "/guides/read-your-score/",
@@ -92,16 +96,16 @@ const specialty = {
     input:
       "Use a front-facing image with both eye corners and the chin visible.",
     description:
-      "Measure eye spacing and lower-face proportions from a front-facing photo, with labeled measurement overlays.",
+      "Measure eye spacing, midface ratio, upper-face width to height and lower-face proportion from a photo. See the landmarks and two crop readings.",
   },
   "photo-mirror": {
     id: "mirror",
-    title: "Photo Mirror",
+    title: "Mirror Image Online",
     action: "Flip a photo horizontally",
     input:
-      "Choose a portrait or try the studio example. Switch between the saved and flipped views.",
+      "Choose, drop or paste a picture. Compare the saved and flipped views before downloading.",
     description:
-      "Flip a portrait horizontally and compare the saved and mirrored views on your device.",
+      "Mirror an image online. Flip it left to right, check the saved orientation, and download a PNG with the original pixel dimensions.",
   },
 };
 for (const [slug, tool] of Object.entries(specialty))
@@ -154,8 +158,8 @@ const sampleEvidence = {
   },
   mirror: {
     result: '<div class="tool-evidence-data tool-evidence-pair"><strong>As saved</strong><strong>Flipped</strong></div>',
-    visual: '<div class="tool-visual-pair"><img src="/assets/studio.webp" width="720" height="900" alt="Sofia’s saved portrait with her hair falling on the left of the photo"><img class="flipped-view" src="/assets/studio.webp" width="720" height="900" alt="The same portrait reversed, with hair falling on the right of the photo"></div>',
-    caption: "Sofia sample · Same crop, opposite orientation",
+    visual: '<div class="tool-visual-pair"><img src="/assets/results/mirror-example.png" width="720" height="490" alt="The saved image with readable FACE SCORE text on the left"><img class="flipped-view" src="/assets/results/mirror-example.png" width="720" height="490" alt="The horizontal mirror with the letters reversed and the text panel on the right"></div>',
+    caption: "Sample image · The lettering and portrait swap sides",
     next: '<a href="#mirror-example">Check which orientation to keep</a>',
   },
 };
@@ -299,6 +303,7 @@ const toolLinks = [
   ["/tools/facial-symmetry-test/", "Facial Symmetry Test"],
   ["/tools/facial-ratio-calculator/", "Facial Ratio Calculator"],
   ["/tools/photo-mirror/", "Photo Mirror"],
+  [phiPath, "Golden Ratio Face Calculator"],
 ];
 const guideLinks = [
   ["/guides/hairstyles-for-your-face-shape/", "Hairstyles by face shape"],
@@ -375,7 +380,11 @@ for (const [route, file, title, description] of releaseRoutes) {
         .replace("{{SPECIALTY_PROOF}}", proof.result)
         .replace("{{SPECIALTY_VISUAL}}", proof.visual)
         .replace("{{SPECIALTY_CAPTION}}", escapeText(proof.caption))
-        .replace("{{SPECIALTY_NEXT}}", proof.next),
+         .replace("{{SPECIALTY_NEXT}}", proof.next)
+        .replace("{{SPECIALTY_LABEL}}", tool.id === "mirror" ? "PNG example" : "Sofia sample")
+        .replace("{{SPECIALTY_FORMATS}}", tool.id === "mirror"
+          ? "JPG, PNG, WebP or compatible HEIC · Up to 10 MB and 16 megapixels · PNG at original pixel size"
+          : "JPG, PNG, WebP or compatible HEIC · Up to 10 MB · On-device processing"),
     );
   }
   const indexable = production && route !== "/404";
@@ -393,7 +402,26 @@ for (const [route, file, title, description] of releaseRoutes) {
   const mobileNav = pslOnly ? mobileGroup("PSL Scale", pslLinks) : testEntry +
     mobileGroup("Photo tools", toolLinks) + mobileGroup("Guides &amp; research", guideLinks) +
     mobileGroup("How it works", methodLinks);
+  const phiSample = ratioFromGuides(goldenSample.guides, goldenSample.size, goldenSample.size);
   const values = {
+    SCORE_GUIDE_RANGES: [["Original", samples.studio], ["Shaded copy", samples.sidelight]].map(([label, item]) => {
+      const start = Math.min(samples.studio.low, samples.sidelight.low);
+      const end = Math.max(samples.studio.high, samples.sidelight.high);
+      const left = (item.low - start) / (end - start) * 100;
+      const width = (item.high - item.low) / (end - start) * 100;
+      return `<div><span>${label}</span><div class="field-range-track" aria-hidden="true"><i style="--left:${left}%;--width:${width}%"></i></div><strong>${band(item)}</strong></div>`;
+    }).join(""),
+    PHI_GUIDES: Object.entries(guideNames).map(([name, label]) =>
+      `<span class="phi-line" aria-hidden="true" data-phi-line="${name}" data-dir="${name === "hairline" || name === "chin" ? "y" : "x"}" style="--position:${goldenSample.guides[name]}%"><b>${label}</b></span>`).join(""),
+    PHI_OPTIONS: Object.entries(guideNames).map(([name, label]) => `<option value="${name}">${label}</option>`).join(""),
+    PHI_SLIDERS: Object.entries(guideNames).map(([name, label]) =>
+      `<div class="phi-slider"><label for="phi-line-${name}">${label}</label><input id="phi-line-${name}" name="${name}" type="range" min="0" max="100" step="0.1"><button class="button secondary" type="button" data-phi-place="${name}" aria-label="Set ${label.toLowerCase()} guide">Set</button></div>`).join(""),
+    PHI_SAMPLE_VALUE: phiSample.ratio.toFixed(3),
+    PHI_SAMPLE_DIFF: describeDifference(phiSample.difference).replace(/^Within/, "within"),
+    PHI_ROWS: [145, 161.8, 180].map((height) => {
+      const reading = compareWithPhi(height, 100);
+      return `<tr><th scope="row">${height}</th><td>${reading.ratio.toFixed(3)} : 1</td><td>${describeDifference(reading.difference)}</td></tr>`;
+    }).join(""),
     FAQ: faqHtml,
     REFERENCE_ROWS: referenceRows,
     HERO_ID: escapeText(featured.id),
@@ -486,6 +514,8 @@ for (const [route, file, title, description] of releaseRoutes) {
       '<script type="application/ld+json">' + JSON.stringify(metadata) + "</script>",
     );
   }
+  if (route === phiPath)
+    head.push('<link rel="stylesheet" href="/assets/field-guide.css">', '<link rel="stylesheet" href="/assets/golden-ratio.css">', '<script type="module" src="/assets/golden-ratio-tool.js"></script>');
   if (tool)
     head.push('<script type="module" src="/assets/specialty.js"></script>');
   if (tool || fieldGuideRoutes.has(route))

@@ -1,25 +1,29 @@
 <main id="main" class="wrap specialty-page">
   <a class="back" href="/#tools">All face tools</a>
   <h1>Facial Ratio Calculator</h1>
-  <p class="lede">See where eye spacing and lower-face proportions are measured on your photo.</p>
+  <p class="lede">Measure eye spacing, midface ratio, upper-face width-to-height and lower-face proportions. See exactly which spans each calculation uses.</p>
   {{SPECIALTY_TOOL}}
   <section class="field-section" aria-labelledby="ratio-reading">
-    <h2 id="ratio-reading">Two ratios, two different denominators</h2>
+    <h2 id="ratio-reading">Four ratios and the spans behind them</h2>
     <table class="field-table">
-      <caption>Worked example from the Sofia portrait</caption>
-      <thead><tr><th scope="col">Reading</th><th scope="col">How it is measured</th><th scope="col">Sample</th></tr></thead>
+      <caption>Face Scorecard’s photo definitions</caption>
+      <thead><tr><th scope="col">Reading</th><th scope="col">How it is measured</th><th scope="col">Read it as</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Eye spacing</th><td>Inner-corner gap divided by the average width of the two eyes.</td><td>{{STUDIO_SPACING}} an eye width</td></tr>
-        <tr><th scope="row">Lower-face proportion</th><td>Nose base to mouth, divided by nose base to chin, along a leveled face axis.</td><td>{{STUDIO_PROPORTION}} of nose-to-chin length</td></tr>
+        <tr><th scope="row">Eye spacing</th><td>Inner-corner gap divided by the average width of the two eyes.</td><td>Eye widths</td></tr>
+        <tr><th scope="row">Lower-face proportion</th><td>Nose base to mouth, divided by nose base to chin, along a leveled face axis.</td><td>Share of nose-to-chin length</td></tr>
+        <tr><th scope="row">Upper-face width-to-height</th><td>Horizontal distance between the upper outline points divided by the vertical distance from brow midpoint to upper lip, leveled to the eyes.</td><td>Width per unit of upper-face height</td></tr>
+        <tr><th scope="row">Midface ratio</th><td>Distance between the centers of the eye landmarks divided by the vertical distance from their midpoint to the upper lip.</td><td>Eye-center span per height</td></tr>
       </tbody>
     </table>
-    <div class="field-note"><h3>Turn the measurement into something you can see</h3><p>Run the sample and choose Eye spacing. The overlay marks both eye widths and the gap between them. Select Lower-face proportion to see the two vertical segments. The second crop provides a quick check for framing sensitivity.</p></div>
+    <div class="field-note"><h3>Turn the measurement into something you can see</h3><p>Run the sample and choose Eye spacing. The overlay marks both eye widths and the gap between them. Select one of the vertical ratios to see which points define the height. Read the first and second crop side by side to see whether the estimate is sensitive to framing.</p></div>
   </section>
   <section class="field-section">
     <h2>What each ratio can explain</h2>
     <dl class="field-faq">
-      <dt>Does a ratio have a unit?</dt><dd>The eye result is in average eye widths and the lower-face result is a percentage of a second distance. Both are dimensionless. Camera distance can still change the perspective.</dd>
-      <dt>Is this a measurement of my face width-to-height ratio?</dt><dd>This page measures eye spacing and nose-to-mouth share. Width-to-height and golden-ratio calculators typically use other landmarks. Compare definitions before comparing values.</dd>
+      <dt>Does a ratio have a unit?</dt><dd>Each divides one length by another. The eye result is expressed in average eye widths and the lower-face result as a percentage. Resizing an image evenly preserves geometric proportions; moving the camera changes perspective.</dd>
+      <dt>How do you calculate facial width-to-height ratio?</dt><dd>This photo version divides the upper face outline width by brow midpoint-to-upper-lip height. Other fWHR definitions can use eyelids or a different width. Compare the landmark definitions first.</dd>
+      <dt>How is the midface ratio different from the middle facial third?</dt><dd>Our midface ratio divides a horizontal eye span by a vertical height to the upper lip. A facial third is one vertical segment as a share of face height.</dd>
+      <dt>Can I compare my whole face to the golden ratio?</dt><dd>Use the <a href="/tools/golden-ratio-face/">Golden Ratio Face Calculator</a> to mark the hairline and chin and compare that height with cheek width. φ is a mathematical reference for that comparison.</dd>
       <dt>Which photo should I choose?</dt><dd>Use a sharp front-facing photo with visible eye corners and chin. Keep your lips relaxed so the lower-face landmarks are easier to read.</dd>
     </dl>
     <div class="field-links"><a href="/method/">See how these readings enter the score</a><a href="/guides/take-a-test-photo/">Take a clearer test photo</a></div>

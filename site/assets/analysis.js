@@ -52,7 +52,7 @@ function engine() {
   return enginePromise;
 }
 
-export async function readPhoto(file) {
+export async function readPhoto(file, { preserveImage = false } = {}) {
   if (file.size > LIMIT)
     throw new PhotoIssue(
       "file_size",
@@ -96,12 +96,14 @@ export async function readPhoto(file) {
         "This image could not be opened. Export a fresh JPG or PNG and try again.",
       );
     }
-    if (Math.min(img.naturalWidth, img.naturalHeight) < 160)
+    if (!preserveImage && Math.min(img.naturalWidth, img.naturalHeight) < 160)
       throw new PhotoIssue(
         "small_image",
         "This image is too small. Choose an original photo at least 160 pixels on each side.",
       );
-    const ratio = Math.min(
+    if (preserveImage && img.naturalWidth * img.naturalHeight > 16_000_000)
+      throw new PhotoIssue("image_dimensions", "This image is over 16 megapixels. Choose a smaller copy.");
+    const ratio = preserveImage ? 1 : Math.min(
       1,
       960 / Math.max(img.naturalWidth, img.naturalHeight),
     );
@@ -109,8 +111,10 @@ export async function readPhoto(file) {
     canvas.width = Math.round(img.naturalWidth * ratio);
     canvas.height = Math.round(img.naturalHeight * ratio);
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!preserveImage) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     return canvas;
   } finally {

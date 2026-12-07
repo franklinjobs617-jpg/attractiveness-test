@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { formatPslReading, outlineDemos, pslBands, pslEstimate, pslRules } from "../site/assets/face-outline.js";
+import { formatPslReading, lookupPsl, outlineDemos, pslBands, pslEstimate, pslRules } from "../site/assets/face-outline.js";
 import { comparisons, profiles } from "../site/assets/shape-atlas.js";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dir = (path) => join(root, path);
@@ -285,6 +285,16 @@ const pslLinks = [
   [pslPath + "#psl-faq-title", "Photo privacy and FAQ"],
 ];
 const pslExample = pslEstimate(0.03, 0.90, [1.11, 1, 0.75, 0.33]);
+const pslBandExamples = [
+  { title: "Where the midpoint starts", scores: [3.9, 4.0] },
+  { title: "Where the next band starts", scores: [4.9, 5.0] },
+  { title: "At the scale ceiling", scores: [8.0] },
+].map(({ title, scores }) =>
+  `<article><h4>${title}</h4><dl>${scores.map((score) => {
+    const band = lookupPsl(score);
+    return `<div><dt>${score.toFixed(1)}</dt><dd><a href="#psl-band-${band.min}">${escapeText(band.title)}</a></dd></div>`;
+  }).join("")}</dl></article>`,
+).join("\n");
 for (const [route, file, title, description] of releaseRoutes) {
   let content = await read("site/" + file);
   const outline = outlinePages[route];
@@ -361,6 +371,7 @@ for (const [route, file, title, description] of releaseRoutes) {
     PSL_BAND_LINKS: pslBands.map(({ min, label, title }) =>
       `<li><a href="#psl-band-${min}" data-psl-band="${min}" aria-label="${escapeText(label + " " + title)}">${escapeText(label)}</a></li>`,
     ).join(""),
+    PSL_BAND_EXAMPLES: pslBandExamples,
     PSL_FORMULA_ROWS: pslRules.map((rule) =>
       `<div><dt>${escapeText(rule.label)} <b>${Math.round(rule.weight * 100)}%</b></dt><dd>Reference ${formatPslReading(rule.target, rule)}. Fit reaches zero at a difference of ${rule.percent ? (rule.tolerance * 100) + " percentage points" : formatPslReading(rule.tolerance, rule)}.</dd></div>`,
     ).join(""),

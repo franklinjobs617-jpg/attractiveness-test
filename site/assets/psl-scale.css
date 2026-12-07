@@ -81,7 +81,30 @@
 .psl-limit-panel ul { margin: 0.5rem 0 0; padding-left: 1.25rem; }
 .psl-limit-panel li + li { margin-top: 0.65rem; }
 .psl-limits { padding-block: 0; }
+.psl-chart-detail { margin-top: 1.45rem; }
+.psl-chart-detail > h3 { margin-bottom: 0.4rem; }
+.psl-band-examples, .psl-tier-glossary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.65rem 0 0;
+}
+.psl-tier-glossary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.psl-band-examples article, .psl-tier-glossary > div {
+  border: 1px solid #cbd3bd;
+  border-radius: 7px;
+  padding: 0.65rem 0.8rem;
+  background: #f5f7eb;
+}
+.psl-band-examples h4, .psl-band-examples dt, .psl-tier-glossary dt { font-weight: 700; }
+.psl-band-examples dl { margin: 0.4rem 0 0; }
+.psl-band-examples dl > div { display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline; padding-top: 0.3rem; }
+.psl-band-examples dd, .psl-tier-glossary dd { margin: 0; }
+@media (max-width: 740px) {
+  .psl-tier-glossary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 500px) {
   .psl-category-grid { grid-template-columns: minmax(0, 1fr); }
+  .psl-band-examples { grid-template-columns: 1fr; }
   .psl-conversion-example dl > div { padding: 0.5rem 0.4rem; }
 }

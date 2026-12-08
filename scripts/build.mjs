@@ -17,6 +17,26 @@ const production =
   base &&
   (!process.env.CF_PAGES_BRANCH || process.env.CF_PAGES_BRANCH === "main");
 const pslOnly = process.env.FACE_SCORECARD_RELEASE === "psl";
+const adSensePublisher = "ca-pub-3383070348689557";
+const adSenseScriptEnabled = production && !pslOnly && process.env.ADSENSE_SCRIPT_ENABLED === "true";
+const tagManager = `<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', {
+  ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
+});
+gtag('consent', 'default', {
+  analytics_storage: 'denied',
+  region: ['AT','BE','BG','CH','CY','CZ','DE','DK','EE','ES','FI','FR','GB','GR',
+    'HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK']
+});
+gtag('js', new Date());
+dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P7DX9TS2"></script>`;
+const photoEventPrivacy = "Tool events omit photos, file names, facial landmarks and scores.";
+const analyticsPrivacy = "Google Tag Manager loads Google Analytics to measure visits and usage, such as starting or completing a tool.";
+const googlePrivacy = '<a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites that use its services</a>.';
 const pslPath = "/tools/psl-scale/";
 const phiPath = "/tools/golden-ratio-face/";
 const repeatabilityRoute = "/research/attractiveness-test-repeatability/";
@@ -424,6 +444,18 @@ for (const [route, file, title, description] of releaseRoutes) {
     mobileGroup("How it works", methodLinks);
   const phiSample = ratioFromGuides(goldenSample.guides, goldenSample.size, goldenSample.size);
   const values = {
+    PRIVACY_SITE_REQUESTS: production
+      ? "Page, samples, model files and Google measurement requests."
+      : "Page, sample images and model files.",
+    PRIVACY_TRACKING: production
+      ? analyticsPrivacy + " " + photoEventPrivacy +
+        (adSenseScriptEnabled
+          ? " The site also loads Google AdSense. Google may use cookies or device identifiers to deliver and measure ads under your privacy settings."
+          : "") + " " + googlePrivacy
+      : "This version has no ad scripts or external analytics tags. The page can record operation events in memory, such as completion, time taken or why a test failed. They contain no image, file name, face coordinates or score.",
+    PSL_LAUNCH_PRIVACY: production && pslOnly
+      ? `<p class="wrap">The tool measures photos in your browser. ${analyticsPrivacy} ${photoEventPrivacy} ${googlePrivacy}</p>`
+      : "",
     ...hairContent,
     SCORE_GUIDE_RANGES: [["Original", samples.studio], ["Shaded copy", samples.sidelight]].map(([label, item]) => {
       const start = Math.min(samples.studio.low, samples.sidelight.low);
@@ -507,8 +539,13 @@ for (const [route, file, title, description] of releaseRoutes) {
     head.push(
       '<link rel="canonical" href="' + base + route + '">',
       '<meta property="og:url" content="' + base + route + '">',
+      tagManager,
     );
   else head.push('<meta name="robots" content="noindex, nofollow">');
+  if (indexable && home)
+    head.push(`<meta name="google-adsense-account" content="${adSensePublisher}">`);
+  if (indexable && adSenseScriptEnabled)
+    head.push(`<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adSensePublisher}" crossorigin="anonymous"></script>`);
   head.push(
     '<meta property="og:title" content="' +
       title +
@@ -672,6 +709,7 @@ if (production)
       siteMap +
       "</urlset>\n",
   );
+if (production) await cp(dir("site/ads.txt"), join(dist, "ads.txt"));
 await writeFile(
   join(dist, "robots.txt"),
   production

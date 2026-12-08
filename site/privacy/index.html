@@ -9,7 +9,7 @@
     <div class="field-hero-proof privacy-flow" aria-label="What stays in your browser">
       <p class="proof-label">Inside your browser</p>
       <ol><li>Choose or capture an image</li><li>Measure and view the result</li><li>Clear the working image</li></ol>
-      <div class="privacy-network"><strong>Site requests</strong><span>Page, sample images and model files.</span></div>
+      <div class="privacy-network"><strong>Site requests</strong><span>{{PRIVACY_SITE_REQUESTS}}</span></div>
     </div>
   </header>
   <section aria-labelledby="privacy-data">
@@ -28,7 +28,7 @@
     <h2 id="privacy-network">Site requests and camera permission</h2>
     <dl class="field-faq">
       <dt>What does the browser download?</dt><dd>The page, fonts and sample images come from this site. A face measurement also loads the runtime and model files. The hosting provider may receive routine request data such as an IP address.</dd>
-      <dt>What gets tracked in this version?</dt><dd>This version has no ad scripts or external analytics tags. The page can record operation events in memory, such as completion, time taken or why a test failed. They contain no image, file name, face coordinates or score.</dd>
+      <dt>What gets tracked in this version?</dt><dd>{{PRIVACY_TRACKING}}</dd>
       <dt>How do I stop the camera?</dt><dd>Close the camera window or finish capturing a frame. The live stream stops when that view closes or you leave the page. Manage the permission later in your browser’s site settings.</dd>
     </dl>
   </section>

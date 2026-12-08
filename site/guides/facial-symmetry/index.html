@@ -1,0 +1,45 @@
+<main id="main" class="wrap reading field-guide">
+  <a class="back" href="/#guides">Attractiveness test guides</a>
+  <header class="field-intro field-hero field-symmetry-hero">
+    <div class="field-hero-copy">
+    <h1>What is <em>facial symmetry?</em></h1>
+    <p class="lede">Facial symmetry is how closely features on one side mirror those on the other. In a photo, a symmetry test can estimate that difference by comparing paired points across a centerline.</p>
+    <div class="field-links"><a class="button primary" href="/tools/facial-symmetry-test/">Run the symmetry test</a><a href="#symmetry-percentage">See a sample reading</a></div>
+  </div>
+    <figure class="field-figure field-hero-proof symmetry-hero-proof">
+      <img src="/assets/results/symmetry-overlay.webp" width="480" height="600" alt="Sofia sample result with her centerline and seven left–right landmark pairs">
+      <figcaption><strong>{{STUDIO_SYMMETRY}}</strong><span>Average mismatch as a share of eye-to-eye distance</span></figcaption>
+    </figure>
+  </header>
+  <section id="symmetry-percentage" aria-labelledby="symmetry-explainer-title">
+    <div>
+      <h2 id="symmetry-explainer-title">What {{STUDIO_SYMMETRY}} means on this portrait</h2>
+      <p>Imagine the distance between the eyes as 100 equal units. A {{STUDIO_SYMMETRY}} reading means the average mismatch between paired points in the leveled image spans about 3 of those units. This is a way to read the percentage, with no physical ruler needed.</p>
+      <dl class="field-window"><div><dt>Pairs</dt><dd>7</dd></div><div><dt>Eye distance</dt><dd>100 units</dd></div><div><dt>Sample offset</dt><dd>≈3 units</dd></div></dl>
+      <p>The tool levels the landmarks using the eye line, fits a centerline and compares reflected points across the brows, nose, mouth and jaw. Compare with the <strong>Photo only</strong> view to see which differences are visible in the same image.</p>
+    </div>
+
+    <figure class="field-figure teaching-diagram"><img src="/assets/guides/reflected-points.svg" width="540" height="226" loading="lazy" alt="An original landmark, its reflection across the centerline, and a short line to the measured partner"><figcaption>One pair, enlarged as a diagram. We reflect the original point and measure the gap from that reflection to its partner. The result averages the gaps across the pairs.</figcaption></figure>
+  </section>
+  <section aria-labelledby="sym-repeat-title">
+    <h2 id="sym-repeat-title">Check whether the offset repeats</h2>
+    <figure class="field-figure teaching-diagram"><img src="/assets/guides/pose-projection.svg" width="580" height="232" loading="lazy" alt="One model head straight on and turned slightly, showing offset landmarks"><figcaption>Pose illustration. Turning the same head shifts the apparent nose and outline relative to the eye line. A retake straight on helps separate that view change from a repeatable offset.</figcaption></figure>
+    <ol class="field-card-grid">
+      <li><h3>Start straight on</h3><p>Level the camera and light both sides of the face. Keep the mouth relaxed.</p></li>
+      <li><h3>Compare the crops</h3><p>Read the two values in the tool. They show whether a small framing change moved the reading.</p></li>
+      <li><h3>Retake if the photo was flagged</h3><p>Keep your distance and expression steady. Compare the same landmark areas in both shots.</p></li>
+    </ol>
+    <p>Little, Jones and DeBruine review symmetry alongside other cues people use to judge faces, including skin appearance and averageness. Face Scorecard’s 50% weight is a setting in its overall formula. The symmetry percentage is an image measurement.</p>
+    <p><a href="https://pubmed.ncbi.nlm.nih.gov/21536551/">Read the research review</a></p>
+    <div class="field-links"><a href="/tools/facial-symmetry-test/">Inspect paired points</a><a href="/tools/facial-ratio-calculator/">Measure spacing and proportions</a><a href="/tools/photo-mirror/">Compare image orientation</a></div>
+  </section>
+  <section aria-labelledby="symmetry-faq-title">
+    <h2 id="symmetry-faq-title">What is a good facial symmetry percentage?</h2>
+    <dl class="field-faq">
+      <dt>What is a facial symmetry score?</dt><dd>It summarizes how closely selected points line up left to right. Some checkers report a match with higher numbers for closer matches. Face Scorecard reports a difference with lower numbers for closer matches. Read the definition beside the result before comparing.</dd>
+      <dt>Is there an average facial symmetry percentage?</dt><dd>An average only makes sense for one measurement method, one set of photo conditions and one reference sample. Face Scorecard’s difference uses the seven pairs and eye-center distance from the input. It does not assign a population average or percentile.</dd>
+      <dt>Does a 3% difference mean 97% symmetry?</dt><dd>Our 3% tells you the size of the average reflected mismatch relative to the eye span. Subtracting it from 100 would change the label without creating a match metric.</dd>
+      <dt>Why can a face look different in a mirror?</dt><dd>The mirror swaps left and right. A selfie can also change apparent proportions through distance or angle. Use the <a href="/tools/photo-mirror/">photo mirror</a> to compare the same pixels, then review a level, evenly lit photo if you want a reading.</dd>
+    </dl>
+  </section>
+</main>

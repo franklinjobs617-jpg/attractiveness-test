@@ -1,0 +1,51 @@
+<div
+  class="specialty-workbench"
+  id="specialty-tool"
+  data-tool="{{SPECIALTY_ID}}"
+>
+  <div class="specialty-controls">
+    <h2>{{SPECIALTY_ACTION}}</h2>
+    <p>{{SPECIALTY_INPUT}}</p>
+    <div class="start-actions" id="specialty-drop">
+      <label class="button primary file-button"
+        >Choose a photo<input
+          id="specialty-file"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+          aria-label="Choose a photo"
+          aria-describedby="specialty-formats"
+      /></label>
+      <button class="button secondary" id="specialty-sample" type="button" disabled>
+        Run the sample
+      </button>
+    </div>
+    <p class="specialty-privacy" id="specialty-formats">
+      {{SPECIALTY_FORMATS}}
+    </p>
+    <p id="specialty-status" role="status" tabindex="-1"></p>
+    <noscript
+      ><p>
+        Enable JavaScript to run the tool. The worked example below remains
+        readable.
+      </p></noscript
+    >
+  </div>
+  <figure class="specialty-figure">
+    <div id="specialty-proof"><p class="tool-sample-label">{{SPECIALTY_LABEL}}</p>{{SPECIALTY_PROOF}}</div>
+    <div class="specialty-preview" id="specialty-preview">
+      {{SPECIALTY_VISUAL}}
+    </div>
+    <figcaption id="specialty-caption">{{SPECIALTY_CAPTION}}</figcaption>
+    <div id="specialty-export" hidden></div>
+  </figure>
+  <section id="specialty-output" class="specialty-results" aria-labelledby="specialty-result" hidden>
+    <h3 id="specialty-result" tabindex="-1">Your results</h3>
+    <p id="specialty-action" class="specialty-action" hidden></p>
+    <p id="specialty-quality"></p>
+    <div id="specialty-views"></div>
+    <div class="field-links">
+      <button class="text-button" id="specialty-clear" type="button">Clear photo</button>
+      {{SPECIALTY_NEXT}}
+    </div>
+  </section>
+</div>

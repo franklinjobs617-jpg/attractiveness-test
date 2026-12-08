@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 278" fill="none">
+  <title>Side view of a subject and phone at the same height</title>
+  <rect width="580" height="278" rx="16" fill="#eaf0e5"/>
+  <path d="M27 220h526" stroke="#aebca5" stroke-width="2"/>
+  <g stroke="#3c5d43" stroke-width="4">
+    <rect x="41" y="45" width="72" height="118" rx="5" fill="#f9fcf2"/>
+    <path d="M77 45v118M41 104h72"/>
+    <path d="m123 65 40 10m-40 28 53 1m-53 30 40-9" stroke="#8fab72" stroke-linecap="round"/>
+    <rect x="212" y="66" width="38" height="68" rx="6" fill="#24382b"/>
+    <path d="M231 134v84m-22 0 22-48 22 48" stroke-linecap="round" />
+    <path d="M466 217v-56m0 0c-17-5-30-17-37-35l-8-8 9-14c4-28 20-45 45-44 23 1 39 18 39 41 0 22-10 39-24 53v30l29 33" fill="#fffaf0" stroke-linejoin="round"/>
+    <path d="M466 161v56m-28-109h10" stroke-linecap="round"/>
+    <circle cx="448" cy="107" r="1" fill="#152a21"/>
+    <circle cx="239" cy="104" r="4" fill="#d8ed89" stroke="none"/>
+    <path d="M250 107h185" stroke="#6d8051" stroke-dasharray="9 5" stroke-width="2"/>
+    <path d="M218 190h211m-211-7v14m211-14v14" stroke="#5e7558" stroke-width="2"/>
+  </g>
+  <g fill="#253f30" font-family="system-ui,sans-serif" font-size="19" font-weight="650">
+    <text x="37" y="245">Soft light</text>
+    <text x="318" y="91" text-anchor="middle">Eye level</text>
+    <text x="323" y="215" text-anchor="middle">Arm’s length or farther</text>
+    <text x="394" y="245">Look at the lens</text>
+  </g>
+</svg>

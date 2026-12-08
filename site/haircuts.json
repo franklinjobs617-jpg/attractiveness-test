@@ -1,0 +1,80 @@
+{
+  "oval": {
+    "cuts": {
+      "short": {
+        "name": "Soft side-swept crop",
+        "request": "Keep the fringe broken up and leave a little movement near the temples."
+      },
+      "long": {
+        "name": "Light shoulder-length layers",
+        "request": "Ask for layers that move without making the ends wispy."
+      }
+    },
+    "quote": "“Keep the outline soft. I’d like movement near my cheeks without losing weight at the ends.”"
+  },
+  "round": {
+    "cuts": {
+      "short": {
+        "name": "Cropped curls with crown lift",
+        "request": "Keep the curl volume higher at the crown and leave the sides gently shaped."
+      },
+      "long": {
+        "name": "Longer curls with lower layers",
+        "request": "Hold length below the chin and place the widest curl volume where you want it."
+      }
+    },
+    "quote": "“I want some lift at the crown and the longest face-framing pieces below my jaw.”"
+  },
+  "square": {
+    "cuts": {
+      "short": {
+        "name": "Textured side-swept crop",
+        "request": "Let the jaw corners show and keep the fringe moving to one side."
+      },
+      "long": {
+        "name": "Loose jaw-framing waves",
+        "request": "Start the face-framing pieces above or below the jaw rather than ending them all at the corners."
+      }
+    },
+    "quote": "“I want the jaw visible, with a soft side sweep that follows my natural part.”"
+  },
+  "oblong": {
+    "cuts": {
+      "short": {
+        "name": "Crop with a soft fringe",
+        "request": "Keep a little hair over the forehead and some weight at the sides."
+      },
+      "long": {
+        "name": "Medium waves with side volume",
+        "request": "Keep the fullest movement near the temples or cheeks and avoid stacking all the height at the crown if you want more width."
+      }
+    },
+    "quote": "“Keep enough weight at the sides for width. I’d like the top to sit close to how it falls naturally.”"
+  },
+  "heart": {
+    "cuts": {
+      "short": {
+        "name": "Full chin-length bob",
+        "request": "Keep fullness near the jaw with a bob that ends close to the chin."
+      },
+      "long": {
+        "name": "Longer face-framing layers",
+        "request": "Keep enough weight near the jaw and let the first long layers sweep below the cheeks."
+      }
+    },
+    "quote": "“I’d like movement just below the cheekbones, with enough weight near my jaw for the ends to look full.”"
+  },
+  "diamond": {
+    "cuts": {
+      "short": {
+        "name": "Short open side part",
+        "request": "Move the fringe away from the cheekbones and keep the cheek area open."
+      },
+      "long": {
+        "name": "Longer waves below the cheeks",
+        "request": "Move the fullest waves below the cheeks so the cheekbones remain visible."
+      }
+    },
+    "quote": "“Show the cheekbones, and keep the fullest pieces a little lower so they don’t cover them.”"
+  }
+}

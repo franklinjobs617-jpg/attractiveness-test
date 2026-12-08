@@ -1,0 +1,75 @@
+<main id="main" class="wrap specialty-page phi-page">
+  <a class="back" href="/#tools">All face tools</a>
+  <h1>Golden Ratio Face Calculator</h1>
+  <p class="lede">Compare your face length and cheek width with the golden ratio, φ ≈ 1.618.</p>
+  <div class="phi-workbench" id="phi-tool">
+    <div class="phi-controls">
+      <h2>Mark four guides</h2>
+      <p>Choose a straight-on portrait with your hairline, chin and both cheeks visible. Check four marks to get a ratio.</p>
+      <div class="start-actions" id="phi-drop">
+        <label class="button primary file-button">Choose a photo<input id="phi-file" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" aria-label="Choose a photo" aria-describedby="phi-formats"></label>
+        <button type="button" class="button secondary" id="phi-sample">Try sample</button>
+      </div>
+      <p class="specialty-privacy" id="phi-formats">JPG, PNG, WebP or compatible HEIC · 10 MB and 16 MP max · On your device</p>
+      <a class="text-link" href="#phi-manual">Enter measurements instead</a>
+      <p id="phi-status" role="status"></p>
+      <fieldset id="phi-visibility" hidden>
+        <legend>Can you see your hairline, chin and both cheek edges?</legend>
+        <p>The photo check finds a face. You confirm where your hairline actually starts.</p>
+        <div class="start-actions"><button type="button" class="button primary" id="phi-confirm">Yes, place the guides</button><button type="button" class="button secondary" id="phi-obscured">An edge is hidden</button></div>
+      </fieldset>
+      <div id="phi-adjust" hidden>
+        <label for="phi-guide-choice">Guide to place on the photo</label>
+        <select id="phi-guide-choice">{{PHI_OPTIONS}}</select>
+        <p class="phi-instructions">Tap the photo or move a slider to place a line. Use Set to confirm a suggested position. Place the hairline yourself.</p>
+        <div class="phi-sliders">{{PHI_SLIDERS}}</div>
+        <button type="button" class="text-button" id="phi-undo" disabled>Undo last placement</button>
+      </div>
+      <button type="button" class="text-button" id="phi-clear" hidden>Clear photo</button>
+      <noscript><p>Enable JavaScript to place guides and calculate a ratio. You can read the marked example and the formula below.</p></noscript>
+    </div>
+    <figure class="phi-figure">
+      <div class="phi-display-top"><strong id="phi-example-label">Sample portrait</strong><span id="phi-next-guide">Sample ratio {{PHI_SAMPLE_VALUE}} : 1</span></div>
+      <div id="phi-frame" class="phi-frame">
+        <img class="phi-media" id="phi-original" src="/assets/shape-atlas/oblong.webp" width="512" height="512" alt="Synthetic adult portrait with guides for the hairline, chin and outer cheek width">
+        {{PHI_GUIDES}}
+      </div>
+      <figcaption>Hairline to chin (horizontal marks) compared with the widest cheek span (vertical marks).</figcaption>
+      <div id="phi-readout" class="phi-readout" aria-live="polite" hidden>
+        <strong id="phi-ratio"></strong><span id="phi-difference"></span><small id="phi-spans"></small>
+      </div>
+    </figure>
+  <section class="phi-manual" id="phi-manual">
+    <div><h2>Calculate from two measurements</h2><p>Use the same unit for both lengths, including pixels from one photo.</p></div>
+    <form id="phi-numbers">
+      <div><label for="phi-height">Hairline to chin</label><input id="phi-height" type="number" inputmode="decimal" step="any" min="0.001" required></div>
+      <div><label for="phi-width">Cheek to cheek</label><input id="phi-width" type="number" inputmode="decimal" step="any" min="0.001" required></div>
+      <button class="button primary" type="submit">Compare with φ</button>
+      <button id="phi-number-example" class="text-button" type="button">Show example (161.8 ÷ 100)</button>
+      <output id="phi-number-result" for="phi-height phi-width" aria-live="polite"></output>
+    </form>
+  </section>
+  </div>
+  <section class="field-section" aria-labelledby="phi-example-title">
+    <h2 id="phi-example-title">How to read the comparison</h2>
+    <p>The marked sample gives <strong>{{PHI_SAMPLE_VALUE}} : 1</strong>, {{PHI_SAMPLE_DIFF}}. Move the hairline guide toward the chin to see how using a lower starting point changes the result. If hair covers the hairline, try another photo before you compare.</p>
+    <table class="field-table">
+      <caption>Three examples with a cheek width of 100 units</caption>
+      <thead><tr><th scope="col">Face height</th><th scope="col">Length ÷ width</th><th scope="col">Distance from φ</th></tr></thead>
+      <tbody>{{PHI_ROWS}}</tbody>
+    </table>
+    <p>Use a level camera and a relaxed expression. Measure the visible span straight across the image. Following the skin with a tape measures a different, curved distance.</p>
+  </section>
+  <section class="field-section" aria-labelledby="phi-faq-title">
+    <h2 id="phi-faq-title">Golden ratio face questions</h2>
+    <dl class="field-faq">
+      <dt>What is the golden ratio for a face?</dt><dd>The golden ratio is a mathematical proportion, (1 + √5) ÷ 2, about 1.618. In this face comparison, φ is a reference for full length divided by width. A ratio of 1.618 means the measured face is about 1.618 times as long as it is wide.</dd>
+      <dt>Is 1.618 a perfect face ratio?</dt><dd>It is an exact mathematical reference. A <a href="https://doi.org/10.1186/s40902-024-00411-2">review of phi and facial aesthetics</a> found no convincing evidence that it defines facial beauty. The difference shown here describes how two lengths compare.</dd>
+      <dt>Is this the same as fWHR or facial thirds?</dt><dd>fWHR divides an upper-face width by an upper-face height, using different landmarks. Facial thirds split the face into vertical segments. This tool compares the entire hairline-to-chin length to the widest visible cheek span. Use the <a href="/tools/facial-ratio-calculator/">facial ratio calculator</a> for upper-face width-to-height or midface measurements.</dd>
+      <dt>Why do golden ratio calculators disagree?</dt><dd>Two tools can use different endpoints. One might start at the hairline, another at the visible forehead, or calculate several ratios. Before comparing, check which two spans are being divided, and keep camera distance and angle steady.</dd>
+      <dt>What if my hairline is hidden?</dt><dd>Choose a straight-on shot with your hair pulled back, or enter your own measurements below. The tool checks visible facial landmarks but cannot locate a hairline behind hair or clothing.</dd>
+      <dt>Do I need a photo?</dt><dd>You can enter two measurements in the same unit. Use the marked photo when you want to see and adjust the endpoints. Your selected photo is processed in the browser.</dd>
+    </dl>
+    <div class="field-links"><a href="/guides/take-a-test-photo/">Take a better measurement photo</a><a href="/tools/facial-ratio-calculator/">Measure local facial ratios</a></div>
+  </section>
+</main>

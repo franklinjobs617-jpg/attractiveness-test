@@ -1,0 +1,16 @@
+<section class="psl-lookup-panel" id="look-up" aria-labelledby="psl-lookup-title">
+  <h2 id="psl-lookup-title">Look up a PSL score</h2>
+  <form id="psl-lookup">
+    <label class="sr-only" for="psl-number">PSL rating from 1 to 8</label>
+    <p class="psl-lookup-hint" id="psl-number-hint">Use one decimal place at most.</p>
+    <div class="psl-lookup-fields">
+      <input type="number" id="psl-number" min="1" max="8" step="0.1" inputmode="decimal" placeholder="1–8 (e.g. 4.5)" aria-describedby="psl-number-hint" required>
+      <button class="button secondary" type="submit">Find the band</button>
+    </div>
+    <p id="psl-lookup-result" role="status"></p>
+    <div class="psl-lookup-links">
+      <button type="button" class="text-button psl-example-button" id="psl-lookup-example" hidden>Try 4.5 as an example</button>
+      <a href="#psl-chart">See all score bands</a>
+    </div>
+  </form>
+</section>

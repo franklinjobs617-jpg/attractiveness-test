@@ -1,0 +1,134 @@
+<main id="main" class="repeatability">
+  <header class="study-hero">
+    <div class="wrap">
+      <p class="study-byline">Face Scorecard Research · <time datetime="2026-12-07">December 7, 2026</time> · V22</p>
+      <h1>How Face Scorecard Scores a Photo</h1>
+      <p class="study-subtitle">A repeatability test</p>
+      <p class="study-lede">On December 7, 2026, Face Scorecard V22 returned the same score range on all three submissions of each of eight synthetic adult portraits. A separate, fixed digital dimming test changed the displayed range in one of eight pairs. Physical lighting and head turns remain unmeasured in this draft.</p>
+      <div class="study-lead-actions"><a class="button primary" href="/#upload">Try the photo scorecard</a><a class="study-text-link" href="files/repeatability-results.csv" download>Download the data</a></div>
+      <dl class="study-facts">
+        <div><dt>8 of 8</dt><dd>portraits kept the same range across repeats</dd></div>
+        <div><dt>0.00</dt><dd>points, median midpoint spread over three runs</dd></div>
+        <div><dt>1 of 8</dt><dd>digital pairs changed the displayed band</dd></div>
+      </dl>
+      <nav class="study-jump" aria-label="Article sections">
+        <a href="#method">Scoring method</a><a href="#same-file">Same file</a><a href="#digital-dimming">Digital dimming</a><a href="#limitations">Limits</a><a href="#data">Data and citation</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap study-body">
+    <section id="method" class="study-section" aria-labelledby="method-heading">
+      <h2 id="method-heading">What goes into the score</h2>
+      <p>Choose one clear, front-facing portrait with eyes, nose and chin visible. V22 checks for one face, then uses a Tiny Face Detector and a 68-point landmark model from face-api 1.7.15. The browser decodes the image and runs both models locally. The browser downloads the model and runtime files from the site.</p>
+      <div class="study-components">
+        <article><strong>50%</strong><h3>Left–right difference</h3><p>Average mismatch of seven paired features across a fitted centerline, relative to the distance between the eyes.</p></article>
+        <article><strong>25%</strong><h3>Eye spacing</h3><p>The gap between the inner eye corners divided by the average visible width of an eye.</p></article>
+        <article><strong>25%</strong><h3>Lower-face proportion</h3><p>The nose-to-mouth distance as a share of the nose-to-chin distance, measured along the leveled face.</p></article>
+      </div>
+      <div class="study-formula">
+        <h3>How the two crop readings become a range</h3>
+        <p>For each crop, calculate a fit for each reading. Fit is <code>1 − |value − target| / tolerance</code>, limited to the interval from zero to one. The targets are <strong>0</strong> for left–right difference, <strong>1 eye width</strong> for spacing and <strong>one third</strong> for lower-face proportion. Their tolerances are <strong>0.30</strong>, <strong>0.95</strong> and <strong>0.32</strong>, respectively. These are product settings.</p>
+        <p class="study-equation">Crop score = 1 + 9 × weighted fit</p>
+        <p>The tool levels the face and reads two crops, one at the original scale and one slightly smaller and offset. It rounds the lower score down and the higher score up to the nearest half point, within the 1–10 scale. The range reflects the two crop reads. The shareable reading and the crop scores use different precision.</p>
+      </div>
+      <p>The photo check can warn about strong side shadow, a turned or tilted face, or divergent crop readings. If the warning allows it, <strong>See this photo’s score</strong> shows the same geometry formula; the warning is separate from its weights. A hard failure returns a reason and a retake instruction. In our blank-image control, the tool reported that it could not find a clear face and returned no score.</p>
+      <p>For input requirements and examples, see the <a href="/method/">Face Scorecard scoring method</a>.</p>
+    </section>
+
+    <section id="same-file" class="study-section" aria-labelledby="same-file-heading">
+      <h2 id="same-file-heading">Same file, three independent submissions</h2>
+      <p>We froze eight original synthetic portraits and their SHA-256 hashes before running the study. Each was uploaded three times through the regular photo input. Each submission started in a fresh page in Chromium 156 on Linux, using the same WebAssembly backend. All 24 first attempts returned a score, with no photo warnings or retries in the completed batches. Model files could use the browser cache. Each recorded submission entered the photo scoring path and displayed a new result.</p>
+      <div class="study-example">
+        <figure>
+          <img src="/assets/studio.webp" alt="Original synthetic portrait S02, Sofia, facing the camera in soft light" width="720" height="900" loading="lazy">
+          <figcaption>S02 · Synthetic adult portrait. <a href="/assets/studio.webp" download>Download the exact WebP</a></figcaption>
+        </figure>
+        <div>
+          <h3>Worked example · S02</h3>
+          <dl class="study-example-runs">
+            <div><dt>Run 1</dt><dd>7.5–8.0</dd></div><div><dt>Run 2</dt><dd>7.5–8.0</dd></div><div><dt>Run 3</dt><dd>7.5–8.0</dd></div>
+          </dl>
+          <p>The first run displayed crop scores of <strong>7.90</strong> and <strong>7.85</strong> out of 10. An independent replay of the exact scoring module on the same bytes reproduced the two displayed values. The more precise inputs below come from that replay.</p>
+          <table class="study-table">
+            <caption>Inputs from the replay, rounded for readability</caption>
+            <thead><tr><th scope="col">Reading</th><th scope="col">Crop 1</th><th scope="col">Crop 2</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Left–right difference</th><td>0.027743</td><td>0.030235</td></tr>
+              <tr><th scope="row">Eye spacing</th><td>1.590030</td><td>1.612429</td></tr>
+              <tr><th scope="row">Lower-face proportion</th><td>0.292030</td><td>0.298801</td></tr>
+            </tbody>
+          </table>
+          <p>Using the full values in the CSV, the formula gives approximately 7.896006 and 7.853177. Rounding the endpoints outward to half points gives the displayed <strong>7.5–8.0 out of 10</strong>.</p>
+        </div>
+      </div>
+      <table class="study-table study-repeated">
+        <caption>Displayed ranges in points out of 10</caption>
+        <thead><tr><th scope="col">Portrait</th><th scope="col">Run 1</th><th scope="col">Run 2</th><th scope="col">Run 3</th></tr></thead>
+        <tbody><tr><th scope="row">S01</th><td>7.5–8.5</td><td>7.5–8.5</td><td>7.5–8.5</td></tr>
+<tr><th scope="row">S02</th><td>7.5–8.0</td><td>7.5–8.0</td><td>7.5–8.0</td></tr>
+<tr><th scope="row">S03</th><td>7.5–8.5</td><td>7.5–8.5</td><td>7.5–8.5</td></tr>
+<tr><th scope="row">S04</th><td>7.5–8.0</td><td>7.5–8.0</td><td>7.5–8.0</td></tr>
+<tr><th scope="row">S05</th><td>7.5–8.0</td><td>7.5–8.0</td><td>7.5–8.0</td></tr>
+<tr><th scope="row">S06</th><td>7.5–8.5</td><td>7.5–8.5</td><td>7.5–8.5</td></tr>
+<tr><th scope="row">S07</th><td>7.5–8.5</td><td>7.5–8.5</td><td>7.5–8.5</td></tr>
+<tr><th scope="row">S08</th><td>7.5–8.0</td><td>7.5–8.0</td><td>7.5–8.0</td></tr></tbody>
+      </table>
+      <p>All eight portraits had three complete results and identical endpoints across their three submissions. Median and maximum spread of the range midpoint were both zero. Both crop scores also matched across repeats at the two-decimal UI precision and in the separate unrounded module replays. These are within-file repeat measurements.</p>
+    </section>
+
+    <section id="digital-dimming" class="study-section" aria-labelledby="digital-heading">
+      <h2 id="digital-heading">What changed when we dimmed one side</h2>
+      <p>This experiment edits pixels in a saved image. It holds geometry and framing fixed. We decoded each reference to RGB PNG and saved a second PNG with a horizontal brightness multiplier applied to every RGB channel, including the background. The multiplier is 0.38 on the left and 1 on the right, with a smooth transition between 20% and 80% of the image width.</p>
+      <div class="study-pairs"><article class="study-pair"><h3>S02 · Synthetic portrait</h3><div class="study-pair-images"><figure><img src="files/s02-normalized.webp" alt="Synthetic portrait S02 before digital dimming" width="352" height="440" loading="lazy"><figcaption><b>Baseline</b><strong>7.5–8.0</strong><small>Crops 7.90 and 7.85</small></figcaption></figure><figure><img src="files/s02-left_dimmed.webp" alt="Synthetic portrait S02 with a digitally dimmed left side" width="352" height="440" loading="lazy"><figcaption><b>One side dimmed</b><strong>7.5–8.5</strong><small>Crops 8.05 and 7.86</small></figcaption></figure></div><p class="study-pair-caption"><strong>+0.25 points</strong> at the range midpoint. Strong side shadow.</p></article>
+<article class="study-pair"><h3>S08 · Synthetic portrait</h3><div class="study-pair-images"><figure><img src="files/s08-normalized.webp" alt="Synthetic portrait S08 before digital dimming" width="380" height="380" loading="lazy"><figcaption><b>Baseline</b><strong>7.5–8.0</strong><small>Crops 7.95 and 7.85</small></figcaption></figure><figure><img src="files/s08-left_dimmed.webp" alt="Synthetic portrait S08 with a digitally dimmed left side" width="380" height="380" loading="lazy"><figcaption><b>One side dimmed</b><strong>7.5–8.0</strong><small>Crops 7.85 and 7.95</small></figcaption></figure></div><p class="study-pair-caption"><strong>0.00 points</strong> at the range midpoint. Clear enough to measure.</p></article></div>
+      <p>All 16 submissions produced a score. One required continuing past the photo check. Seven of eight pairs kept the same displayed range. The median absolute midpoint change was <strong>0.00 points</strong>, with signed changes from <strong>0.00 to +0.25</strong>. The separate average of the two crop scores shown in the UI had a median absolute change of <strong>0.045 points</strong> and signed changes from <strong>−0.085 to +0.080</strong>.</p>
+      <p>S02 illustrates why the warning deserves its own line. Dimming pushed one crop score just above 8.00, so rounding expanded the band upward by half a point. The tool still flagged strong side shadow. On S08 the two crop readings traded positions at the displayed precision, while the displayed range and their average stayed the same.</p>
+      <table class="study-table study-digital">
+        <caption>Digital dimming minus baseline, in points out of 10</caption>
+        <thead><tr><th scope="col">Portrait</th><th scope="col">Range midpoint change</th><th scope="col">Mean crop score change</th></tr></thead>
+        <tbody><tr><th scope="row">S01</th><td>0.00</td><td>+0.060</td></tr>
+<tr><th scope="row">S02</th><td>+0.25</td><td>+0.080</td></tr>
+<tr><th scope="row">S03</th><td>0.00</td><td>−0.005</td></tr>
+<tr><th scope="row">S04</th><td>0.00</td><td>−0.030</td></tr>
+<tr><th scope="row">S05</th><td>0.00</td><td>−0.070</td></tr>
+<tr><th scope="row">S06</th><td>0.00</td><td>+0.025</td></tr>
+<tr><th scope="row">S07</th><td>0.00</td><td>−0.085</td></tr>
+<tr><th scope="row">S08</th><td>0.00</td><td>0.000</td></tr></tbody>
+      </table>
+    </section>
+
+    <section id="physical-capture" class="study-section study-lab-note" aria-labelledby="physical-heading">
+      <h2 id="physical-heading">Physical lighting and head turns</h2>
+      <p>The planned capture compares a straight-on portrait in even light with a side-lit frame and a third frame taken after restoring the original light and turning the head slightly. A matched pair needs one adult and a stable camera, lens, distance, background and expression. The plan has eight capture sets. No authorized sets meeting those controls were available for this draft, so all 24 slots remain unstarted and both physical comparisons have zero valid pairs.</p>
+    </section>
+
+    <section id="limitations" class="study-section" aria-labelledby="limits-heading">
+      <h2 id="limits-heading">How to compare your own photos</h2>
+      <ol class="study-retake">
+        <li>Use a relaxed expression, an eye-level camera and soft, even light. Keep your distance and framing consistent.</li>
+        <li>Change one thing at a time. If the tool flags a shadow, take a second photo facing a soft light source before changing your angle.</li>
+        <li>Compare the photo warning, the two crop readings and the individual measurements before interpreting a change in the displayed band.</li>
+      </ol>
+      <h3>Limits of this test</h3>
+      <p>The study describes this browser, this build and these synthetic inputs. The geometry score expresses fit to this calculator’s references. Human judgments, demographic performance, other devices and real capture changes require their own evidence. A fixed digital dimming mask cannot recreate every effect of directional lighting on a camera.</p>
+    </section>
+
+    <section id="data" class="study-section" aria-labelledby="data-heading">
+      <h2 id="data-heading">Data, replication and how to cite</h2>
+      <p>The results CSV contains the individual A and digital D submissions, the unstarted B slots, the blank-image control and separate R reruns. Fresh submissions of S02 and both displayed digital pairs matched the originally recorded UI results and cautions. The reruns and control are outside the reported A and D denominators.</p>
+      <div class="study-downloads"><a class="button primary" href="files/repeatability-results.csv" download>Download results CSV</a> <a class="study-text-link" href="files/recalculate.py" download>Download the recomputation script</a></div>
+      <p>To recompute the tables, run <code>python3 recalculate.py repeatability-results.csv</code>. For each A portrait, take the maximum midpoint minus the minimum midpoint across three results. For digital pairs, subtract the baseline midpoint from the dimmed midpoint. The two-decimal crop scores supply the separate crop-average comparison. The script also checks the worked example with its unrounded replay inputs.</p>
+      <p>You may reuse the numerical CSV rows with attribution to Face Scorecard Research. The CSV permission covers the data. Contact Face Scorecard to reuse the sample images. The original S02 download is provided for replication.</p>
+      <p class="study-cite">Face Scorecard Research. “How Face Scorecard Scores a Photo: A Repeatability Test.” V22 study draft, December 7, 2026. Proposed permanent URL <code>facescorecard.com/research/attractiveness-test-repeatability/</code>.</p>
+      <h3>Protocol and reporting references</h3>
+      <ul class="study-sources">
+        <li><a href="https://www.ilook.fit/research/face-analysis-stability-2026">iLook’s preregistered stability protocol</a> documents test conditions and planned run counts.</li>
+        <li><a href="https://thefacereport.com/tools/attractiveness">The Face Report’s attractiveness test</a> provides an example of disclosing scoring components and their weights.</li>
+        <li><a href="https://thefacereport.com/guides/face-analysis-study">The Face Report’s data study</a> illustrates identifying the measurement date, denominator and reuse terms.</li>
+        <li><a href="https://theattractivenessreport.com/research/ai-face-rater-audit">The Attractiveness Report’s tool audit</a> illustrates the checks an editor can apply when reviewing a score.</li>
+      </ul>
+      <a class="button primary study-end" href="/#upload">Open the Attractiveness Test</a>
+    </section>
+  </div>
+</main>

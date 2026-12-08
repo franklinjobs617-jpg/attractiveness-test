@@ -1,0 +1,55 @@
+<section class="outline-studio" id="outline-studio" data-outline-tool="{{OUTLINE_MODE}}" aria-labelledby="photo-studio-title">
+  <div class="outline-grid wrap">
+    <div class="outline-work">
+      <h2 id="photo-studio-title">{{OUTLINE_ACTION}}</h2>
+      <p class="outline-intro">{{OUTLINE_INTRO}}</p>
+      <div class="outline-drop" id="outline-drop">
+        <label class="button primary file-button">Choose a photo
+          <input type="file" id="outline-file" aria-label="Choose a photo" aria-describedby="outline-formats" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+        </label>
+        <button type="button" class="text-button" id="open-camera" hidden>Use camera</button>
+        <p id="outline-formats">{{OUTLINE_FORMATS}}</p>
+      </div>
+      <p class="outline-terms">Free · No account · Photo stays on this device</p>
+      <div class="outline-samples" aria-label="Demo portraits">
+        <p>{{OUTLINE_SAMPLE_HEADING}}</p>
+        <div>{{OUTLINE_SAMPLE_CHOICES}}</div>{{OUTLINE_SAMPLE_TIP}}
+      </div>
+      <p id="outline-status" role="status" tabindex="-1"></p>
+      <noscript><p>Turn on JavaScript to read photos on your device. You can still read the examples and method below.</p></noscript>
+{{OUTLINE_LOOKUP}}
+    </div>
+{{SHAPE_PREVIEW}}
+    <figure class="outline-portrait" id="outline-measurement-preview"{{OUTLINE_PREVIEW_HIDDEN}}>
+      <div id="outline-preview"><img src="/assets/studio.webp" width="720" height="900" alt="Sofia, an adult demo portrait with an even front light"></div>
+      <figcaption id="outline-caption">Demo portrait · Try Sofia to see the measurements</figcaption>
+    </figure>
+    <section class="outline-output" id="outline-output" aria-labelledby="outline-result" hidden>
+      <div class="outline-result-head">
+        <p id="outline-source"></p>
+        <h2 id="outline-result" tabindex="-1"></h2>
+        <p id="outline-meaning"></p>
+        <p id="outline-evidence" hidden></p>
+        <p id="outline-quality"></p>
+      </div>
+      <div id="outline-controls"></div>
+      <dl class="outline-readings" id="outline-readings"></dl>
+{{OUTLINE_HAIRCUTS}}
+      <div class="outline-result-actions">
+        <a id="outline-guide" class="button secondary"{{OUTLINE_GUIDE_TARGET}} hidden></a>
+        <a id="outline-other-guide" class="text-link"{{OUTLINE_GUIDE_TARGET}} hidden></a>
+{{OUTLINE_COMPARE_LINK}}
+        <button type="button" class="text-button" id="outline-again">Choose another photo</button>
+        <button type="button" class="text-button" id="outline-clear">Clear photo</button>
+      </div>
+    </section>
+  </div>
+  <dialog id="camera-dialog" aria-labelledby="camera-title" class="outline-camera">
+    <form method="dialog"><button class="text-button" type="submit">Close camera</button></form>
+    <h2 id="camera-title">Take a front-facing photo</h2>
+    <p id="camera-status" role="status"></p>
+    <video id="camera-video" playsinline autoplay muted></video>
+    <button id="capture-photo" class="button primary" type="button" disabled>Use this photo</button>
+    <button id="camera-file" class="button secondary" type="button" hidden>Choose a photo instead</button>
+  </dialog>
+</section>

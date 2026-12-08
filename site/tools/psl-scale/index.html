@@ -1,0 +1,110 @@
+<main id="main" class="outline-page psl-page">
+  <section class="outline-hero psl-hero">
+    <div class="wrap">
+      <h1>PSL <em>Scale</em></h1>
+      <p class="outline-lead">Estimate your 1–8 rating from a photo or look up a score you already have.</p>
+    </div>
+  </section>
+  {{OUTLINE_STUDIO}}
+  <section class="wrap outline-section psl-context" id="what-is-psl" aria-labelledby="psl-context-title">
+    <h2 id="psl-context-title">What is a PSL score?</h2>
+    <p class="outline-section-lead">A PSL score is an informal rating of facial appearance that usually runs from 1 to 8. The initials are commonly traced to three online forums, PUAHate, SlutHate and Lookism. Communities and calculators set their own scoring rules and tier names.</p>
+    <h3>What do PSL categories measure?</h3>
+    <p>FreePSL, for example, groups its estimate into four categories. You may encounter these labels when looking up a rating.</p>
+    <dl class="psl-category-grid">
+      <div><dt>Harmony</dt><dd>How facial spacing and proportions relate to one another.</dd></div>
+      <div><dt>Dimorphism</dt><dd>How a tool matches selected facial features to its masculine or feminine reference patterns.</dd></div>
+      <div><dt>Angularity</dt><dd>How defined the jaw, chin or cheek contours appear in the image.</dd></div>
+      <div><dt>Miscellaneous</dt><dd>Other details that a tool may include, such as skin, brows or the smile.</dd></div>
+    </dl>
+    <p>Face Scorecard uses four front-photo measurements. It reads the left–right gap, the inner-eye gap, jaw-to-cheek width and brow-to-chin length relative to cheek width. See the <a href="#psl-formula">measurement references and weights</a>.</p>
+  </section>
+  <section class="wrap outline-section" id="psl-chart" aria-labelledby="psl-chart-title">
+    <h2 id="psl-chart-title">PSL scale chart</h2>
+    <p class="outline-section-lead">PSL is an informal online rating convention. Here, 4 begins the midpoint band and 8 is the ceiling. The labels describe how this site interprets a score on that scale.</p>
+    <ol class="psl-band-links" aria-label="Score bands on this site">{{PSL_BAND_LINKS}}</ol>
+    <table class="psl-chart">
+      <caption class="sr-only">PSL score bands and their interpretation</caption>
+      <thead><tr><th scope="col">Score</th><th scope="col">Band and meaning</th></tr></thead>
+      <tbody>{{PSL_ROWS}}</tbody>
+    </table>
+    <p class="psl-band-note">Check the chart from the place your score came from. For example, 4.5 is in the midpoint band here and at the start of FreePSL’s high-tier band. <a href="#psl-score-conversion">See how to compare scores from different scales</a>.</p>
+    <section class="psl-chart-detail" id="psl-scale-examples" aria-labelledby="psl-band-example-title">
+      <h3 id="psl-band-example-title">PSL scale examples at the band boundaries</h3>
+      <p>On this chart, a change of 0.1 can cross a line. If two crops land on opposite sides of a boundary, compare their measurements before drawing a conclusion from the different labels.</p>
+      <div class="psl-band-examples">{{PSL_BAND_EXAMPLES}}</div>
+    </section>
+    <section class="psl-chart-detail" id="psl-tier-terms" aria-labelledby="psl-tier-terms-title">
+      <h3 id="psl-tier-terms-title">What do LTN, MTN and HTN mean?</h3>
+      <p>Forum discussions use nicknames for tiers. Read them in the context of the chart where you saw them.</p>
+      <dl class="psl-tier-glossary">
+        <div><dt>LTN</dt><dd>Low-tier normie, a lower band in some forum charts.</dd></div>
+        <div><dt>MTN</dt><dd>Mid-tier normie, a middle band in those charts.</dd></div>
+        <div><dt>HTN</dt><dd>High-tier normie, an upper part of that group.</dd></div>
+        <div><dt>Chadlite or Stacylite</dt><dd>Names some charts use for a higher tier, below Chad or Stacy.</dd></div>
+      </dl>
+      <p class="psl-band-note">The numeric cutoffs vary by chart. For a published example, see <a href="https://trypsl.com/">TryPSL’s common tier terms</a>.</p>
+    </section>
+  </section>
+  <section class="wrap outline-section psl-taking-photo" aria-labelledby="psl-photo-setup">
+    <h2 id="psl-photo-setup">Use a photo you can compare</h2>
+    <div class="outline-steps">
+      <article><h3>Start in even light</h3><p>Face a window or another soft light source and keep both eyes visible.</p></article>
+      <article><h3>Keep the camera at eye level</h3><p>Face straight ahead. Check that the image shows both cheeks and the entire chin. If you are taking a very close selfie, move the camera back.</p></article>
+      <article><h3>Keep the setup consistent</h3><p>Use the same distance and a relaxed expression when repeating a photo. Look at the individual readings if scores differ.</p></article>
+    </div>
+  </section>
+  <section class="outline-paper" id="psl-formula">
+    <div class="wrap outline-section">
+      <h2>How the photo estimate is calculated</h2>
+      <p class="outline-section-lead">Each reading starts at full fit when it matches the reference. Fit drops linearly to zero at the listed distance. The score equals 1 plus 7 times the weighted fit. We run two crops of the same photo and show the range to one decimal place.</p>
+      <dl class="psl-formula">{{PSL_FORMULA_ROWS}}</dl>
+      <p>These references and weights define Face Scorecard’s estimate. Other sites and communities can use different rules. The range reflects variation across crops, and the tool reports measured geometry without a population percentile.</p>
+      <div class="psl-calculation">
+        <h3>A worked example</h3>
+        <p>These four illustrative readings produce <strong>{{PSL_EXAMPLE_SCORE}} / 8</strong> for one crop. Start from 1, add the points for each reading, and round the total to one decimal place.</p>
+        <ul>{{PSL_EXAMPLE_READINGS}}</ul>
+      </div>
+    </div>
+  </section>
+  <section class="wrap outline-section" id="psl-score-conversion" aria-labelledby="psl-convert-title">
+    <h2 id="psl-convert-title">Can you convert another score to PSL?</h2>
+    <p class="outline-section-lead">A 0–100 harmony score or a 1–10 rating is meaningful under the method that produced it. There is no agreed conversion across tools. If a site publishes a conversion, read it alongside that site’s measurements and reference values.</p>
+    <div class="psl-conversion-example">
+      <h3>How this calculator maps weighted fit to 1–8</h3>
+      <dl>
+        <div><dt>0% fit</dt><dd>1.0 / 8</dd></div>
+        <div><dt>50% fit</dt><dd>4.5 / 8</dd></div>
+        <div><dt>100% fit</dt><dd>8.0 / 8</dd></div>
+      </dl>
+      <p>Weighted fit means the combined match to the four references in this calculator. The formula is <strong>1 + 7 × weighted fit</strong>, with fit expressed as a fraction. See the <a href="#psl-formula">worked example</a> for actual inputs and points.</p>
+    </div>
+  </section>
+  <section class="wrap outline-section psl-limits" id="psl-score-limits" aria-labelledby="psl-limits-title">
+    <div class="psl-limit-panel">
+      <h2 id="psl-limits-title">What a PSL score can tell you</h2>
+      <ul>
+        <li><strong>Start with the photo.</strong> The reading describes visible geometry in a front-facing crop. Head angle, lighting and camera distance can change what the tool measures.</li>
+        <li><strong>Check the assumptions.</strong> Each site chooses its references and weights. A band describes fit to those references. This calculator has no measured population percentile or validation against people’s ratings.</li>
+        <li><strong>Compare like with like.</strong> Use similar distance and lighting for a retake. A posed or retouched portrait gives the tool a different input. Look at the individual measurements before treating a rounded score as a change.</li>
+        <li><strong>Use the right evidence for the decision.</strong> A photo formula leaves out expression in motion, voice and personal preferences. A clear reference photo and how you want to wear a style are more useful when discussing a haircut.</li>
+      </ul>
+    </div>
+  </section>
+  <section class="wrap outline-section outline-faq" aria-labelledby="psl-faq-title">
+    <h2 id="psl-faq-title">PSL score FAQ</h2>
+    <dl>
+      <dt>What is the difference between PSL scale and PSL rating?</dt><dd>The scale is the 1–8 framework. A rating is a number on it. Use the lookup to read an existing number or the photo tool to calculate this site’s estimate.</dd>
+      <dt>Does a PSL score convert directly from a 1–10 rating?</dt><dd>The conversion depends on how the original score was produced. See the <a href="#psl-score-conversion">comparison and example above</a>, and use the tool’s own chart when interpreting its score.</dd>
+      <dt>How should I compare two readings?</dt><dd>Keep distance, expression and lighting consistent. If two crops or photos straddle a band boundary, compare the component readings before interpreting a change.</dd>
+      <dt>What happens to my photo?</dt><dd>The model runs in your browser. Use Clear photo to remove the working image and result. The lookup works without a photo, payment or account.</dd>
+      <dt>What does a 4.5 PSL score mean?</dt><dd>On this page it is in the 4.0–4.9 midpoint band. The numeric midpoint of 1 to 8 is 4.5. This band is a reference on the scale, independent of how scores are distributed across people.</dd>
+      <dt>What does a 5 or 6 mean on the PSL scale?</dt><dd>On this chart 5 starts the above-midpoint band and 6 starts the high reference fit band. If the number came from another tool, check its definitions before comparing.</dd>
+      <dt>Is the PSL scale different for women and men?</dt><dd>The number may still be on a 1–8 scale even when a calculator uses separate reference sets. In TryPSL, for example, selecting a rating standard affects its dimorphism score. Face Scorecard applies the same four geometry measurements and reference values to every photo, with no gender setting. When comparing two results, check which tool and reference set produced each one.</dd>
+      <dt>Why does a single photo have two readings?</dt><dd>The tool reads two crops of the same input. Small shifts in the detected landmarks can change the measurements and move a rounded score across a band boundary. The interval describes these two reads, with no prediction of a result on a new photo.</dd>
+      <dt>Can two PSL tools give different scores from the same selfie?</dt><dd>Yes. Models may choose different landmarks and width references. Their formulas may weigh measurements differently and use different bands. Compare the raw measurements and the published methods first.</dd>
+      <dt>How should I use the result?</dt><dd>Use the overlay to understand what the photo captured. If the landmarks look off, retake in even light at eye level. For a styling decision, choose how you want to wear your hair or frame your face using a clear photo.</dd>
+    </dl>
+    <p class="psl-reading-sources">For examples of how other sites define the scale, see the <a href="https://freepsl.com/">FreePSL category descriptions</a> and <a href="https://thefacereport.com/tools/psl-score">The Face Report’s score mapping</a>.</p>
+  </section>{{PSL_LAUNCH_PRIVACY}}
+</main>

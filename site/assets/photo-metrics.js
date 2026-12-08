@@ -81,7 +81,9 @@ export function extraPhotoMetrics(mode, assessment, canvas) {
 }
 
 export function formatPhotoMetric(mode, metric, value = metric.value) {
-  return mode === "symmetry" || metric.id === "proportion"
-    ? Math.round(value * 100) + "%"
-    : value.toFixed(2) + "×";
+  if (mode === "symmetry") {
+    const percent = value * 100;
+    return percent > 0 && percent < 0.5 ? "<0.5%" : Math.round(percent) + "%";
+  }
+  return metric.id === "proportion" ? Math.round(value * 100) + "%" : value.toFixed(2) + "×";
 }

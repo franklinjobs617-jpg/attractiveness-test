@@ -267,3 +267,37 @@
 .specialty-workbench[data-tool="mirror"] .specialty-preview {
   background: repeating-conic-gradient(#e7e1d7 0% 25%,#fbf7ed 0% 50%) 50% / 20px 20px;
 }
+.specialty-action { font-weight: 750; color: var(--tool-contrast); margin: .36rem 0; }
+#specialty-region-jump { min-height: 44px; }
+.specialty-workbench .specialty-choices button strong { font-variant-numeric: tabular-nums; }
+.specialty-workbench[data-tool="ratios"] .specialty-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.specialty-workbench[data-tool="ratios"] .specialty-choices button {
+  text-align: left; min-height: 49px; border-radius: .55rem; overflow-wrap: anywhere;
+}
+.specialty-workbench[data-tool="ratios"] .specialty-choices button strong { display: block; }
+.mirror-result-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; width: 100%; }
+.mirror-result-panel { overflow: hidden; min-width: 0; border: 2px solid transparent; border-radius: .5rem; }
+.mirror-result-panel.is-current { border-color: #644939; }
+.mirror-result-panel strong { display: block; padding: .3rem .45rem; background: #fffcf5; color: #352c20; }
+.specialty-workbench .mirror-result-panel canvas { width: 100%; height: auto; max-height: 275px; object-fit: contain; }
+#specialty-export { padding: .35rem .65rem .65rem; border-top: 1px solid var(--field-border); }
+#specialty-export .specialty-choices { margin: .25rem 0 .45rem; }
+#specialty-export .specialty-choices button { min-height: 44px; }
+#specialty-export .specialty-download { margin: 0; }
+@media (max-width: 700px) {
+  .specialty-workbench.has-result:not([data-tool="mirror"]) .specialty-figure { grid-row: 3; }
+  .specialty-workbench.has-result:not([data-tool="mirror"]) .specialty-results { grid-row: 2; }
+  .mirror-result-pair { grid-template-columns: minmax(0, 1fr); }
+  .mirror-result-panel:not(.is-current) { display: none; }
+}
+.teaching-diagram { max-width: 580px; }
+.teaching-diagram img { width: 100%; }
+.teaching-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.teaching-pair img { width: 100%; height: auto; max-width: 380px; }
+@media (max-width: 540px) {
+  .teaching-pair figcaption { font-size: .89rem; }
+  .field-range-compare > div { grid-template-columns: minmax(5.5rem, auto) minmax(2rem, 1fr) auto; }
+}

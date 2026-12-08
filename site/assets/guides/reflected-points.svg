@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 226">
+  <title>One left point reflected across the centerline and compared to its right partner</title>
+  <rect width="540" height="226" rx="16" fill="#efeaf6"/>
+  <path d="M270 42v145" stroke="#6c608a" stroke-dasharray="6 6" stroke-width="2"/>
+  <path d="M123 106h294" stroke="#6c608a" stroke-dasharray="5 6"/>
+  <path d="M417 106l-20 35" stroke="#783b35" stroke-width="4" stroke-linecap="round"/>
+  <g stroke-width="3">
+    <circle cx="123" cy="106" r="7" fill="#234c42" stroke="#234c42"/>
+    <circle cx="417" cy="106" r="7" fill="#efeaf6" stroke="#234c42"/>
+    <circle cx="397" cy="141" r="7" fill="#783b35" stroke="#783b35"/>
+  </g>
+  <g fill="#2a2943" font-family="system-ui,sans-serif" font-size="18" font-weight="650">
+    <text x="123" y="142" text-anchor="middle">Original point</text>
+    <text x="270" y="31" text-anchor="middle">Centerline</text>
+    <text x="417" y="85" text-anchor="middle">Reflected point</text>
+    <text x="397" y="172" text-anchor="middle">Measured partner</text>
+    <text x="270" y="205" text-anchor="middle">The solid segment is the mismatch</text>
+  </g>
+</svg>

@@ -16,6 +16,8 @@ const caption = byId("specialty-caption");
 const exampleCaption = caption.textContent;
 const proof = byId("specialty-proof");
 const quality = byId("specialty-quality");
+const action = byId("specialty-action");
+const exportPanel = byId("specialty-export");
 const views = byId("specialty-views");
 const mode = root.dataset.tool;
 let generation = 0;
@@ -32,33 +34,47 @@ function notice(message, error = false) {
   status.classList.toggle("error", error);
 }
 
-function draw(canvas, assessment, metric, flipped, label) {
-  if (assessment) {
-    const view = portrait(canvas, assessment, metric?.lines);
-    view.setAttribute("role", "img");
-    view.setAttribute(
-      "aria-label",
-      metric
-        ? label + " with " + metric.label.toLowerCase() + " overlay"
-        : label,
-    );
-    preview.replaceChildren(view);
-  } else {
-    canvas.classList.toggle("flipped-view", flipped);
-    canvas.setAttribute("role", "img");
-    canvas.setAttribute(
-      "aria-label",
-      label + (flipped ? ", horizontally flipped" : ", as saved"),
-    );
-    preview.replaceChildren(canvas);
-  }
+function drawMeasurement(canvas, assessment, metric, label) {
+  const view = portrait(canvas, assessment, metric?.lines);
+  view.setAttribute("role", "img");
+  view.setAttribute(
+    "aria-label",
+    metric
+      ? label + " with " + metric.label.toLowerCase() + " overlay"
+      : label,
+  );
+  preview.replaceChildren(view);
+}
+
+function makeMirrorPair(source, label) {
+  const pair = document.createElement("div");
+  pair.className = "mirror-result-pair";
+  const scale = Math.min(1, 960 / Math.max(source.width, source.height));
+  const panels = ["As saved", "Flipped"].map((title, i) => {
+    const panel = document.createElement("div");
+    panel.className = "mirror-result-panel";
+    const thumbnail = document.createElement("canvas");
+    thumbnail.width = Math.max(1, Math.round(source.width * scale));
+    thumbnail.height = Math.max(1, Math.round(source.height * scale));
+    thumbnail.getContext("2d").drawImage(source, 0, 0, thumbnail.width, thumbnail.height);
+    thumbnail.classList.toggle("flipped-view", i === 1);
+    thumbnail.setAttribute("role", "img");
+    thumbnail.setAttribute("aria-label", label + ", " + title.toLowerCase());
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+    panel.append(heading, thumbnail);
+    pair.append(panel);
+    return panel;
+  });
+  preview.replaceChildren(pair);
+  return panels;
 }
 
 function downloadableView(canvas, flipped, active) {
   const button = document.createElement("button");
   button.className = "button secondary";
   button.type = "button";
-  button.textContent = "Download this view as PNG";
+  button.textContent = "Download mirrored PNG";
   const dimensions = document.createElement("small");
   dimensions.textContent = `${canvas.width} × ${canvas.height} px · PNG output`;
   const row = document.createElement("div");
@@ -73,9 +89,10 @@ function downloadableView(canvas, flipped, active) {
     copy.width = canvas.width;
     copy.height = canvas.height;
     const ctx = copy.getContext("2d");
-    if (flipped()) ctx.setTransform(-1, 0, 0, 1, copy.width, 0);
+    const isFlipped = flipped();
+    if (isFlipped) ctx.setTransform(-1, 0, 0, 1, copy.width, 0);
     ctx.drawImage(canvas, 0, 0);
-    const name = flipped() ? "photo-mirror-flipped.png" : "photo-mirror-as-saved.png";
+    const name = isFlipped ? "photo-mirror-flipped.png" : "photo-mirror-as-saved.png";
     button.disabled = true;
     copy.toBlob((blob) => {
       if (active !== generation) return;
@@ -96,7 +113,7 @@ function downloadableView(canvas, flipped, active) {
       track("photo_download", { output_format: "png" });
     }, "image/png");
   });
-  return row;
+  return { row, button };
 }
 
 function display(canvas, assessment, kind, active) {
@@ -121,6 +138,13 @@ function display(canvas, assessment, kind, active) {
           description: "The same image reversed horizontally.",
         },
       ];
+  const localReadings = options.filter((item) => item.metric);
+  if (mode === "ratios" && localReadings.length > 1) options.unshift({
+    title: "All measurements",
+    metric: { label: "all ratio guides", lines: localReadings.flatMap(({ metric }) => metric.lines) },
+    description: "Select a measurement to isolate its guide lines and compare the two crop readings.",
+    overview: true,
+  });
   if (assessment)
     options.push({
       title: "Photo only",
@@ -131,6 +155,26 @@ function display(canvas, assessment, kind, active) {
     ? assessment.quality.label + ". " + assessment.quality.text
     : "";
   quality.hidden = !assessment;
+  action.hidden = !assessment;
+  let priorityIndex = 0;
+  if (mode === "symmetry" && localReadings.length > 1) {
+    const regions = localReadings.slice(1);
+    const cropGap = ({ metric }) => Math.abs(metric.value - metric.alternateValue);
+    const largestShift = regions.reduce((a, b) => (cropGap(b) > cropGap(a) ? b : a));
+    const largestOffset = regions.reduce((a, b) => (b.metric.value > a.metric.value ? b : a));
+    const showShift = cropGap(largestShift) >= 0.005;
+    const region = showShift ? largestShift : largestOffset;
+    priorityIndex = options.indexOf(region);
+    action.textContent = assessment.quality.caution
+      ? `Retake first. ${assessment.quality.text} On this photo, review ${region.title.toLowerCase()}.`
+      : `Start with ${region.title.toLowerCase()}. ${showShift ? "Its reading moved most between crops." : "It has the largest first-crop offset."}`;
+  } else if (assessment) {
+    action.textContent = assessment.quality.caution
+      ? "Retake before comparing ratios. " + assessment.quality.text
+      : "Choose a ratio to see its two spans. Compare photos taken from the same height and distance.";
+  }
+  const mirrorPanels = mode === "mirror" ? makeMirrorPair(canvas, label) : null;
+  const download = mirrorPanels ? downloadableView(canvas, () => selected === 1, active) : null;
   const detail = document.createElement("p");
   const crops = document.createElement("p");
   crops.className = "specialty-crops";
@@ -139,7 +183,12 @@ function display(canvas, assessment, kind, active) {
   const buttons = options.map((item, i) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = item.title + (item.value ? " · " + item.value : "");
+    button.append(document.createTextNode(item.title));
+    if (item.value) {
+      const value = document.createElement("strong");
+      value.textContent = item.value;
+      button.append(" ", value);
+    }
     button.addEventListener("click", () => activate(i));
     return button;
   });
@@ -149,33 +198,52 @@ function display(canvas, assessment, kind, active) {
       button.setAttribute("aria-pressed", String(index === i)),
     );
     detail.textContent = options[index].description;
-    const metric = options[index].metric;
-    crops.hidden = !metric;
-    crops.textContent = metric
-      ? `First crop ${formatPhotoMetric(mode, metric)} · Second crop ${formatPhotoMetric(mode, metric, metric.alternateValue)}`
+    const { metric, overview } = options[index];
+    crops.hidden = !metric || !!overview;
+    crops.textContent = metric && !overview
+      ? `Crop 1: ${formatPhotoMetric(mode, metric)} · Crop 2: ${formatPhotoMetric(mode, metric, metric.alternateValue)}`
       : "";
     caption.textContent = `${label} · ${options[index].title}`;
-    draw(
-      canvas,
-      assessment,
-      options[index].metric,
-      mode === "mirror" && index === 1,
-      label,
-    );
+    if (mirrorPanels) {
+      mirrorPanels.forEach((panel, i) => panel.classList.toggle("is-current", i === index));
+      download.button.textContent = index === 1 ? "Download mirrored PNG" : "Download as-saved PNG";
+    } else {
+      drawMeasurement(canvas, assessment, metric, label);
+    }
   }
   const group = document.createElement("div");
   group.className = "specialty-choices";
   group.append(...buttons);
   views.replaceChildren(group, detail, crops);
-  if (mode === "mirror") views.append(downloadableView(canvas, () => selected === 1, active));
+  if (mirrorPanels) {
+    exportPanel.replaceChildren(group, download.row);
+    exportPanel.hidden = false;
+    views.replaceChildren(detail);
+  }
+  root.classList.add("has-result");
   activate(mode === "mirror" ? 1 : 0);
   output.hidden = false;
   proof.hidden = true;
   result.focus({ preventScroll: true });
-  preview.scrollIntoView({ block: "nearest" });
+  const destination = mirrorPanels ? preview : result;
+  destination.scrollIntoView({ block: "nearest" });
+  if (mode === "symmetry" && priorityIndex) {
+    const jump = document.createElement("button");
+    jump.className = "text-button";
+    jump.type = "button";
+    jump.textContent = "Show " + options[priorityIndex].title.toLowerCase();
+    jump.addEventListener("click", () => { activate(priorityIndex); buttons[priorityIndex].focus(); });
+    action.after(jump);
+    jump.id = "specialty-region-jump";
+  }
 }
 
 function clearView() {
+  root.classList.remove("has-result");
+  byId("specialty-region-jump")?.remove();
+  exportPanel.replaceChildren();
+  exportPanel.hidden = true;
+  action.hidden = true;
   preview.replaceChildren(originalExample);
   caption.textContent = exampleCaption;
   proof.hidden = false;

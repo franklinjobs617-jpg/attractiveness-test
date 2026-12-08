@@ -10,7 +10,9 @@
 
 ## Face Scorecard · A 站
 
-正式域名为 `facescorecard.com`。首页拥有 `attractiveness test` 搜索任务。[评分说明源码](site/method/index.html) 和 [隐私说明源码](site/privacy/index.html) 对应独立的用户问题。PSL 等专项工具按定稿后续扩展。
+[Face Scorecard 官网](https://facescorecard.com/) 提供免费的照片测评。可以先用样片试跑，再用自己的照片查看分数区间、对应量测和复拍建议。想了解结果从哪里来，可以查阅 [公开评分方法](https://facescorecard.com/method/)，查看量测项、参考值与权重。照片在浏览器内处理。
+
+首页承接 `attractiveness test` 搜索任务。[评分说明源码](site/method/index.html) 和 [隐私说明源码](site/privacy/index.html) 对应独立的用户问题。PSL 等专项工具按定稿后续扩展。
 
 - 使用 Node.js 22 或更高版本，运行 `npm ci`、`npm test` 和 `npm run build`。用静态 HTTP 服务器打开 `dist/`。
 - 默认构建用于评审，页面带 `noindex`，robots.txt 禁止抓取。Cloudflare Pages 的构建命令为 `npm run build`，输出目录为 `dist`。正式发布时才为生产环境设置 `SITE_URL=https://facescorecard.com`，生成正式 canonical 和 sitemap。非 main 的 Pages 分支保持预览设置。

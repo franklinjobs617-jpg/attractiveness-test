@@ -1435,6 +1435,14 @@ body {
   min-height: 44px;
   margin-inline: 0.35rem;
 }
+.entry-photo-tip {
+  color: #45483a;
+  font-size: 0.92rem;
+  font-weight: 630;
+}
+.hero-background .start-actions {
+  margin-top: 0.55rem;
+}
 .hero-feedback {
   display: flex;
   align-items: baseline;
@@ -1451,12 +1459,35 @@ body {
 }
 .hero-samples h2 {
   font: 730 1.15rem / 1.2 var(--display);
-  margin: 0 0 0.18rem;
+  margin: 0;
 }
-.hero-samples p {
-  color: #545548;
-  font-size: 0.84rem;
-  margin: 0 0 0.5rem;
+.sample-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  margin-bottom: 0.25rem;
+}
+.sample-heading button {
+  font-size: 0.85rem;
+}
+.retake-evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.75rem, 1fr));
+  gap: 0.5rem;
+  margin-block: 0.95rem;
+}
+.retake-evidence div {
+  border-left: 2px solid #8f9461;
+  padding-inline: 0.7rem 0.2rem;
+}
+.retake-evidence dt {
+  font-size: 0.88rem;
+}
+.retake-evidence dd {
+  margin: 0.15rem 0 0;
+  font-weight: 690;
+  font-variant-numeric: tabular-nums;
 }
 .sample-photo-row {
   display: grid;
@@ -1498,6 +1529,30 @@ body {
   color: var(--muted);
   margin: 0.3rem 0 0;
   max-width: 31ch;
+}
+.score-meaning a {
+  display: block;
+  margin-top: 0.3rem;
+}
+.faq-answers {
+  min-width: 0;
+}
+.faq-group + .faq-group {
+  margin-top: 1.85rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.faq-group h3 {
+  margin-bottom: 0.85rem;
+  font-size: 1.22rem;
+}
+.faq-group dt {
+  scroll-margin-top: 1rem;
+}
+.faq-links {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: start;
 }
 .comparison-actions {
   display: flex;

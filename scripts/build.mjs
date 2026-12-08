@@ -170,16 +170,18 @@ const escapeText = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const faqHtml = faq
-  .map(
-    ({ question, answer }) =>
-      "<dt>" +
-      escapeText(question) +
-      "</dt><dd>" +
-      escapeText(answer) +
-      "</dd>",
-  )
-  .join("\n");
+const faqHtml = [
+  ["start", "Taking the test"],
+  ["score", "Understanding the score"],
+  ["retry", "Photo quality and privacy"],
+].map(([key, label]) => {
+  const entries = faq
+    .filter(({ group }) => group === key)
+    .map(({ id, question, answer }) =>
+      `<dt id="${escapeText(id)}">${escapeText(question)}</dt><dd>${escapeText(answer)}</dd>`,
+    );
+  return `<section class="faq-group"><h3>${label}</h3><dl>${entries.join("\n")}</dl></section>`;
+}).join("\n");
 const band = ({ low, high }) => low.toFixed(1) + "–" + high.toFixed(1);
 const cases = Object.entries(samples.portraits ?? {})
   .map(
@@ -195,8 +197,8 @@ const cases = Object.entries(samples.portraits ?? {})
   </article>`,
   )
   .join("");
-const featured = samples.hero;
-const heroChoices = [featured, samples.studio]
+const featured = samples.studio;
+const heroChoices = [featured, samples.hero]
   .map(
     (item, index) =>
       `<button type="button" data-portrait="${escapeText(item.id)}" data-person="${escapeText(item.label)}" data-shadow="${escapeText(item.shadow)}" data-pair="${escapeText(item.pair)}" data-score="${band(item)}" data-symmetry="${escapeText(item.symmetry)}" data-spacing="${escapeText(item.spacing)}" data-proportion="${escapeText(item.proportion)}" aria-pressed="${index === 0}" disabled>${escapeText(item.label)}</button>`,
@@ -204,7 +206,7 @@ const heroChoices = [featured, samples.studio]
   .join("");
 const quickSamples = [
   [featured.id, featured],
-  [samples.studio.id, samples.studio],
+  [samples.hero.id, samples.hero],
   ["maya", samples.portraits.maya],
   ["kai", samples.portraits.kai],
 ]
@@ -425,6 +427,9 @@ for (const [route, file, title, description] of releaseRoutes) {
     FAQ: faqHtml,
     REFERENCE_ROWS: referenceRows,
     HERO_ID: escapeText(featured.id),
+    HERO_NAME: escapeText(featured.label),
+    HERO_SHADOW: escapeText(featured.shadow),
+    HERO_PAIR: escapeText(featured.pair),
     QUICK_SAMPLES: quickSamples,
     HERO_CHOICES: heroChoices,
     HERO_BAND: band(featured),

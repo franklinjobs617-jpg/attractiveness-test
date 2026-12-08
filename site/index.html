@@ -4,11 +4,14 @@
       <div class="hero-copy">
         <h1 id="title">Attractiveness <em>Test</em></h1>
         <p class="lede">
-          Use a selfie to see a face score based on symmetry and proportions.
-          Open any measurement to see where it comes from, and compare a retake
-          if the light or angle gets in the way.
+          Get a 1–10 face geometry score range from a selfie. See which
+          measurements shaped it and compare a retake if the light or angle
+          gets in the way.
         </p>
         <div id="upload" class="upload">
+          <p id="photo-format-tip" class="entry-photo-tip">
+            One face, straight on, in even light.
+          </p>
           <div class="start-actions">
             <label class="button primary file-button"
               ><span class="upload-icon" aria-hidden="true"></span>Choose a
@@ -17,7 +20,7 @@
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
                 aria-label="Choose a photo"
-                aria-describedby="file-help"
+                aria-describedby="photo-format-tip file-help"
             /></label>
             <button
               class="text-button hero-camera"
@@ -99,8 +102,11 @@
           id="try-samples"
           aria-labelledby="try-samples-title"
         >
-          <h2 id="try-samples-title" tabindex="-1">Try a sample</h2>
-          <p>Choose a portrait to see its scorecard.</p>
+          <div class="sample-heading">
+            <h2 id="try-samples-title" tabindex="-1">Try a sample</h2>
+            <button type="button" class="text-button" data-sample="{{HERO_ID}}"
+              data-fresh-sample>Run a sample scorecard</button>
+          </div>
           <div class="sample-photo-row">{{QUICK_SAMPLES}}</div>
         </section>
       </div>
@@ -124,14 +130,14 @@
             width="720"
             height="900"
             fetchpriority="high"
-            alt="Arun, a generated adult sample, in even light"
+            alt="{{HERO_NAME}}, a generated adult sample, in even light"
           />
           <img
             class="study-shadow"
-            src="/assets/atlas-shadow.webp"
+            src="/assets/{{HERO_SHADOW}}.webp"
             width="720"
             height="900"
-            alt="A generated lighting variation of the same sample portrait, with shadow on one side"
+            alt="{{HERO_NAME}} with side shadow, a generated lighting variation"
           />
           <canvas
             id="scan-overlay"
@@ -200,7 +206,7 @@
           <button
             type="button"
             id="measure-hero-pair"
-            data-sample="hero-pair"
+            data-sample="{{HERO_PAIR}}"
           >
             Compare sample photos
           </button>
@@ -295,7 +301,8 @@
           <span>Face geometry score</span><strong id="band"></strong
           ><small> / 10</small>
           <p class="score-meaning">
-            Symmetry and proportions measured from this photo.
+            Based on two crops of this photo.
+            <a href="#score-range">How to read the range</a>
           </p>
         </div>
       </div>
@@ -741,9 +748,14 @@
       <div class="example-intro">
         <h2 id="tips-title">Take a clearer<br /><em>comparison photo.</em></h2>
         <p>
-          Compare two versions of one portrait to see how lighting changes photo
-          quality and which measurements stay close.
+          In this sample, side shadow raises the top of the score range by half
+          a point. The ranges still overlap. Take the photo with even light as
+          your baseline, then check the readings below.
         </p>
+        <dl class="retake-evidence" aria-label="Readings from the two sample photos">
+          <div><dt>Eye spacing</dt><dd>{{STUDIO_SPACING}} to {{SIDE_SPACING}}</dd></div>
+          <div><dt>Lower-face share</dt><dd>{{STUDIO_PROPORTION}} to {{SIDE_PROPORTION}}</dd></div>
+        </dl>
         <p class="tip">
           <strong>For your own comparison</strong>Use one person, both eyes
           visible and a relaxed expression. Keep the camera at eye level and
@@ -882,9 +894,12 @@
   </section>
   <section class="wrap faq" aria-labelledby="faq-title">
     <div>
-      <h2 id="faq-title">Before you <em>test.</em></h2>
-      <a class="text-link" href="/method/">Read the scoring method</a>
+      <h2 id="faq-title">Attractiveness test <em>FAQ</em></h2>
+      <div class="faq-links">
+        <a class="text-link" href="/method/">Read the scoring method</a>
+        <a class="text-link" href="/guides/take-a-test-photo/">Get the photo checklist</a>
+      </div>
     </div>
-    <dl>{{FAQ}}</dl>
+    <div class="faq-answers">{{FAQ}}</div>
   </section>
 </main>

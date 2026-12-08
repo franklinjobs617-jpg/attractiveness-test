@@ -1,18 +1,68 @@
 [
   {
-    "question": "What does my face rating mean?",
-    "answer": "It reflects how closely three measurements from your photo align with this tool’s geometric references. Select a measurement to see the lines, the value and what it means. The score is one way to describe a portrait, and personal taste varies."
+    "group": "start",
+    "id": "faq-picture-test",
+    "question": "How do I take an attractiveness test with a picture?",
+    "answer": "Choose one front-facing selfie or use your camera in a supported browser. You’ll get a score range out of 10 and readings for symmetry, eye spacing and lower-face proportion. Use the sample scorecard to try the whole flow before choosing your own photo."
   },
   {
-    "question": "Can this answer “how attractive am I”?",
-    "answer": "The test reads the part of photographic appearance that is visible as symmetry and proportion. It uses a fixed geometry method with no human preference calibration. Expression, styling and how people see you in person go beyond the scorecard."
+    "group": "start",
+    "id": "faq-free",
+    "question": "Is the photo test free?",
+    "answer": "Yes. You can measure a selfie, inspect all three readings and compare a retake for free. You don’t need an account or an email address."
   },
   {
-    "question": "Which photo works best?",
-    "answer": "Choose a sharp solo portrait with both eyes visible and room around your chin. Use soft light and keep the camera at eye level. The tool offers a specific retake tip when a photo cannot be read clearly."
+    "group": "start",
+    "id": "faq-same-formula",
+    "question": "Does the test work the same way for men and women?",
+    "answer": "Face Scorecard uses the same three measures and weights for everyone. It doesn’t ask for or infer gender for scoring. The formula has no population calibration, so the result won’t tell you how you rank within a demographic group."
   },
   {
-    "question": "Do I need an account or have to upload my photo?",
-    "answer": "No account is required, and each test is free. Your browser processes both photos on your device. Use Clear results or leave the page to discard the two working copies."
+    "group": "score",
+    "id": "faq-accuracy",
+    "question": "How accurate is an AI attractiveness test?",
+    "answer": "You can check where this tool placed its landmarks, read both crops and see the formula that produced the range. Light, head angle, expression and framing can move those readings. Face Scorecard has no validation against human attractiveness ratings."
+  },
+  {
+    "group": "score",
+    "id": "faq-chatgpt",
+    "question": "Is this the same as asking ChatGPT to rate my selfie?",
+    "answer": "A general chatbot may describe a selfie in different ways depending on the prompt or model. Face Scorecard uses a local landmark detector and fixed geometric rules. Its result includes the measured lines and the two crop readings so you can inspect the inputs to the score."
+  },
+  {
+    "group": "score",
+    "id": "score-range",
+    "question": "What does my face score range mean?",
+    "answer": "The lower and higher readings from two crops of one photo are rounded outward to the nearest half point. A 7.5–8.0 range describes how the visible measurements fit this tool’s references. It gives you no percentile or probability that another person would rate you that way."
+  },
+  {
+    "group": "score",
+    "id": "faq-different-photos",
+    "question": "Why did two photos give me different scores?",
+    "answer": "Light, face angle, lens distance and expression can change where the tool sees feature edges. Open the two-photo comparison and check quality and individual readings first, especially if the ranges overlap. Retake with the same setup and change one thing at a time."
+  },
+  {
+    "group": "score",
+    "id": "faq-attractive",
+    "question": "Can a selfie tell me how attractive I am?",
+    "answer": "One selfie can show a few measurable proportions. How someone sees you also depends on expression, styling, personal taste and the way you come across in person. Use the scorecard to inspect a photo or compare a retake."
+  },
+  {
+    "group": "retry",
+    "id": "faq-best-photo",
+    "question": "What kind of selfie gives the clearest result?",
+    "answer": "Use a sharp photo of one face in soft front light. Hold the camera at eye level and leave both eyes, the nose and the chin visible. Step back from the camera and skip filters, sunglasses and deep side shadows."
+  },
+  {
+    "group": "retry",
+    "id": "faq-no-result",
+    "question": "Why couldn’t the test read my photo?",
+    "answer": "The image may be hard to decode, exceed 10 MB, contain multiple faces or leave too few features visible. Try a clear JPG, PNG or WebP of one person. HEIC works when your browser can open it. If Face Scorecard offers a retake, follow the specific photo-check tip."
+  },
+  {
+    "group": "retry",
+    "id": "faq-privacy",
+    "question": "Is it safe to use my own photo? Does it leave my device?",
+    "answer": "The photo test runs in your browser. Face Scorecard doesn’t send the image to a scoring server. Choose Clear results or leave the page to discard the working copies. The privacy page explains the site’s usage data separately."
   }
 ]

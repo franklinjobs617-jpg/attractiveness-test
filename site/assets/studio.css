@@ -1534,6 +1534,12 @@ body {
   display: block;
   margin-top: 0.3rem;
 }
+.report-primary-actions {
+  margin-block: 0 1.05rem;
+}
+#measurement-breakdown {
+  scroll-margin-top: 5rem;
+}
 .faq-answers {
   min-width: 0;
 }

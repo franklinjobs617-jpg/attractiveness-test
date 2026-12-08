@@ -288,8 +288,8 @@
 #specialty-export .specialty-choices button { min-height: 44px; }
 #specialty-export .specialty-download { margin: 0; }
 @media (max-width: 700px) {
-  .specialty-workbench.has-result:not([data-tool="mirror"]) .specialty-figure { grid-row: 3; }
   .specialty-workbench.has-result:not([data-tool="mirror"]) .specialty-results { grid-row: 2; }
+  .specialty-results .specialty-figure { margin-block: .6rem .3rem; }
   .mirror-result-pair { grid-template-columns: minmax(0, 1fr); }
   .mirror-result-panel:not(.is-current) { display: none; }
 }

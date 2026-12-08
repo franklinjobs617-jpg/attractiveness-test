@@ -21,6 +21,8 @@ const readings = id("outline-readings");
 const controls = id("outline-controls");
 const guide = id("outline-guide");
 const otherGuide = id("outline-other-guide");
+const haircutPreview = id("outline-haircuts");
+const haircutOptions = id("outline-haircut-options");
 const evidence = id("outline-evidence");
 const sampleButtons = [...studio.querySelectorAll("[data-outline-sample]")];
 let generation = 0;
@@ -103,6 +105,8 @@ function shapeResult(first, second, demo) {
       ? "Both shapes are plausible. Compare the two haircut sections and use the shape you see in the mirror."
       : "Use this outline as a starting point when choosing a haircut.";
     const guidePath = "/guides/hairstyles-for-your-face-shape/#";
+    haircutOptions.replaceChildren(id("outline-haircuts-" + match.primary).content.cloneNode(true));
+    haircutPreview.hidden = false;
     guide.href = guidePath + match.primary;
     guide.textContent = shapeNames[match.primary] + " haircut ideas";
     otherGuide.hidden = !match.alternative;
@@ -192,6 +196,10 @@ function reset() {
   controls.replaceChildren();
   guide.hidden = true;
   otherGuide.hidden = true;
+  if (haircutPreview) {
+    haircutOptions.replaceChildren();
+    haircutPreview.hidden = true;
+  }
   evidence.hidden = true;
   evidence.textContent = "";
   for (const button of sampleButtons) button.setAttribute("aria-pressed", "false");

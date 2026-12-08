@@ -24,6 +24,7 @@
   padding-top: 0.75rem;
   border-top: 1px solid var(--outline-rule);
 }
+.psl-lookup-hint { margin: 0 0 .4rem; font-size: .88rem; color: var(--field-muted, #4b5345); }
 .psl-lookup-fields { display: grid; grid-template-columns: minmax(0, 12rem) auto; justify-content: start; gap: 0.42rem; }
 .psl-lookup-fields input {
   min-width: 0;

@@ -42,9 +42,10 @@
   <section class="phi-manual" id="phi-manual">
     <div><h2>Calculate from two measurements</h2><p>Use the same unit for both lengths, including pixels from one photo.</p></div>
     <form id="phi-numbers">
-      <div><label for="phi-height">Hairline to chin</label><input id="phi-height" type="number" step="any" min="0.001" required value="161.8"></div>
-      <div><label for="phi-width">Cheek to cheek</label><input id="phi-width" type="number" step="any" min="0.001" required value="100"></div>
+      <div><label for="phi-height">Hairline to chin</label><input id="phi-height" type="number" inputmode="decimal" step="any" min="0.001" required></div>
+      <div><label for="phi-width">Cheek to cheek</label><input id="phi-width" type="number" inputmode="decimal" step="any" min="0.001" required></div>
       <button class="button primary" type="submit">Compare with φ</button>
+      <button id="phi-number-example" class="text-button" type="button">Show example (161.8 ÷ 100)</button>
       <output id="phi-number-result" for="phi-height phi-width" aria-live="polite"></output>
     </form>
   </section>

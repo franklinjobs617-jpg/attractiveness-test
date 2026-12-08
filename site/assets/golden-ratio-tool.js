@@ -20,6 +20,10 @@ const visibility = element("phi-visibility");
 const undo = element("phi-undo");
 const clear = element("phi-clear");
 const hairlineSet = controls.querySelector('[data-phi-place="hairline"]');
+const manualForm = element("phi-numbers");
+const manualHeight = element("phi-height");
+const manualWidth = element("phi-width");
+const manualResult = element("phi-number-result");
 let generation = 0;
 let state;
 
@@ -160,7 +164,8 @@ element("phi-obscured").addEventListener("click", () => {
   generation++;
   reset();
   notice("Retake with your hairline, chin and cheeks visible, or enter measurements instead.", true);
-  element("phi-height").focus({ preventScroll: true });
+  manualResult.textContent = "";
+  manualHeight.focus({ preventScroll: true });
   element("phi-manual").scrollIntoView({ block: "nearest" });
 });
 for (const button of controls.querySelectorAll("[data-phi-place]")) {
@@ -235,10 +240,18 @@ element("phi-clear").addEventListener("click", () => {
   notice("Photo cleared.");
   upload.focus();
 });
-element("phi-numbers").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const value = compareWithPhi(element("phi-height").valueAsNumber, element("phi-width").valueAsNumber);
-  element("phi-number-result").textContent = value
-    ? `${value.ratio.toFixed(3)} : 1 · ${describeDifference(value.difference)}`
+function showManualRatio(height, width, label) {
+  const value = compareWithPhi(height, width);
+  manualResult.textContent = value
+    ? `${label} · ${value.ratio.toFixed(3)} : 1 · ${describeDifference(value.difference)}`
     : "Enter two positive lengths in the same unit.";
+}
+
+manualForm.addEventListener("input", () => { manualResult.textContent = ""; });
+manualForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  showManualRatio(manualHeight.valueAsNumber, manualWidth.valueAsNumber, "Your entered measurements");
+});
+element("phi-number-example").addEventListener("click", () => {
+  showManualRatio(161.8, 100, "Example measurements");
 });

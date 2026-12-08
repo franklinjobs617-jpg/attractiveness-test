@@ -255,6 +255,22 @@ const referenceRows = referenceValues
 const specialtyTemplate = await read("templates/specialty-tool.html");
 const outlineTemplate = await read("templates/face-outline-studio.html");
 const pslLookupTemplate = await read("templates/psl-lookup.html");
+const haircuts = JSON.parse(await read("site/haircuts.json"));
+const hairContent = Object.fromEntries(Object.entries(haircuts).flatMap(([shape, { cuts, quote }]) => [
+  ["HAIR_CUTS_" + shape.toUpperCase(), Object.entries(cuts).map(([length, { name, request }]) =>
+    `<dt>${escapeText(name)}</dt><dd data-cut="${length}">${escapeText(request)}</dd>`,
+  ).join("\n          ")],
+  ["HAIR_QUOTE_" + shape.toUpperCase(), `<blockquote>${escapeText(quote)}</blockquote>`],
+]));
+const shapeHaircuts = `<aside class="outline-haircut-preview" id="outline-haircuts" hidden>
+  <div id="outline-haircut-options"></div>
+  <p id="outline-guide-note">The full guide opens in a new tab.</p>
+</aside>` + Object.entries(haircuts).map(([shape, { cuts, quote }]) =>
+  `<template id="outline-haircuts-${shape}"><h3>Haircut ideas for ${profiles[shape].label.toLowerCase()} faces</h3>
+  <ul>${Object.values(cuts).map(({ name }) => `<li>${escapeText(name)}</li>`).join("")}</ul>
+  <p>Ask your stylist ${escapeText(quote)}</p></template>`,
+).join("");
+const newGuideTab = ' target="_blank" rel="noopener" aria-describedby="outline-guide-note"';
 const profileImage = (key, lazy = true) =>
   `<img src="/assets/shape-atlas/${key}.webp" width="512" height="512"${lazy ? ' loading="lazy"' : ""} alt="${escapeText(profiles[key].alt)}">`;
 const shapeOutline = ({ outline }) =>
@@ -355,6 +371,8 @@ for (const [route, file, title, description] of releaseRoutes) {
         : '<span class="psl-drag-note">Drop a photo · </span>JPG, PNG, WebP or compatible HEIC · Up to 10 MB')
       .replace("\n{{OUTLINE_LOOKUP}}", route === pslPath ? "\n" + pslLookupTemplate.trimEnd() : "")
       .replace("{{SHAPE_PREVIEW}}", guided ? shapePreview : "")
+      .replace("{{OUTLINE_HAIRCUTS}}", guided ? shapeHaircuts : "")
+      .replaceAll("{{OUTLINE_GUIDE_TARGET}}", guided ? newGuideTab : "")
       .replace("{{OUTLINE_PREVIEW_HIDDEN}}", guided ? " hidden" : "")
       .replace("{{OUTLINE_COMPARE_LINK}}", guided
         ? '<a id="outline-compare" class="text-link" href="#compare-face-shapes" hidden>Compare similar shapes</a>' : "")
@@ -406,6 +424,7 @@ for (const [route, file, title, description] of releaseRoutes) {
     mobileGroup("How it works", methodLinks);
   const phiSample = ratioFromGuides(goldenSample.guides, goldenSample.size, goldenSample.size);
   const values = {
+    ...hairContent,
     SCORE_GUIDE_RANGES: [["Original", samples.studio], ["Shaded copy", samples.sidelight]].map(([label, item]) => {
       const start = Math.min(samples.studio.low, samples.sidelight.low);
       const end = Math.max(samples.studio.high, samples.sidelight.high);

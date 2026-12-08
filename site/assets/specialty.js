@@ -6,6 +6,7 @@ import { portrait } from "./portrait.js";
 const root = document.getElementById("specialty-tool");
 const byId = (id) => document.getElementById(id);
 const preview = byId("specialty-preview");
+const figure = preview.closest("figure");
 const originalExample = preview.firstElementChild;
 const file = byId("specialty-file");
 const sample = byId("specialty-sample");
@@ -20,6 +21,7 @@ const action = byId("specialty-action");
 const exportPanel = byId("specialty-export");
 const views = byId("specialty-views");
 const mode = root.dataset.tool;
+const smallViewport = window.matchMedia("(max-width: 700px)");
 let generation = 0;
 let queue = Promise.resolve();
 
@@ -33,6 +35,17 @@ function notice(message, error = false) {
   status.textContent = message;
   status.classList.toggle("error", error);
 }
+
+function positionMeasurementPreview() {
+  if (mode === "mirror") return;
+  if (smallViewport.matches && root.classList.contains("has-result")) {
+    views.append(figure);
+  } else if (figure.parentElement !== root) {
+    root.insertBefore(figure, output);
+  }
+}
+
+smallViewport.addEventListener("change", positionMeasurementPreview);
 
 function drawMeasurement(canvas, assessment, metric, label) {
   const view = portrait(canvas, assessment, metric?.lines);
@@ -189,7 +202,7 @@ function display(canvas, assessment, kind, active) {
       value.textContent = item.value;
       button.append(" ", value);
     }
-    button.addEventListener("click", () => activate(i));
+    button.addEventListener("click", () => selectView(i));
     return button;
   });
   function activate(index) {
@@ -211,6 +224,10 @@ function display(canvas, assessment, kind, active) {
       drawMeasurement(canvas, assessment, metric, label);
     }
   }
+  function selectView(index) {
+    activate(index);
+    if (!mirrorPanels && smallViewport.matches) figure.scrollIntoView({ block: "nearest" });
+  }
   const group = document.createElement("div");
   group.className = "specialty-choices";
   group.append(...buttons);
@@ -221,6 +238,7 @@ function display(canvas, assessment, kind, active) {
     views.replaceChildren(detail);
   }
   root.classList.add("has-result");
+  positionMeasurementPreview();
   activate(mode === "mirror" ? 1 : 0);
   output.hidden = false;
   proof.hidden = true;
@@ -232,7 +250,10 @@ function display(canvas, assessment, kind, active) {
     jump.className = "text-button";
     jump.type = "button";
     jump.textContent = "Show " + options[priorityIndex].title.toLowerCase();
-    jump.addEventListener("click", () => { activate(priorityIndex); buttons[priorityIndex].focus(); });
+    jump.addEventListener("click", () => {
+      buttons[priorityIndex].focus({ preventScroll: true });
+      selectView(priorityIndex);
+    });
     action.after(jump);
     jump.id = "specialty-region-jump";
   }
@@ -240,6 +261,7 @@ function display(canvas, assessment, kind, active) {
 
 function clearView() {
   root.classList.remove("has-result");
+  positionMeasurementPreview();
   byId("specialty-region-jump")?.remove();
   exportPanel.replaceChildren();
   exportPanel.hidden = true;
@@ -311,6 +333,7 @@ sample.addEventListener("click", () =>
     return response.blob();
   }, "sample"),
 );
+sample.disabled = false;
 byId("specialty-clear").addEventListener("click", () => {
   generation++;
   root.removeAttribute("aria-busy");

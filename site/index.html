@@ -306,6 +306,19 @@
           </p>
         </div>
       </div>
+      <div class="result-actions report-primary-actions">
+        <button id="replace" type="button" class="button primary">
+          Compare another photo
+        </button>
+        <a class="text-link" href="#measurement-breakdown">See the three measurements</a>
+        <a
+          id="another-sample"
+          class="text-link"
+          href="#try-samples-title"
+          hidden
+          >Try another sample</a
+        >
+      </div>
       <div class="report-grid">
         <figure id="report-figure">
           <div id="result-picture"></div>
@@ -322,7 +335,7 @@
         </figure>
         <div class="metric-panel">
           <div class="metric-panel-heading">
-            <h3>Measurement breakdown</h3>
+            <h3 id="measurement-breakdown" tabindex="-1">Measurement breakdown</h3>
             <span id="result-landmarks"></span>
           </div>
           <p>Open a measurement to see its lines, readings from both crops and how it contributes to the score.</p>
@@ -339,16 +352,6 @@
         </div>
       </div>
       <div class="result-actions">
-        <button id="replace" type="button" class="button primary">
-          Compare another photo
-        </button>
-        <a
-          id="another-sample"
-          class="text-link"
-          href="#try-samples-title"
-          hidden
-          >Try another sample</a
-        >
         <button id="remove" type="button" class="button secondary">
           Clear results
         </button>

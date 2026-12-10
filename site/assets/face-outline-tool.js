@@ -71,8 +71,8 @@ function labelMatch({ primary, alternative }) {
 
 function setShapeLink(link, shape, englishPath, alternate = false) {
   if (italiano) {
-    link.href = shape === "round" ? "/it/tagli-capelli-viso-tondo/" : "#shape-" + shape;
-    link.textContent = shape === "round" ? "Tagli per il viso tondo" : "Profilo: " + tr(shapeNames[shape]);
+    link.href = "/it/tagli-capelli-forma-del-viso/#" + shape;
+    link.textContent = (alternate ? "Confronta il profilo " : "Tagli per il profilo ") + tr(shapeNames[shape]).toLowerCase();
     return;
   }
   link.href = englishPath + shape;
@@ -81,13 +81,13 @@ function setShapeLink(link, shape, englishPath, alternate = false) {
 
 function shapeResult(first, second, demo) {
   const forehead = outlineChoice(tr("How wide is your forehead compared with your cheekbones?"), [
-    ["", "Skip this step"],
+    ["", tr("Skip this step")],
     ["wide", tr("My forehead looks wider")],
     ["similar", tr("They look about the same")],
     ["narrow", tr("My forehead looks narrower")],
   ]);
   const jaw = outlineChoice(tr("What outline can you see at your jaw?"), [
-    ["", "Skip this step"],
+    ["", tr("Skip this step")],
     ["angled", tr("Defined corners")],
     ["rounded", tr("A smooth, rounded curve")],
     ["tapered", tr("A taper toward the chin")],

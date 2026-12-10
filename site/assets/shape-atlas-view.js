@@ -1,3 +1,4 @@
+import { italiano, tr } from "./locale.js";
 import { comparisons, profiles } from "./shape-atlas.js";
 
 const stage = document.getElementById("shape-preview");
@@ -14,11 +15,11 @@ const panels = [...compareSection.querySelectorAll("[data-pair-panel]")];
 function showPreview(key) {
   const profile = profiles[key];
   image.src = "/assets/shape-atlas/" + key + ".webp";
-  image.alt = profile.alt;
-  shape.textContent = profile.label;
-  cue.textContent = profile.cue;
+  image.alt = tr(profile.alt);
+  shape.textContent = tr(profile.label);
+  cue.textContent = tr(profile.cue);
   atlasLink.href = "#shape-" + key;
-  atlasLink.textContent = "Read the " + profile.label.toLowerCase() + " profile";
+  atlasLink.textContent = italiano ? tr(profile.label + " profile") : "Read the " + profile.label.toLowerCase() + " profile";
   picture.dataset.shape = key;
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     for (const animation of image.getAnimations()) animation.cancel();

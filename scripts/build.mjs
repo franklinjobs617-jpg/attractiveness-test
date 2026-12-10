@@ -376,6 +376,7 @@ const pslBandExamples = [
     return `<div><dt>${score.toFixed(1)}</dt><dd><a href="#psl-band-${band.min}">${escapeText(band.title)}</a></dd></div>`;
   }).join("")}</dl></article>`,
 ).join("\n");
+const renderedPages = new Map();
 for (const [route, file, title, description] of releaseRoutes) {
   let content = await read("site/" + file);
   const outline = outlinePages[route];
@@ -598,6 +599,7 @@ for (const [route, file, title, description] of releaseRoutes) {
     head.push('<link rel="stylesheet" href="/assets/shape-atlas.css">');
     head.push('<script type="module" src="/assets/shape-atlas-view.js"></script>');
   }
+  let structuredData;
   if (home) {
     head.push(
       '<link rel="preload" href="/assets/titles.woff2" as="font" type="font/woff2" crossorigin>',
@@ -610,7 +612,7 @@ for (const [route, file, title, description] of releaseRoutes) {
           base +
           '/assets/studio-measured.webp">',
       );
-      const data = {
+      structuredData = {
         "@context": "https://schema.org",
         "@graph": [
           {
@@ -633,32 +635,31 @@ for (const [route, file, title, description] of releaseRoutes) {
       };
       head.push(
         '<script type="application/ld+json">' +
-          JSON.stringify(data).replaceAll("<", "\\u003c") +
+          JSON.stringify(structuredData).replaceAll("<", "\\u003c") +
           "</script>",
       );
     }
   }
+  const pageHeader = header.replace("{{BRAND_URL}}", pslOnly ? pslPath : "/")
+    .replace("{{WIDE_NAV}}", desktopNav).replace("{{MOBILE_NAV}}", mobileNav);
+  const sharedFooter = footer.replace("{{FOOTER_TOOLS}}", links(toolLinks))
+    .replace("{{FOOTER_GUIDES}}", links(guideLinks));
+  if (localRoute) {
+    renderedPages.set(route, {
+      header: pageHeader, body: content, head, structuredData,
+      footer: sharedFooter.replace("{{FOOTER_METHOD}}", links(methodLinks)),
+    });
+  }
+  const pageFooter = pslOnly
+    ? `<footer class="site-footer site-directory"><div class="wrap directory-grid standalone-footer-links"><div class="directory-intro"><a class="brand" href="${pslPath}">Face Scorecard</a><p>Look up a PSL band or estimate a photo score on your device.</p></div><nav aria-label="PSL tools and method"><strong>PSL scale</strong>${links(pslLinks)}</nav></div></footer>`
+    : sharedFooter.replace("{{FOOTER_METHOD}}", links(methodLinks) + languageLink);
   const path = join(dist, file);
   await mkdir(join(path, ".."), { recursive: true });
-  await writeFile(
-    path,
-    head.join("\n") +
-      "</head><body>" +
-      header.replace("{{BRAND_URL}}", pslOnly ? pslPath : "/")
-        .replace("{{WIDE_NAV}}", desktopNav).replace("{{MOBILE_NAV}}", mobileNav) +
-      content +
-      (pslOnly
-        ? `<footer class="site-footer site-directory"><div class="wrap directory-grid standalone-footer-links"><div class="directory-intro"><a class="brand" href="${pslPath}">Face Scorecard</a><p>Look up a PSL band or estimate a photo score on your device.</p></div><nav aria-label="PSL tools and method"><strong>PSL scale</strong>${links(pslLinks)}</nav></div></footer>`
-        : footer.replace("{{FOOTER_TOOLS}}", links(toolLinks))
-          .replace("{{FOOTER_GUIDES}}", links(guideLinks))
-          .replace("{{FOOTER_METHOD}}", links(methodLinks) + languageLink)) +
-      "</body></html>\n",
-  );
+  await writeFile(path, head.join("\n") + "</head><body>" + pageHeader + content + pageFooter + "</body></html>\n");
 }
 if (!pslOnly)
   await renderItalianPages({
-    sourceDir: dir("site"), dist, production, origin: base, tagManager,
-    showAds: adSenseScriptEnabled, adSensePublisher,
+    sourceDir: dir("site"), dist, production, origin: base, renderedPages,
   });
 const dep = dir("node_modules/@vladmandic/face-api");
 await mkdir(join(dist, "vendor/models"), { recursive: true });

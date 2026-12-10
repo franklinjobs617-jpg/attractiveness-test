@@ -1,3 +1,5 @@
+import { tr } from "./locale.js";
+
 const form = document.getElementById("hair-brief-form");
 const shape = document.getElementById("hair-brief-shape");
 const length = document.getElementById("hair-brief-length");
@@ -14,9 +16,9 @@ const routines = {
 function updateBrief() {
   const section = document.getElementById(shape.value);
   const cut = section.querySelector('[data-cut="' + length.value + '"]');
-  const textureNote = texture.value ? " My hair is naturally " + texture.value + "." : "";
-  brief.value = "I’d like to use “" + cut.previousElementSibling.textContent +
-    "” as a starting point." + textureNote + " " + cut.textContent + " " + routines[routine.value];
+  const textureNote = texture.value ? " " + tr("My hair is naturally {texture}.", { texture: tr(texture.value) }) : "";
+  brief.value = tr("I’d like to use “{cut}” as a starting point.", { cut: cut.previousElementSibling.textContent }) +
+    textureNote + " " + cut.textContent + " " + tr(routines[routine.value]);
   status.textContent = "";
 }
 
@@ -31,11 +33,11 @@ for (const link of document.querySelectorAll("[data-hair-shape]")) {
 document.getElementById("hair-copy-button").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(brief.value);
-    status.textContent = "Brief copied.";
+    status.textContent = tr("Brief copied.");
   } catch {
     brief.focus();
     brief.select();
-    status.textContent = "Brief selected. Use your device’s copy command.";
+    status.textContent = tr("Brief selected. Use your device’s copy command.");
   }
 });
 updateBrief();

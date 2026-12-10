@@ -1,52 +1,40 @@
-# Face Scorecard · Italian release brief
+# Face Scorecard 意大利语本地化
 
-Research baseline: Semrush Italy desktop, 10 December 2026, and the supplied Top 10 snapshots. Volume is estimated monthly searches. Variants can overlap. Scope: an indexable Italian section in a production build, with a noindex review build for this delivery. The English routes and calculations are the production baseline.
+## 共用页面规则
 
-| Route | Query and Italian evidence | Visitor task and finish line |
+**英意共用页面模板、内容结构、交互和素材。意大利语按本地核心词重写标题、正文和 FAQ。**
+
+- 已有英文页是对应意大利语页的结构和功能基准。页面区块、示例、方法、图表、帮助、结果、失败恢复和无障碍操作覆盖一致。本地化图注、替代文本、交互提示和数字格式。两种语言使用同一套计算与测量。
+- 每页保留一条英文与意大利语的配对记录。用目标市场真实搜索词确定入口、标题和文案，再用 3–5 个同意图竞品页面逐页对标。用“发现 → 本页落实 → 可复测结果”记录依据。工具是否完成测试、有没有返回结果，以实际复测范围注明。
+- 新词与现有页面任务相同，在该页对应区块覆盖。未配对的页面保留英文链接。等页面能提供一个完整、独立的本地任务时再立项。
+- `scripts/build.mjs` 提供同一个已渲染的英文页面，包括公共导航、正文、页脚和依赖。意大利语目录重写文案并映射对应链接。正文词条遗漏或过期会使构建失败，动态 UI 走语言字典。新增英文字段或区块时，同次补齐意大利语。
+
+## 意大利语页面与搜索依据
+
+数据来自委托方提供的 2026 年 12 月 10 日 Semrush 意大利桌面截图。搜索量为月度估算。同意图变体可以重叠。
+
+| 对应英文页 | 意大利语页 · 主词 | 保留的体验和本地切入点 |
 | --- | --- | --- |
-| `/it/` | `test bellezza viso` 590, KD 14. `punteggio bellezza viso` 90, KD 17. | Use a sample or a selfie and interpret three measurements, a range from 1 to 10, and one practical retake. |
-| `/it/forma-del-viso/` | `forme del viso` 1,000, KD 13. `come capire la forma del viso` 480, KD 15. | Read the closest profile and evidence from a photo or check the outline manually. |
-| `/it/tagli-capelli-viso-tondo/` | `taglio capelli viso tondo` 2,400, KD 23. `viso tondo taglio capelli corti` 2,900, KD 25. | Find short, medium or long examples and take a specific instruction to the stylist. |
-| `/it/psl-scale/` | `psl scale` 1,000, KD 16. `psl scale test` 210, KD 9. `scala psl` 90, KD 6. | Estimate a photo or interpret a score, including a decimal comma, through the site’s own 1–8 scale. |
+| `/` | `/it/` · **test bellezza viso** 590，KD 14。变体 `punteggio bellezza viso` 90，KD 17 | 四个人像样片、动画展示 68 个关键点、三项数据、示例筛选、两次裁切、两张照片对比和坏图重试。本地文案说明怎样拍、如何读 1–10 分区间，以及何时值得重拍。 |
+| `/tools/face-shape-detector/` | `/it/forma-del-viso/` · **forme del viso** 1,000，KD 13。变体 `come capire la forma del viso` 480，KD 15 | 自拍检测、六脸型图谱、相近轮廓对照、四项手动测量和下颌提示。用意大利语解释椭圆与圆脸边界，并把结果连到对应发型段落。 |
+| `/guides/hairstyles-for-your-face-shape/` | `/it/tagli-capelli-forma-del-viso/` · **tagli di capelli e forma del viso** 480，KD 11 | 保留六脸型、短长发同脸配图、轮廓体积示意、对照表和可复制理发沟通单。圆脸段承接 `taglio capelli viso tondo` 2,400，KD 23，及 `viso tondo taglio capelli corti` 2,900，KD 25。 |
+| `/tools/psl-scale/` | `/it/psl-scale/` · **psl scale** 1,000，KD 16。变体 `psl scale test` 210，KD 9 | 保留测分、查档、六档区间、四项权重和算例。本地输入接受 `4,5` 与 `4.5`，区间和结果使用意大利语小数格式。 |
 
-Evidence below is from public page content and controls. Each tool comparison stops at the public input or documented workflow; no competitor upload, result accuracy or timing score is claimed.
+首稿的 `/it/tagli-capelli-viso-tondo/` 只出现在预览。当前用完整六脸型指南承接，圆脸段可直达 `/it/tagli-capelli-forma-del-viso/#round`。
 
-| ID | Exact competitor page | Observed entry, evidence, and next action |
+## 逐页竞品对标
+
+以下依据来自公开页面上的内容与控件。涉及竞品结果的准确度或用时需另做上传试验。
+
+| 页面 | 对标页面及观察 | 本页落实与复测 |
 | --- | --- | --- |
-| S1 | [Vidnoz](https://it.vidnoz.com/test-di-bellezza.html) | Photo picker and examples lead to a score; interface also presents login and credits. |
-| S2 | [Test de Belleza](https://testdebelleza.org/it) | Photo and camera entry, followed by promised breakdown and steadier-light advice. |
-| S3 | [PicSuit](https://picsuit.com/it/strumenti-gratuiti/test-bellezza-viso/) | Italian scoring page (related search), with photo input and explanation of references. |
-| F1 | [YouCam](https://yce.perfectcorp.com/it/use-case/scopri-forma-del-viso) | Combines a photo workflow and instructions to identify a shape manually. |
-| F2 | [Douglas](https://www.douglas.it/it/c/make-up/make-up-tips/come-capire-che-forma-del-viso-ho/99200219) | Uses everyday descriptions and measurement steps to identify shape. |
-| F3 | [Reversely](https://www.reversely.ai/it/face-shape-detector) | Provides an automated photo workflow and links the result to styling choices. |
-| H1 | [Marie Claire](https://www.marieclaire.it/bellezza/capelli/g68126355/tagli-capelli-corti-viso-tondo/) | Short-hair gallery helps readers choose visually and inspect one cut at a time. |
-| H2 | [Perfect Corp](https://www.perfectcorp.com/it/consumer/blog/hair/migliori-tagli-di-capelli-per-viso-tondo) | Illustrates bob, fringe and length, then offers a separate try-on workflow. |
-| H3 | [Grazia](https://www.grazia.it/bellezza/capelli/viso-tondo-gli-hairstylist-confermano-che-sono-questi-i-5-tagli-che-scolpiscono-i-lineamenti-1002019) | A short list explains the visual effect of each haircut. It gives readers a quick browsing path. |
-| P1 | [FreePSL](https://freepsl.com/) | Ranked photo-first tool with a 1–8 score and a category breakdown. |
-| P2 | [The Face Report](https://thefacereport.com/tools/psl-score) | Shows the path from photograph through geometry to a range and describes the mapping. |
-| P3 | [Maxxing](https://maxxing.me/blog/psl-scale) | Ranked chart and explainer; provides a reference path for people arriving with a score. |
+| 首页 | [Vidnoz](https://it.vidnoz.com/test-di-bellezza.html) 的照片与示例入口，[Test de Belleza](https://testdebelleza.org/it) 的拍照指引，[PicSuit](https://picsuit.com/it/strumenti-gratuiti/test-bellezza-viso/) 的评分说明。 | 首屏先交付试样和测量；原本的图谱、三项证据和 FAQ 完整改写。试样与同一文件上传所得分值一致，坏图可以重试。 |
+| 脸型 | [YouCam](https://yce.perfectcorp.com/it/use-case/scopri-forma-del-viso) 的照片与手动两条路径，[Douglas](https://www.douglas.it/it/c/make-up/make-up-tips/come-capire-che-forma-del-viso-ho/99200219) 的本地描述，[Reversely](https://www.reversely.ai/it/face-shape-detector) 的检测与造型提示。 | 解释手动测量与照片结果的关系。用 Maya 重试能看见照片判为椭圆、补充圆润下颌后判为圆脸，以及可继续看的发型。 |
+| 发型 | [Visconti](https://viscontiparrucchieriroma.it/taglio-giusto-per-la-forma-del-viso/) 的按脸型选发型，[YouCam](https://yce.perfectcorp.com/it/use-case/tagli-capelli-per-forma-del-viso) 的图例，[Hairmed](https://hairmed.it/blogs/blog/come-scegliere-il-taglio-di-capelli-in-base-al-viso-guida-completa-con-esempi) 的挑选建议。 | 用同脸配图解释发量落点，提供六脸型导航和按发质、长度生成的沟通单。移动端可跳圆脸，选长卷发后能复制意大利语建议。 |
+| PSL | [FreePSL](https://freepsl.com/) 的照片打分，[The Face Report](https://thefacereport.com/tools/psl-score) 的测量与区间，[Maxxing](https://maxxing.me/blog/psl-scale) 的量表释义，[PSLScale.art 意大利语页](https://www.pslscale.art/it) 的意大利语用词。 | 先交付照片测试和已有分数的查档，再讲边界及公式。样片、逗号和点号输入、相邻档位、越界和失败重试实测。 |
 
-| Evidence | Implementation decision | Candidate acceptance |
-| --- | --- | --- |
-| S1–S3 | One-step photo and working demo before explanations. Show annotations, sample measurements and a retake comparison. | Select a sample, run a valid photo, force an error and recover, inspect both crops. |
-| F1–F3 | One page for the photo result, six shape profiles and manual measurements. Offer a jaw cue when the outline is ambiguous. | Live match, visible evidence, adjustable jaw cue and Italian round-hair destination. |
-| H1–H3 | Begin with a visual and jumps by length. Add salon wording, texture advice and a same-face illustration. | Inspect a short cut, compare it with a mid-length option and reach the detector or copy the salon request. |
-| P1–P3 | Photo-first studio with adjacent lookup, chart and calculator method. | Photo estimate, `4,5` lookup, invalid input recovery and boundary checks. |
-| Broader terms | Keep round as the guide’s primary task. Put general shape terms on the detector; keep PSL rating/score equivalent terms on the PSL page. | One URL per task, headings match outputs and all four Italian pages cross-link where relevant. |
+## 预览与正式构建检查
 
-The hair guide is a narrower editorial task than the existing English all-shapes guide. Language alternatives pair only the homepage, face shape detector and PSL tool. The Italian guide links to the broader English guide with an explicit language label. The release evidence records responsive desktop emulation separately from physical hardware and Italian human review.
-
-## Candidate review
-
-Baseline for English production HTML: `8994dcf7f4e8bf54235dba39be1684f9b5112406`. The Italian pages have original copy and use the existing Face Scorecard sample assets and photo engine. The round-face guide adds its own below-jaw silhouette to the same-face comparison. The illustration is a diagram of visual volume, not a measurement of the visitor.
-
-| Route | Task and content | Interaction and technical checks |
-| --- | --- | --- |
-| `/it/` | Sample and selected-file results, photo warning and retake options, three measurements, and a worked comparison. | The Sofia sample returned 7,5–8,0 on desktop and mobile emulation. A non-image gives Italian recovery guidance. Comparative state and visibility-based completion events were exercised locally. |
-| `/it/forma-del-viso/` | Six task-specific portraits, four manual measures, close-shape distinctions, and a link for round profiles. | Maya changes from an oval photo-only match to round with the sample’s rounded-jaw cue. Users can remove the cue, clear the photo, choose a file and reach the Italian haircut guide. |
-| `/it/tagli-capelli-viso-tondo/` | Two stylist instructions per length, a same-face volume diagram and a request that can be copied. | The three length links and clipboard work at 1440px and 390px Chromium emulation; the text is readable even when the clipboard is unavailable. |
-| `/it/psl-scale/` | Photo estimate, lookup, six bands, a boundary example, weights, and interpretation across scales. | Sofia returned 6,3–6,4. Tested comma and point inputs, 3,9 / 4,0, 8,0, too many decimals, out-of-range, and retry after an invalid file. Sample, lookup and photo completion events are distinct. |
-
-All four routes were visually reviewed at 1440px and 390px. Production-build comparison covered all existing English HTML. The only differences after removing the three Italian footer links were the additional sitemap relationships and Italian routes. The production sitemap has four new locations and three reciprocal alternatives; every Italian route has a self-canonical. In preview, both the HTTP header and page meta indicate noindex and the build has no sitemap. The guide intentionally has no language alternate.
-
-The browser checks exercised a bundled portrait through the normal file input as well as the sample button. They establish functional parity, not scoring accuracy. Camera permission fallback can be simulated; physical camera use, human Italian editorial review, external competitor uploads and GA4 delivery are separate checks. User authorization is required for production publication.
+- 四个预览只用于评审。分支构建输出 `noindex, nofollow`，没有 sitemap。正式构建才为四页输出独立 canonical，并在 sitemap 里列出四组双向 `hreflang`。
+- Chromium 1440px 和 390px 检查选图、样片、动画、两图对比、坏图恢复、脸型提示、跳转、复制和查档。相同样片的两种语言计算一致。另检查了关掉 JavaScript 时的 FAQ 可读性、拒绝相机权限后的回退及双向语言入口。
+- 这次的范围是分支预览。实际手机摄像头、意大利语母语审校和生产 GA4 入库在正式发布前后按实际环境复测。

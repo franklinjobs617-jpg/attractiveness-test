@@ -3,7 +3,7 @@ import { PhotoIssue } from "./scoring.js";
 
 export function setupProfileCompare(getPhotos) {
   const dialog = document.getElementById("profile-dialog");
-  if (!dialog.showModal) return;
+  if (!dialog?.showModal) return;
   const button = document.getElementById("profile-choice");
   const tip = document.getElementById("profile-tip");
   const slots = [...dialog.querySelectorAll(".profile-slot")].map((panel) => ({

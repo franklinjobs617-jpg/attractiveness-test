@@ -1,0 +1,48 @@
+<section class="outline-studio it-outline-studio" id="outline-studio" data-outline-tool="{{OUTLINE_MODE}}" aria-labelledby="photo-studio-title">
+  <div class="outline-grid wrap">
+    <div class="outline-work">
+      <h2 id="photo-studio-title">{{OUTLINE_ACTION}}</h2>
+      <p class="outline-intro">{{OUTLINE_INTRO}}</p>
+      <div class="outline-drop" id="outline-drop">
+        <label class="button primary file-button">Scegli una foto
+          <input type="file" id="outline-file" aria-label="Scegli una foto" aria-describedby="outline-formats" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+        </label>
+        <button type="button" class="text-button" id="open-camera" hidden>Usa la fotocamera</button>
+        <p id="outline-formats">{{OUTLINE_FORMATS}}</p>
+      </div>
+      <p class="outline-terms">Gratis, senza account. La foto resta sul dispositivo.</p>
+      <div class="outline-samples" aria-label="Ritratti di esempio">
+        <p>{{OUTLINE_SAMPLE_HEADING}}</p>
+        <div>{{OUTLINE_SAMPLE_CHOICES}}</div>{{OUTLINE_SAMPLE_TIP}}
+      </div>
+      <p id="outline-status" role="status" tabindex="-1"></p>
+      <noscript><p>Per analizzare la foto, attiva JavaScript. Puoi comunque leggere il metodo e gli esempi.</p></noscript>
+      {{OUTLINE_LOOKUP}}
+    </div>
+    <figure class="outline-portrait it-outline-proof" id="outline-measurement-preview">
+      <div id="outline-preview"><img src="/assets/studio.webp" width="720" height="900" fetchpriority="high" alt="Sofia, ritratto illustrativo frontale con luce uniforme"></div>
+      <figcaption id="outline-caption">Ritratto di esempio · Prova Sofia per vedere le misure</figcaption>
+    </figure>
+    <section class="outline-output" id="outline-output" aria-labelledby="outline-result" hidden>
+      <div class="outline-result-head">
+        <p id="outline-source"></p>
+        <h2 id="outline-result" tabindex="-1"></h2>
+        <p id="outline-meaning"></p>
+        <p id="outline-evidence" hidden></p>
+        <p id="outline-quality"></p>
+      </div>
+      <div id="outline-controls"></div>
+      <dl class="outline-readings" id="outline-readings"></dl>
+      {{OUTLINE_HAIRCUTS}}
+      <div class="outline-result-actions">
+        <a id="outline-guide" class="button secondary" hidden></a>
+        <a id="outline-other-guide" class="text-link" hidden></a>
+        <a class="text-link" href="#outline-measurement-preview">Vedi la foto con le linee</a>
+        {{OUTLINE_COMPARE_LINK}}
+        <button type="button" class="text-button" id="outline-again">Scegli un’altra foto</button>
+        <button type="button" class="text-button" id="outline-clear">Rimuovi foto</button>
+      </div>
+    </section>
+  </div>
+</section>
+{{CAMERA}}

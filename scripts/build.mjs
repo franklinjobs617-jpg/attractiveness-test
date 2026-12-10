@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { formatPslReading, lookupPsl, outlineDemos, pslBands, pslEstimate, pslRules } from "../site/assets/face-outline.js";
 import { comparisons, profiles } from "../site/assets/shape-atlas.js";
 import { compareWithPhi, describeDifference, goldenSample, guideNames, ratioFromGuides } from "../site/assets/golden-ratio.js";
+import { italianAlternate, italianPages, languageAlternates, renderItalianPages } from "./italian.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dir = (path) => join(root, path);
 const read = (path) => readFile(dir(path), "utf8");
@@ -436,6 +437,8 @@ for (const [route, file, title, description] of releaseRoutes) {
   const mobileGroup = (label, items) =>
     `<div class="mobile-nav-group"><strong>${label}</strong>${links(items)}</div>`;
   const testEntry = '<a class="site-nav-action" href="/#upload">Test a photo</a>';
+  const localRoute = !pslOnly && italianAlternate(route);
+  const languageLink = localRoute ? `<a href="${localRoute}" lang="it" hreflang="it">Italiano</a>` : "";
   const desktopNav = pslOnly
     ? links(pslLinks.slice(0, 3))
     : panel("Tools", toolLinks) + panel("Guides", guideLinks) + link(methodLinks[1]) + testEntry;
@@ -648,10 +651,15 @@ for (const [route, file, title, description] of releaseRoutes) {
         ? `<footer class="site-footer site-directory"><div class="wrap directory-grid standalone-footer-links"><div class="directory-intro"><a class="brand" href="${pslPath}">Face Scorecard</a><p>Look up a PSL band or estimate a photo score on your device.</p></div><nav aria-label="PSL tools and method"><strong>PSL scale</strong>${links(pslLinks)}</nav></div></footer>`
         : footer.replace("{{FOOTER_TOOLS}}", links(toolLinks))
           .replace("{{FOOTER_GUIDES}}", links(guideLinks))
-          .replace("{{FOOTER_METHOD}}", links(methodLinks))) +
+          .replace("{{FOOTER_METHOD}}", links(methodLinks) + languageLink)) +
       "</body></html>\n",
   );
 }
+if (!pslOnly)
+  await renderItalianPages({
+    sourceDir: dir("site"), dist, production, origin: base, tagManager,
+    showAds: adSenseScriptEnabled, adSensePublisher,
+  });
 const dep = dir("node_modules/@vladmandic/face-api");
 await mkdir(join(dist, "vendor/models"), { recursive: true });
 await cp(join(dep, "dist/face-api.esm.js"), join(dist, "vendor/vision.js"));
@@ -698,14 +706,17 @@ for (const [pkg, files] of [
     join(dist, "assets", pkg.split("/")[1] + "-LICENSE.txt"),
   );
 }
-const siteMap = releaseRoutes
-  .filter(([r]) => r !== "/404")
-  .map(([r]) => "<url><loc>" + base + r + "</loc></url>")
+const publicPaths = releaseRoutes.map(([route]) => route).filter((route) => route !== "/404");
+if (!pslOnly) publicPaths.push(...italianPages.map(({ route }) => route));
+const alternateNamespace = pslOnly ? "" : ' xmlns:xhtml="http://www.w3.org/1999/xhtml"';
+const siteMap = publicPaths
+  .map((route) => "<url><loc>" + base + route + "</loc>" +
+    (pslOnly ? "" : languageAlternates(route, base)) + "</url>")
   .join("");
 if (production)
   await writeFile(
     join(dist, "sitemap.xml"),
-    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' + alternateNamespace + ">" +
       siteMap +
       "</urlset>\n",
   );
@@ -723,7 +734,7 @@ await writeFile(
 );
 console.log(
   "Built " +
-    releaseRoutes.length +
+    (releaseRoutes.length + (pslOnly ? 0 : italianPages.length)) +
     " routes for " +
     (production ? base : "private preview (noindex)"),
 );

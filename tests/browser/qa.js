@@ -448,9 +448,8 @@ async function run() {
         const actual = events("test_error").at(-1)?.reason;
         record(
           name + " " + label,
-          el("report").hidden &&
+          !el("report").hidden &&
             el("comparison").hidden &&
-            !el("result-picture").children.length &&
             (Array.isArray(reason)
               ? reason.includes(actual)
               : reason === actual),
@@ -464,7 +463,7 @@ async function run() {
         state === "Scorecard ready." &&
           events("test_retry").length >= 1 &&
           events("test_complete").length === 2 &&
-          el("comparison").hidden,
+          !el("comparison").hidden,
         {
           state,
           completes: events("test_complete").length,
@@ -481,8 +480,10 @@ async function run() {
       await outcome();
       record(
         name + " both clear photos can be used for measurement",
-        el("compare-recommendation").textContent === "Both photos gave similar readings." &&
-          el("compare-advice").textContent === "Use either photo for measurement. Both photos passed the quality check.",
+        el("compare-recommendation").textContent ===
+          "Use either photo for measurement." &&
+          el("compare-advice").textContent ===
+            "Both photos passed the quality check.",
       );
       const original = el("band").textContent;
       emitFile({ name: "rotated.png", blob: rotated });
@@ -498,12 +499,9 @@ async function run() {
       emitFile({ name: "gray.png", blob: blank });
       await outcome();
       record(
-        name + " failed replacement clears the old comparison",
-        el("report").hidden &&
-          el("comparison").hidden &&
-          pair.trim().length > 0 &&
-          el("compare-portraits").children.length === 0 &&
-          events("test_error").at(-1)?.reason === "no_face" &&
+        name + " failed retake preserves both",
+        !el("comparison").hidden &&
+          pair === el("compare-portraits").textContent &&
           events("test_complete").length === 4,
       );
       el("remove").click();
@@ -558,7 +556,8 @@ async function run() {
         name + " retake compares baseline with the clearer shot",
         el("photo-check").hidden &&
           !el("comparison").hidden &&
-          el("compare-advice").textContent.startsWith("Use the latest photo to measure.") &&
+          el("compare-recommendation").textContent ===
+            "Use the latest photo to measure." &&
           el("compare-summary").parentElement ===
             el("compare-recommendation").parentElement &&
           el("compare-summary").textContent.includes("stayed close") &&

@@ -7,6 +7,8 @@ export const messages = {
   "A higher endpoint does not make a photo a better measurement.": "Un limite superiore più alto non rende la foto più adatta alle misure.",
   "{previous} {a} / 10 · {latest} {b} / 10": "{previous} {a} / 10 · {latest} {b} / 10",
   "See how to retake": "Scopri come rifare lo scatto",
+  "Comparison photos cleared. Use Clear results to remove the scorecard photos too.": "Foto rimosse dal confronto. Usa Cancella i risultati per rimuovere anche le foto della scheda.",
+  "Both comparison photos are cleared.": "Entrambe le foto sono state rimosse dal confronto.",
   "Compare my checks": "Confronta le mie osservazioni",
   "Retake and compare": "Scatta di nuovo e confronta",
   "Both crops agree at this precision. This score describes facial proportions.": "A questa precisione, i due ritagli danno lo stesso valore. Il punteggio descrive le proporzioni del viso.",

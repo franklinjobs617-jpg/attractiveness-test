@@ -29,6 +29,7 @@ export function setupProfileCompare(getPhotos, loadSample) {
   const thumbnail = select("profile-thumbnail");
   const thumbnailSize = select("profile-thumbnail-size");
   const confirmed = select("profile-confirmed");
+  const clearPhotos = select("profile-clear");
   const help = select("profile-help");
   const picks = [...pick.querySelectorAll("[data-pick]")];
   const slots = [...dialog.querySelectorAll(".profile-slot")].map((panel) => ({
@@ -42,7 +43,7 @@ export function setupProfileCompare(getPhotos, loadSample) {
     request: 0,
     loading: false,
   }));
-  let choice, source, decisionRecorded, helpRecorded;
+  let choice, source, decisionRecorded, helpRecorded, openedFromReport;
   const context = () => source ? { kind: source, mode: "comparison" } : null;
   const size = () => dialog.querySelector('[name="profile-size"]:checked').value;
 
@@ -56,6 +57,7 @@ export function setupProfileCompare(getPhotos, loadSample) {
   function resetDecision() {
     const disabled = slots.some((slot) => slot.loading || !slot.image);
     compare.disabled = pick.disabled = disabled;
+    clearPhotos.disabled = !slots.some((slot) => slot.image || slot.loading);
     review.hidden = help.hidden = true;
     select("profile-pick-label").textContent = tr("What’s your first choice?");
     confirmed.textContent = "";
@@ -161,7 +163,8 @@ export function setupProfileCompare(getPhotos, loadSample) {
     select("profile-next").textContent = nextStep(preferred);
     select("profile-pick-label").textContent = tr("Keep or change your choice");
     review.hidden = false;
-    select("profile-review-title").focus();
+    select("profile-review-title").focus({ preventScroll: true });
+    dialog.scrollTop += review.getBoundingClientRect().top - dialog.getBoundingClientRect().top - 14;
   }
 
   function clear() {
@@ -219,6 +222,12 @@ export function setupProfileCompare(getPhotos, loadSample) {
     source = "sample";
     ["studio", "sidelight"].forEach((name, index) => void replace(index, () => loadSample(name)));
   });
+  clearPhotos.addEventListener("click", () => {
+    clear();
+    confirmed.textContent = openedFromReport
+      ? tr("Comparison photos cleared. Use Clear results to remove the scorecard photos too.")
+      : tr("Both comparison photos are cleared.");
+  });
   compare.addEventListener("click", showEvidence);
   select("profile-finish").addEventListener("click", confirmChoice);
   dialog.addEventListener("close", () => {
@@ -229,7 +238,8 @@ export function setupProfileCompare(getPhotos, loadSample) {
     trigger.hidden = false;
     trigger.addEventListener("click", () => {
       clear();
-      const photos = trigger.closest("#report") ? getPhotos() : [];
+      openedFromReport = Boolean(trigger.closest("#report"));
+      const photos = openedFromReport ? getPhotos() : [];
       source = photos[0]?.kind ?? null;
       photos.forEach(({ canvas, data }, index) => setPhoto(slots[index], canvas, data.quality, index));
       resetDecision();

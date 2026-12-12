@@ -20,6 +20,15 @@ const production =
 const pslOnly = process.env.FACE_SCORECARD_RELEASE === "psl";
 const adSensePublisher = "ca-pub-3383070348689557";
 const adSenseScriptEnabled = production && !pslOnly && process.env.ADSENSE_SCRIPT_ENABLED === "true";
+// Keep Auto ads off every URL that can also display a personal photo or result.
+const adSenseContentRoutes = new Set([
+  "/method/",
+  "/guides/take-a-test-photo/",
+  "/guides/facial-symmetry/",
+  "/guides/read-your-score/",
+  "/guides/hairstyles-for-your-face-shape/",
+  "/blog/what-an-attractiveness-test-measures/",
+]);
 const tagManager = `<script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
@@ -45,6 +54,7 @@ const repeatabilityDirectory = repeatabilityRoute.slice(1);
 const fieldGuideRoutes = new Set([
   "/method/", "/privacy/", "/guides/take-a-test-photo/",
   "/guides/read-your-score/", "/guides/facial-symmetry/",
+  "/about/", "/contact/", "/terms/",
 ]);
 // Keep the research draft and its files out of production until approved.
 const includeRepeatabilityDraft = !production && !pslOnly;
@@ -93,6 +103,12 @@ const routes = [
     "Photo Privacy | Face Scorecard",
     "See what happens when you choose a photo, how to clear it and which files Face Scorecard downloads to run on your device.",
   ],
+  ["/about/", "about/index.html", "About Face Scorecard",
+    "Learn how Face Scorecard uses sample portraits, documents its measurements and helps you read changes between photos."],
+  ["/contact/", "contact/index.html", "Contact Face Scorecard",
+    "Contact Face Scorecard for tool support, accessibility feedback, privacy questions and corrections."],
+  ["/terms/", "terms/index.html", "Terms of Use | Face Scorecard",
+    "Read how to use Face Scorecard with permission and interpret its measurements as references for a photo."],
   [
     "/404",
     "404.html",
@@ -358,6 +374,11 @@ const methodLinks = [
   ["/method/", "Scoring method"],
   ["/privacy/", "Photo privacy"],
 ];
+const supportLinks = [
+  ["/about/", "About"],
+  ["/contact/", "Contact"],
+  ["/terms/", "Terms of use"],
+];
 const pslLinks = [
   [pslPath + "#look-up", "Look up a score"],
   [pslPath + "#outline-studio", "Estimate from a photo"],
@@ -448,15 +469,6 @@ for (const [route, file, title, description] of releaseRoutes) {
     mobileGroup("How it works", methodLinks);
   const phiSample = ratioFromGuides(goldenSample.guides, goldenSample.size, goldenSample.size);
   const values = {
-    PRIVACY_SITE_REQUESTS: production
-      ? "Page, samples, model files and Google measurement requests."
-      : "Page, sample images and model files.",
-    PRIVACY_TRACKING: production
-      ? analyticsPrivacy + " " + photoEventPrivacy +
-        (adSenseScriptEnabled
-          ? " The site also loads Google AdSense. Google may use cookies or device identifiers to deliver and measure ads under your privacy settings."
-          : "") + " " + googlePrivacy
-      : "This version has no ad scripts or external analytics tags. The page can record operation events in memory, such as completion, time taken or why a test failed. They contain no image, file name, face coordinates or score.",
     PSL_LAUNCH_PRIVACY: production && pslOnly
       ? `<p class="wrap">The tool measures photos in your browser. ${analyticsPrivacy} ${photoEventPrivacy} ${googlePrivacy}</p>`
       : "",
@@ -548,7 +560,7 @@ for (const [route, file, title, description] of releaseRoutes) {
   else head.push('<meta name="robots" content="noindex, nofollow">');
   if (indexable && home)
     head.push(`<meta name="google-adsense-account" content="${adSensePublisher}">`);
-  if (indexable && adSenseScriptEnabled)
+  if (indexable && adSenseScriptEnabled && adSenseContentRoutes.has(route))
     head.push(`<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adSensePublisher}" crossorigin="anonymous"></script>`);
   head.push(
     '<meta property="og:title" content="' +
@@ -647,12 +659,12 @@ for (const [route, file, title, description] of releaseRoutes) {
   if (localRoute) {
     renderedPages.set(route, {
       header: pageHeader, body: content, head, structuredData,
-      footer: sharedFooter.replace("{{FOOTER_METHOD}}", links(methodLinks)),
+      footer: sharedFooter.replace("{{FOOTER_METHOD}}", links([...methodLinks, ...supportLinks])),
     });
   }
   const pageFooter = pslOnly
     ? `<footer class="site-footer site-directory"><div class="wrap directory-grid standalone-footer-links"><div class="directory-intro"><a class="brand" href="${pslPath}">Face Scorecard</a><p>Look up a PSL band or estimate a photo score on your device.</p></div><nav aria-label="PSL tools and method"><strong>PSL scale</strong>${links(pslLinks)}</nav></div></footer>`
-    : sharedFooter.replace("{{FOOTER_METHOD}}", links(methodLinks) + languageLink);
+    : sharedFooter.replace("{{FOOTER_METHOD}}", links([...methodLinks, ...supportLinks]) + languageLink);
   const path = join(dist, file);
   await mkdir(join(path, ".."), { recursive: true });
   await writeFile(path, head.join("\n") + "</head><body>" + pageHeader + content + pageFooter + "</body></html>\n");

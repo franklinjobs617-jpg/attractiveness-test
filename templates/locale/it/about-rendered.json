@@ -1,0 +1,21 @@
+{
+  "Attractiveness test": "Test bellezza viso",
+  "About Face Scorecard": "Chi siamo",
+  "Face Scorecard is an independent project for people who want to understand what a portrait shows. Try a sample to see how framing, light and camera angle affect measurements before you choose a photo.": "Face Scorecard è un progetto indipendente per chi vuole capire che cosa mostra un ritratto. Prima di scegliere una foto, prova un esempio per vedere come inquadratura, luce e angolazione influenzano le misure.",
+  "Try a sample": "Prova un esempio",
+  "Read the scoring method": "Leggi il metodo di calcolo (EN)",
+  "Start with an example you can check": "Parti da un esempio che puoi verificare",
+  "Sofia is a generated portrait used throughout the site to demonstrate the same measurement workflow available for your own photo. Open the scorecard to see the paired measurements and the two readings that produce the range. Then compare the example with side lighting or inspect the tight crop that fails the photo check.": "Sofia è un ritratto generato che mostra lo stesso procedimento disponibile per la tua foto. Apri la scheda per vedere le misure delle coppie di punti e le due letture da cui ricaviamo l’intervallo. Poi confronta l’esempio con luce laterale o guarda il ritaglio stretto che non supera il controllo della foto.",
+  "Follow": "Apri",
+  "the sample report": "la scheda di esempio",
+  "or read": "oppure consulta",
+  "our study of search results and portrait comparisons": "il nostro studio sui risultati di ricerca e sul confronto dei ritratti (EN)",
+  "for the source and limits of the examples.": "per conoscere la provenienza e i limiti degli esempi.",
+  "How we check an output": "Come verifichiamo i risultati",
+  "The scoring method documents the measured lines, reference values and calculation. A range describes the geometry visible in this particular picture. It has no population calibration and should not be used to rank people or draw health conclusions.": "Il metodo di calcolo documenta le linee misurate, i riferimenti e il calcolo. L’intervallo descrive la geometria visibile in quella foto. Non è calibrato sulla popolazione e non va usato per classificare le persone o per trarre conclusioni sulla salute.",
+  "The Face Scorecard project maintains the tool, guides and examples. You can inspect": "Il progetto Face Scorecard cura lo strumento, le guide e gli esempi. Puoi consultare",
+  "the project source": "il codice del progetto",
+  "and": "e",
+  "report a discrepancy": "segnalare una discrepanza",
+  "using a built-in sample.": "usando un esempio del sito."
+}

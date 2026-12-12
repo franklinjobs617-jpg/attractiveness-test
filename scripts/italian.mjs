@@ -23,6 +23,26 @@ export const italianPages = [
     title: "PSL Scale: test da foto e tabella dei punteggi | Face Scorecard",
     description: "Stima il punteggio PSL da una foto o consulta la fascia di un voto da 1 a 8. Leggi la tabella e le misure usate da Face Scorecard.",
   },
+  {
+    route: "/it/privacy/", equivalent: "/privacy/", dictionary: "privacy",
+    title: "Privacy delle foto e scelte pubblicitarie | Face Scorecard",
+    description: "Scopri quali dati restano nel browser, come cancellare una foto e come gestire le preferenze per analisi e annunci.",
+  },
+  {
+    route: "/it/chi-siamo/", equivalent: "/about/", dictionary: "about",
+    title: "Chi siamo | Face Scorecard",
+    description: "Scopri chi cura Face Scorecard, come funziona la misurazione delle foto e quali esempi puoi provare.",
+  },
+  {
+    route: "/it/contatti/", equivalent: "/contact/", dictionary: "contact",
+    title: "Contatti | Face Scorecard",
+    description: "Contatta Face Scorecard per assistenza, correzioni e domande su accessibilità e privacy.",
+  },
+  {
+    route: "/it/condizioni-d-uso/", equivalent: "/terms/", dictionary: "terms",
+    title: "Condizioni d’uso | Face Scorecard",
+    description: "Usa Face Scorecard con il consenso di chi appare in foto e scopri come interpretare le misure.",
+  },
 ];
 
 export function italianAlternate(route) {

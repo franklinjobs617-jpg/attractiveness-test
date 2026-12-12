@@ -17,5 +17,17 @@
   "the project source": "il codice del progetto",
   "and": "e",
   "report a discrepancy": "segnalare una discrepanza",
-  "using a built-in sample.": "usando un esempio del sito."
+  "using a built-in sample.": "usando un esempio del sito.",
+  "Open": "Apri",
+  "the sample picker": "il selettore degli esempi",
+  "and choose Sofia. The example shows a range of 7.5–8.0.": "e scegli Sofia. L’esempio mostra un intervallo di 7,5–8,0.",
+  "Expand the score range details to see both crops. Check the": "Espandi i dettagli dell’intervallo per vedere le letture dei due ritagli. Consulta",
+  "worked calculation": "il calcolo svolto (EN)",
+  "for the two sets of inputs and the rounding rule.": "per verificare le due serie di misure e la regola di arrotondamento.",
+  "In": "Negli",
+  "the portrait examples": "esempi dei ritratti",
+  ", run the cropped sample. The page explains why there is no score and what a clearer photo needs.": ", prova il ritaglio. La pagina spiega perché non viene assegnato un punteggio e come ottenere una foto più chiara.",
+  "Our": "Il nostro",
+  "repeatability test": "test di ripetibilità (EN)",
+  "records 24 submissions of eight synthetic portraits and eight pairs with one side digitally dimmed. It includes downloadable inputs for the Sofia example, results and a script to recompute the tables.": "documenta 24 prove su otto ritratti sintetici e otto coppie con un lato scurito digitalmente. Puoi scaricare i file di esempio per Sofia, i risultati e lo script per ricalcolare le tabelle."
 }

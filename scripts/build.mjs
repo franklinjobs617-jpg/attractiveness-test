@@ -56,8 +56,6 @@ const fieldGuideRoutes = new Set([
   "/guides/read-your-score/", "/guides/facial-symmetry/",
   "/about/", "/contact/", "/terms/",
 ]);
-// Keep the research draft and its files out of production until approved.
-const includeRepeatabilityDraft = !production && !pslOnly;
 const routes = [
   [phiPath, "tools/golden-ratio-face/index.html", "Golden Ratio Face Calculator | Face Scorecard",
     "Measure face length and width from a photo or type two dimensions. Adjust the guides and compare your result with the golden ratio, 1.618."],
@@ -172,7 +170,7 @@ const outlinePages = {
 };
 for (const [route, page] of Object.entries(outlinePages))
   routes.push([route, route.slice(1) + "index.html", page.title, page.description]);
-if (includeRepeatabilityDraft) routes.push([
+if (!pslOnly) routes.push([
   repeatabilityRoute,
   repeatabilityDirectory + "index.html",
   "How Face Scorecard Scores a Photo: A Repeatability Test",
@@ -347,7 +345,7 @@ const pairPanels = comparisons.map(({ id, shapes, question, test }) =>
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(dir("site/assets"), join(dist, "assets"), { recursive: true });
-if (includeRepeatabilityDraft)
+if (!pslOnly)
   await cp(dir("site/" + repeatabilityDirectory + "files"), join(dist, repeatabilityDirectory, "files"), { recursive: true });
 const header = await read("templates/header.html"),
   footer = await read("templates/footer.html");
@@ -428,7 +426,8 @@ for (const [route, file, title, description] of releaseRoutes) {
     content = `<main id="main" class="wrap reading"><h1>Page not found</h1><p><a href="${pslPath}">Open the PSL Scale</a></p></main>`;
   const home = route === "/";
   const article = route.startsWith("/blog/");
-  const repeatabilityDraft = route === repeatabilityRoute;
+  const repeatabilityStudy = route === repeatabilityRoute;
+  const hasAdSenseContent = !pslOnly && adSenseContentRoutes.has(route);
   const tool = route.startsWith("/tools/")
     ? specialty[route.split("/")[2]]
     : undefined;
@@ -549,7 +548,7 @@ for (const [route, file, title, description] of releaseRoutes) {
   ];
   if (article)
     head.push('<link rel="stylesheet" href="/assets/research/article.css">');
-  if (repeatabilityDraft)
+  if (repeatabilityStudy)
     head.push('<link rel="stylesheet" href="' + repeatabilityRoute + 'files/study.css">');
   if (indexable)
     head.push(
@@ -560,15 +559,17 @@ for (const [route, file, title, description] of releaseRoutes) {
   else head.push('<meta name="robots" content="noindex, nofollow">');
   if (indexable && home)
     head.push(`<meta name="google-adsense-account" content="${adSensePublisher}">`);
-  if (indexable && adSenseScriptEnabled && adSenseContentRoutes.has(route))
+  if (indexable && adSenseScriptEnabled && hasAdSenseContent)
     head.push(`<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adSensePublisher}" crossorigin="anonymous"></script>`);
+  if (hasAdSenseContent)
+    head.push('<script type="module" src="/assets/consent-settings.js"></script>');
   head.push(
     '<meta property="og:title" content="' +
       title +
       '"><meta property="og:description" content="' +
       description +
       '"><meta property="og:type" content="' +
-      (article || repeatabilityDraft ? "article" : "website") +
+      (article || repeatabilityStudy ? "article" : "website") +
       '">',
   );
   if (article && indexable) {
@@ -655,7 +656,10 @@ for (const [route, file, title, description] of releaseRoutes) {
   const pageHeader = header.replace("{{BRAND_URL}}", pslOnly ? pslPath : "/")
     .replace("{{WIDE_NAV}}", desktopNav).replace("{{MOBILE_NAV}}", mobileNav);
   const sharedFooter = footer.replace("{{FOOTER_TOOLS}}", links(toolLinks))
-    .replace("{{FOOTER_GUIDES}}", links(guideLinks));
+    .replace("{{FOOTER_GUIDES}}", links(guideLinks))
+    .replace("{{FOOTER_CONSENT}}", hasAdSenseContent
+      ? '<button class="text-button consent-settings" type="button" data-consent-settings hidden>Privacy and cookie settings</button>'
+      : "");
   if (localRoute) {
     renderedPages.set(route, {
       header: pageHeader, body: content, head, structuredData,

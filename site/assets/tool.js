@@ -260,8 +260,8 @@ function render(preferences) {
   select("score-second-crop").textContent = displayDecimal(data.scores[1], 2) + " / 10";
   select("result-landmarks").textContent = data.landmarks.length + tr(" landmarks");
   select("report-meaning").textContent = reading.single
-    ? tr("Both crops agree at this precision. This score describes facial proportions.")
-    : tr("The two crops give a range for facial proportions. It cannot predict how other people see you.");
+    ? tr("Both crops agree. Higher scores mean a closer match to our geometry references. They cannot predict how others see you.")
+    : tr("A higher score means a closer match to our geometry references. It cannot predict how other people see you.");
   const observationsById = {
     symmetry: "Paired features differ by about {value} of the distance between your eyes.",
     spacing: "The inner eye corners are about {value} one eye’s width apart.",

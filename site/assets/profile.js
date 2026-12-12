@@ -153,6 +153,13 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
     }
   }
 
+  function showNextStep(preferred) {
+    const retake = tr("Face a window, hold the camera at eye level and check that both eyes are lit before you shoot.");
+    select("profile-next").textContent = choice === "neither"
+      ? [retake, preferred ? nextStep(preferred) : ""].filter(Boolean).join(" ")
+      : nextStep(preferred);
+  }
+
   function showEvidence() {
     const preferred = effectiveGoal(use.value, goal.value);
     const checks = slots.map((slot) => slot.checks.filter((check) => check.checked));
@@ -176,7 +183,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
     tip.textContent = side
       ? tr("Your checks favor photo {side}. You can keep your first choice or change it.", { side })
       : tr("Your checks don’t separate the photos. Use the preview and keep either, both in mind, or neither.");
-    select("profile-next").textContent = nextStep(preferred);
+    showNextStep(preferred);
     select("profile-pick-label").textContent = tr("Keep or change your choice");
     review.hidden = false;
     select("profile-review-title").focus({ preventScroll: true });
@@ -233,7 +240,10 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
   for (const button of picks)
     button.addEventListener("click", () => {
       setChoice(button.dataset.pick);
-      if (!review.hidden) confirmed.textContent = "";
+      if (!review.hidden) {
+        confirmed.textContent = "";
+        showNextStep(effectiveGoal(use.value, goal.value));
+      }
     });
   for (const button of help.querySelectorAll("[data-profile-help]"))
     button.addEventListener("click", () => {
@@ -243,10 +253,26 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
       help.open = false;
       confirmed.textContent = tr("Thanks for your feedback.");
     });
-  select("profile-sample").addEventListener("click", () => {
-    lab?.reset();
+  const tiny = document.createElement("button");
+  tiny.type = "button";
+  tiny.id = "profile-tiny";
+  tiny.className = "text-button";
+  tiny.textContent = tr("Try a comment avatar (32 px circle)");
+  tiny.addEventListener("click", () => {
+    thumbnail.value = "32";
+    const circle = dialog.querySelector('[name="profile-size"][value="circle"]');
+    circle.checked = true;
+    circle.dispatchEvent(new Event("change", { bubbles: true }));
+    if (slots.every(s => s.image)) dialog.querySelector(".profile-pair").scrollIntoView({ block: "start" });
+  });
+  dialog.querySelector(".profile-size").append(tiny);
+  select("profile-sample").addEventListener("click", async () => {
+    lab?.collapse();
     source = "sample";
-    ["studio", "sidelight"].forEach((name, index) => void replace(index, () => loadSample(name)));
+    const expected = slots.map(s => s.request + 1);
+    await Promise.all(["studio", "sidelight"].map((name, index) => replace(index, () => loadSample(name))));
+    if (dialog.open && source === "sample" && slots.every((s, i) => s.request === expected[i] && s.image))
+      dialog.querySelector(".profile-pair").scrollIntoView({ block: "start" });
   });
   clearPhotos.addEventListener("click", () => {
     if (openedFromReport) report.clearOutcome();

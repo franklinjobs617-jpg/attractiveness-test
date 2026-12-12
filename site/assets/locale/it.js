@@ -1,4 +1,8 @@
 export const messages = {
+  "Try a comment avatar (32 px circle)": "Prova l’avatar nei commenti (cerchio di 32 px)",
+  "Face a window, hold the camera at eye level and check that both eyes are lit before you shoot.": "Mettiti di fronte a una finestra, tieni la fotocamera all’altezza degli occhi e controlla che siano entrambi illuminati prima di scattare.",
+  "A higher score means a closer match to our geometry references. It cannot predict how other people see you.": "Un punteggio più alto indica misure più vicine ai nostri riferimenti. Non può prevedere come ti vedono gli altri.",
+  "Both crops agree. Higher scores mean a closer match to our geometry references. They cannot predict how others see you.": "I ritagli concordano. Più alto è il punteggio, più le misure si avvicinano ai nostri riferimenti. Non indica come ti vedono gli altri.",
   "You marked an obstruction. Clear it and retake before relying on the measurements.": "Hai segnalato un ostacolo. Rimuovilo e ripeti lo scatto prima di usare le misure.",
   "You confirmed all four features are visible.": "Hai confermato che si vedono entrambi gli occhi, il naso e il mento.",
   "You chose the photo measured here.": "Hai scelto la foto analizzata qui.",
@@ -58,8 +62,6 @@ export const messages = {
   "Both comparison photos are cleared.": "Entrambe le foto sono state rimosse dal confronto.",
   "Compare my checks": "Confronta le mie osservazioni",
   "Retake and compare": "Scatta di nuovo e confronta",
-  "Both crops agree at this precision. This score describes facial proportions.": "A questa precisione, i due ritagli danno lo stesso valore. Il punteggio descrive le proporzioni del viso.",
-  "The two crops give a range for facial proportions. It cannot predict how other people see you.": "I due ritagli danno un intervallo per le proporzioni del viso. Il risultato non può prevedere come ti vedono gli altri.",
   "Paired features differ by about {value} of the distance between your eyes.": "La differenza media tra punti corrispondenti è circa il {value} della distanza tra gli occhi.",
   "The inner eye corners are about {value} one eye’s width apart.": "La distanza tra gli angoli interni degli occhi è pari a circa {value} la larghezza di un occhio.",
   "The nose-to-mouth segment is about {value} of the nose-to-chin distance.": "Il tratto dal naso alla bocca è circa il {value} della distanza tra naso e mento.",

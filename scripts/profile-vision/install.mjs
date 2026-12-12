@@ -14,9 +14,10 @@ export async function installLab(dist) {
     await writeFile(join(dir,name+".jpg"),bytes);
   }
   await cp(source("./preview"),dir,{recursive:true});
-  await writeFile(join(dir,"pairs.js"),"export const pairs="+JSON.stringify(pairs)+";\n");
   const observations=Object.fromEntries(Object.entries(manifest).map(([id,x])=>[id,x.observed]));
-  await writeFile(join(dir,"evidence.json"),JSON.stringify(observations));
+  // Once the selector is visible, changing language or priority needs no data request.
+  await writeFile(join(dir,"pairs.js"),"export const pairs="+JSON.stringify(pairs)+
+    ";\nexport const observed="+JSON.stringify(observations)+";\n");
   for(const file of ["index.html","it/index.html"]) {
     const dst=join(dist,file),html=await readFile(dst,"utf8");
     if(!html.includes("noindex, nofollow")||!html.includes('id="profile-dialog"'))throw Error("Unsafe preview build");

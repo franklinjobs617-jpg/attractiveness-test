@@ -1,4 +1,4 @@
-import { pairs } from "./pairs.js";
+import { pairs, observed } from "./pairs.js";
 import { assess } from "./rules.js";
 const it = document.documentElement.lang === "it";
 const t = (en, italian) => it ? italian : en;
@@ -121,7 +121,7 @@ export function setupLab({dialog,use,goal,canLoad,ready,load,swap}) {
     if(tip)output.append(el("p",tip));
     output.append(el("small",t("Original samples · Local rules apply your preference. Your choice below is yours to confirm.","Esempi originali · La preferenza si applica in locale. Conferma tu la scelta qui sotto.")));
   }
-  async function start(){
+  async function start(event){
     if(!canLoad()||!dialog.open)return;
     reset();box.open=true;startButton.disabled=true;
     const token=version, id=menu.value;
@@ -135,7 +135,8 @@ export function setupLab({dialog,use,goal,canLoad,ready,load,swap}) {
     }
     priority.value=goal.value;active=id;jump.hidden=false;originals();bar.hidden=false;
     status.textContent=t("Pick a priority above. Look at both photos before opening the observations.","Scegli una priorità in alto. Guarda le foto prima di aprire le osservazioni.");
-    dialog.scrollTop=0;
+    if (event) bar.scrollIntoView({block:"start"});
+    else dialog.scrollTop=0;
   }
   async function ask(){
     if(!active||!ready()||!canLoad())return;
@@ -143,18 +144,20 @@ export function setupLab({dialog,use,goal,canLoad,ready,load,swap}) {
     cancel();
     const token=version, ids=pairs[active];
     const stop=controller=new AbortController();
-    const timer=setTimeout(()=>stop.abort(),live?65000:9000);
+    const timer=live ? setTimeout(()=>stop.abort(),65000) : null;
     flip.disabled=compare.disabled=true;
     output.textContent=t("Checking the sample portraits…","Analisi dei ritratti di esempio…");
     try {
-      const response=await fetch(live?"/__vision/check":"/assets/profile-lab/evidence.json",{
-        signal:stop.signal,credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",
-        ...(live?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pair:active})}:{})
-      });
-      if(!response.ok)throw Error();
-      const payload=await response.json();
+      let next=ids.map(key=>observed[key]);
+      if(live){
+        const response=await fetch("/__vision/check",{
+          signal:stop.signal,credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",
+          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pair:active})
+        });
+        if(!response.ok)throw Error();
+        next=await response.json();
+      }
       if(token!==version||!dialog.open||!ready()||!canLoad())return;
-      const next=live?payload:ids.map(key=>payload[key]);
       if(!Array.isArray(next)||next.length!==2||next.some(x=>!x||!["yes","no","unknown"].includes(x.portrait)))throw Error();
       data=next;render();output.focus({preventScroll:true});
       dialog.scrollTop+=bar.getBoundingClientRect().top-dialog.getBoundingClientRect().top-12;
@@ -179,5 +182,5 @@ export function setupLab({dialog,use,goal,canLoad,ready,load,swap}) {
     swap();reversed=!reversed;originals();render();
   };
   for(const field of [use,goal])field.addEventListener("change",render);
-  return {clear,reset,hide,availability,start};
+  return {clear,reset,hide,availability,start,collapse(){reset();box.open=false;}};
 }

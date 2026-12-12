@@ -1,102 +1,253 @@
 import { tr } from "./locale.js";
 import { readPhoto } from "./analysis.js";
 import { PhotoIssue } from "./scoring.js";
+import { reportEvent } from "./report-events.js";
 
-export function setupProfileCompare(getPhotos) {
-  const dialog = document.getElementById("profile-dialog");
-  if (!dialog?.showModal) return;
-  const button = document.getElementById("profile-choice");
-  const tip = document.getElementById("profile-tip");
+const select = (id) => document.getElementById(id);
+const defaultGoal = { dating: "everyday", work: "framing", social: "recognizable" };
+
+function nextStep(goal) {
+  const advice = {
+    recognizable: tr("Compare both as small circles. Move the crop until your eyes and chin are visible."),
+    smile: tr("Switch to small circles and check if the smile is still easy to see."),
+    framing: tr("Try a square crop with both eyes visible and fewer distractions around the face."),
+    everyday: tr("Look at both as original photos. If neither feels like you, try a new photo in soft light with a relaxed expression."),
+  };
+  return advice[goal] ?? tr("Try a small circular crop on both, or take one new shot in soft light at eye level.");
+}
+
+export function setupProfileCompare(getPhotos, loadSample) {
+  const dialog = select("profile-dialog");
+  if (!dialog?.showModal) return () => {};
+  const review = select("profile-review");
+  const evidence = select("profile-evidence");
+  const tip = select("profile-tip");
+  const compare = select("profile-choice");
+  const pick = select("profile-pick");
+  const use = select("profile-use");
+  const goal = select("profile-goal");
+  const thumbnail = select("profile-thumbnail");
+  const thumbnailSize = select("profile-thumbnail-size");
+  const confirmed = select("profile-confirmed");
+  const clearPhotos = select("profile-clear");
+  const help = select("profile-help");
+  const picks = [...pick.querySelectorAll("[data-pick]")];
   const slots = [...dialog.querySelectorAll(".profile-slot")].map((panel) => ({
     picture: panel.querySelector(".profile-picture"),
     input: panel.querySelector('input[type="file"]'),
     checks: [...panel.querySelectorAll('input[type="checkbox"]')],
-    fieldset: panel.querySelector("fieldset"),
+    fieldset: panel.querySelector(".profile-checks"),
+    crop: panel.querySelector(".profile-crop"),
+    sliders: [...panel.querySelectorAll("[data-crop]")],
     status: panel.querySelector(".profile-file-status"),
     request: 0,
     loading: false,
   }));
+  let choice, source, decisionRecorded, helpRecorded, openedFromReport;
+  const context = () => source ? { kind: source, mode: "comparison" } : null;
+  const size = () => dialog.querySelector('[name="profile-size"]:checked').value;
 
-  function clearDecision() {
-    button.disabled = slots.some((slot) => slot.loading || slot.fieldset.disabled);
+  function setChoice(value) {
+    choice = value;
+    for (const button of picks)
+      button.setAttribute("aria-pressed", String(button.dataset.pick === value));
+    compare.textContent = value === "neither" ? tr("See how to retake") : tr("Compare my checks");
+  }
+
+  function resetDecision() {
+    const disabled = slots.some((slot) => slot.loading || !slot.image);
+    compare.disabled = pick.disabled = disabled;
+    clearPhotos.disabled = !slots.some((slot) => slot.image || slot.loading);
+    review.hidden = help.hidden = true;
+    select("profile-pick-label").textContent = tr("What’s your first choice?");
+    confirmed.textContent = "";
+    evidence.replaceChildren();
     tip.textContent = "";
   }
 
-  function setPicture(slot, image, index) {
+  function draw(slot, index) {
     slot.picture.replaceChildren();
+    const mode = size();
+    slot.picture.dataset.size = mode;
+    slot.picture.style.setProperty("--thumb-size", thumbnail.value + "px");
+    slot.crop.hidden = !slot.image || mode === "original";
+    if (!slot.image) return;
+    const { width, height } = slot.image;
+    const side = Math.min(width, height);
+    const [x, y] = slot.sliders.map(({ value }) => Number(value) / 100);
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 512 / Math.max(width, height));
+    canvas.width = mode === "original" ? Math.round(width * scale) : 224;
+    canvas.height = mode === "original" ? Math.round(height * scale) : 224;
+    const context = canvas.getContext("2d");
+    if (mode === "original") context.drawImage(slot.image, 0, 0, canvas.width, canvas.height);
+    else context.drawImage(slot.image, (width - side) * x, (height - side) * y, side, side, 0, 0, 224, 224);
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", index ? tr("Candidate photo B") : tr("Candidate photo A"));
+    slot.picture.append(canvas);
+  }
+
+  function setPhoto(slot, image, quality, index) {
+    slot.image = image;
+    slot.quality = quality;
     slot.input.value = "";
-    slot.checks.forEach((check) => (check.checked = false));
+    for (const check of slot.checks) check.checked = false;
+    for (const slider of slot.sliders) slider.value = "50";
+    slot.crop.open = false;
     slot.fieldset.disabled = !image;
-    if (image) {
-      const canvas = document.createElement("canvas");
-      canvas.width = image.width;
-      canvas.height = image.height;
-      canvas.getContext("2d").drawImage(image, 0, 0);
-      canvas.setAttribute("role", "img");
-      canvas.setAttribute("aria-label", index ? tr("Candidate photo B") : tr("Candidate photo A"));
-      slot.picture.append(canvas);
+    draw(slot, index);
+  }
+
+  async function replace(index, load) {
+    const slot = slots[index];
+    const request = ++slot.request;
+    slot.loading = true;
+    setChoice(null);
+    setPhoto(slot, null, null, index);
+    slot.status.textContent = tr("Opening photo…");
+    resetDecision();
+    try {
+      const image = await readPhoto(await load());
+      if (!dialog.open || request !== slot.request) return;
+      setPhoto(slot, image, null, index);
+      slot.status.textContent = tr("Photo ready.");
+    } catch (error) {
+      if (!dialog.open || request !== slot.request) return;
+      slot.status.textContent = error instanceof PhotoIssue
+        ? tr(error.message)
+        : tr("This photo couldn’t be opened. Choose another photo.");
+    } finally {
+      if (dialog.open && request === slot.request) {
+        slot.loading = false;
+        resetDecision();
+      }
     }
-    clearDecision();
+  }
+
+  function confirmChoice() {
+    confirmed.textContent = choice === "a" || choice === "b"
+      ? tr("Your choice is photo {side}.", { side: choice.toUpperCase() })
+      : choice === "neither" ? tr("You kept neither photo.") : tr("You left the choice open.");
+    help.hidden = false;
+    if (!decisionRecorded) {
+      decisionRecorded = true;
+      reportEvent("profile_decision", context(), {
+        outcome: choice === "a" || choice === "b" ? "decided" : choice ?? "undecided",
+      });
+    }
+  }
+
+  function showEvidence() {
+    const preferred = goal.value || defaultGoal[use.value];
+    const checks = slots.map((slot) => slot.checks.filter((check) => check.checked));
+    const selection = checks.map((items) => items.some((check) => check.value === preferred));
+    const total = checks.map((items) => items.length);
+    const leaveOpen = !preferred || selection[0] === selection[1];
+    const side = leaveOpen ? (total[0] === total[1] ? null : total[0] > total[1] ? "A" : "B") : selection[0] ? "A" : "B";
+    evidence.replaceChildren();
+    slots.forEach((slot, index) => {
+      const item = document.createElement("li");
+      const slotName = index ? "B" : "A";
+      const ordered = checks[index].slice().sort((left, right) => Number(right.value === preferred) - Number(left.value === preferred));
+      const checked = ordered.slice(0, 2).map((check) => check.parentElement.textContent.trim()).join(" · ");
+      item.textContent = tr("Photo {side} — {observations}", {
+        side: slotName, observations: checked || tr("No checks marked. Look at the preview to make your own call."),
+      });
+      if (slot.quality?.caution)
+        item.textContent += " " + tr("Measurement quality: {warning}.", { warning: tr(slot.quality.label) });
+      evidence.append(item);
+    });
+    tip.textContent = side
+      ? tr("Your checks favor photo {side}. You can keep your first choice or change it.", { side })
+      : tr("Your checks don’t separate the photos. Use the preview and keep either, both in mind, or neither.");
+    select("profile-next").textContent = nextStep(preferred);
+    select("profile-pick-label").textContent = tr("Keep or change your choice");
+    review.hidden = false;
+    select("profile-review-title").focus({ preventScroll: true });
+    dialog.scrollTop += review.getBoundingClientRect().top - dialog.getBoundingClientRect().top - 14;
+  }
+
+  function clear() {
+    for (const [index, slot] of slots.entries()) {
+      slot.request++;
+      slot.loading = false;
+      setPhoto(slot, null, null, index);
+      slot.status.textContent = "";
+    }
+    setChoice(null);
+    use.value = goal.value = "";
+    thumbnail.value = "112";
+    thumbnailSize.hidden = true;
+    dialog.querySelector('[name="profile-size"][value="original"]').checked = true;
+    help.open = false;
+    source = null;
+    decisionRecorded = helpRecorded = false;
+    resetDecision();
   }
 
   slots.forEach((slot, index) => {
-    slot.fieldset.addEventListener("change", clearDecision);
-    slot.input.addEventListener("change", async () => {
+    slot.fieldset.addEventListener("change", resetDecision);
+    slot.crop.addEventListener("input", () => {
+      draw(slot, index);
+      resetDecision();
+    });
+    slot.input.addEventListener("change", () => {
       const file = slot.input.files[0];
-      slot.input.value = "";
       if (!file) return;
-      const request = ++slot.request;
-      slot.loading = true;
-      slot.status.textContent = tr("Opening photo…");
-      button.disabled = true;
-      tip.textContent = "";
-      try {
-        const canvas = await readPhoto(file);
-        if (!dialog.open || request !== slot.request) return;
-        slot.loading = false;
-        setPicture(slot, canvas, index);
-        slot.status.textContent = tr("Photo ready.");
-      } catch (error) {
-        if (!dialog.open || request !== slot.request) return;
-        slot.loading = false;
-        slot.status.textContent = error instanceof PhotoIssue
-          ? tr(error.message)
-          : tr("This photo couldn’t be opened. Choose another photo.");
-        clearDecision();
-      }
+      source = "photo";
+      void replace(index, () => file);
     });
   });
-
-  button.addEventListener("click", () => {
-    const [a, b] = slots.map(({ checks }) =>
-      checks.filter((check) => check.checked).length,
-    );
-    tip.textContent = a === b
-      ? tr("Your checks are tied. Look at both thumbnails and choose the photo that feels most like you.")
-      : tr("Your checks favor photo {side}. Preview it at the size it will appear on your profile.", { side: a > b ? "A" : "B" });
+  for (const radio of dialog.querySelectorAll('[name="profile-size"]'))
+    radio.addEventListener("change", () => {
+      thumbnailSize.hidden = size() === "original";
+      slots.forEach(draw);
+    });
+  thumbnail.addEventListener("change", () => slots.forEach(draw));
+  for (const field of [use, goal]) field.addEventListener("change", resetDecision);
+  for (const button of picks)
+    button.addEventListener("click", () => {
+      setChoice(button.dataset.pick);
+      if (!review.hidden) confirmed.textContent = "";
+    });
+  for (const button of help.querySelectorAll("[data-profile-help]"))
+    button.addEventListener("click", () => {
+      if (helpRecorded) return;
+      helpRecorded = true;
+      reportEvent("report_feedback", context(), { area: "profile", answer: button.dataset.profileHelp });
+      help.open = false;
+      confirmed.textContent = tr("Thanks for your feedback.");
+    });
+  select("profile-sample").addEventListener("click", () => {
+    source = "sample";
+    ["studio", "sidelight"].forEach((name, index) => void replace(index, () => loadSample(name)));
   });
-
+  clearPhotos.addEventListener("click", () => {
+    clear();
+    confirmed.textContent = openedFromReport
+      ? tr("Comparison photos cleared. Use Clear results to remove the scorecard photos too.")
+      : tr("Both comparison photos are cleared.");
+  });
+  compare.addEventListener("click", showEvidence);
+  select("profile-finish").addEventListener("click", confirmChoice);
   dialog.addEventListener("close", () => {
-    if (dialog.open) return;
-    slots.forEach((slot, index) => {
-      slot.request++;
-      slot.loading = false;
-      setPicture(slot, null, index);
-      slot.status.textContent = "";
-    });
+    if (!dialog.open) clear();
   });
 
-  document.querySelectorAll("[data-open-profile]").forEach((trigger) => {
+  for (const trigger of document.querySelectorAll("[data-open-profile]")) {
     trigger.hidden = false;
     trigger.addEventListener("click", () => {
-      const photos = trigger.closest("#report") ? getPhotos() : [];
-      slots.forEach((slot, index) => {
-        slot.request++;
-        slot.loading = false;
-        setPicture(slot, photos[index]?.canvas, index);
-        slot.status.textContent = "";
-      });
+      clear();
+      openedFromReport = Boolean(trigger.closest("#report"));
+      const photos = openedFromReport ? getPhotos() : [];
+      source = photos[0]?.kind ?? null;
+      photos.forEach(({ canvas, data }, index) => setPhoto(slots[index], canvas, data.quality, index));
+      resetDecision();
       dialog.showModal();
     });
-  });
+  }
+  return () => {
+    if (dialog.open) dialog.close();
+    clear();
+  };
 }

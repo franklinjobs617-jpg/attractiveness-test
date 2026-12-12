@@ -281,6 +281,7 @@ export function makeScorecard(
     value,
     target,
     alternateValue: passes[1][i].value,
+    fits: [passes[0][i].score, passes[1][i].score],
     weight: weights[i],
     lines,
     text: metricText[id],

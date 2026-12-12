@@ -4,6 +4,8 @@ import { portrait } from "./portrait.js";
 import { readPhoto, inspectPhoto } from "./analysis.js";
 import { PhotoIssue, describeValue } from "./scoring.js";
 import { setupProfileCompare } from "./profile.js";
+import { compareReadings, explainReport } from "./report-reading.js";
+import { setupReportControls } from "./report-controls.js";
 
 const select = (id) => document.getElementById(id);
 const drop = select("upload"),
@@ -27,6 +29,9 @@ const recoverSample = select("recover-sample");
 let photoFailed = false;
 let pickerRoute = "initial";
 let pendingPhoto;
+const reportControls = setupReportControls();
+const reportDetail = select("report-detail");
+const clearProfile = setupProfileCompare(() => results, loadSample);
 
 function event(name, extra = {}) {
   window.dataLayer = window.dataLayer || [];
@@ -122,35 +127,45 @@ function comparison(before, after) {
   rows.replaceChildren();
   select("comparison").hidden = !before;
   if (!before) return;
-  const floors = [0.02, 0.08, 0.035];
-  const changed = after.data.metrics.map((next, i) => {
-    const old = before.data.metrics[i];
-    return Math.abs(next.value - old.value) >
-      Math.max(floors[i], next.spread + old.spread);
-  });
-  const moved = after.data.metrics
-    .filter((_, i) => changed[i])
-    .map((metric) => tr(metric.label).toLowerCase());
-  const previousClear = !before.data.quality.caution;
-  const latestClear = !after.data.quality.caution;
+  const { rows: readings, reference } = compareReadings(before.data, after.data);
+  const moved = readings.filter(({ state }) => state === "changed");
+  const incomplete = readings.some(({ state }) => state === "missing");
   const recommendation = select("compare-recommendation");
   const advice = select("compare-advice");
-  if (previousClear !== latestClear) {
-    const clearer = previousClear ? tr("previous") : tr("latest");
-    recommendation.textContent = tr("Use the {photo} photo to measure.", { photo: clearer });
-    const warning = previousClear ? after.data.quality : before.data.quality;
-    const other = previousClear ? tr("latest") : tr("previous");
-    advice.textContent = tr("It passed the quality check. The {other} photo was flagged for {issue}.", { other, issue: tr(warning.label).toLowerCase() });
-  } else if (previousClear) {
-    recommendation.textContent = tr("Use either photo for measurement.");
-    advice.textContent = tr("Both photos passed the quality check.");
-  } else {
-    recommendation.textContent = tr("Retake before choosing a photo to measure.");
-    advice.textContent = tr(after.data.quality.text);
-  }
-  summary.textContent = moved.length
-    ? tr("The largest observable changes were in {metrics}.", { metrics: moved.join(", ") })
-    : tr("The three geometry measurements stayed close across these photos.");
+  recommendation.textContent = moved.length
+    ? tr("{metric} changed from {before} to {after}.", {
+        metric: tr(moved[0].previous.label),
+        before: measureLabel(moved[0].previous.id, moved[0].previous.value),
+        after: measureLabel(moved[0].latest.id, moved[0].latest.value),
+      })
+    : incomplete ? tr("Some measurements are missing from this comparison.")
+      : tr("Both photos gave similar readings.");
+  if (reference === "a" || reference === "b") {
+    const clearer = reference === "a" ? tr("previous") : tr("latest");
+    const other = reference === "a" ? tr("latest") : tr("previous");
+    const warning = reference === "a" ? after.data.quality : before.data.quality;
+    advice.textContent = tr("Use the {photo} photo to measure.", { photo: clearer }) + " " +
+      tr("It passed the quality check. The {other} photo was flagged for {issue}.", { other, issue: tr(warning.label).toLowerCase() });
+  } else if (reference === "either") {
+    advice.textContent = tr("Use either photo for measurement.") + " " + tr("Both photos passed the quality check.");
+  } else if (reference === "retake") {
+    advice.textContent = tr("Retake before choosing a photo to measure.") + " " + tr(after.data.quality.text);
+  } else advice.textContent = "";
+  summary.textContent = moved.length > 1
+    ? tr("Other changed readings: {metrics}.", { metrics: moved.slice(1).map(({ previous }) => tr(previous.label)).join(", ") })
+    : !moved.length && !incomplete
+      ? tr("The three geometry measurements stayed close across these photos.")
+      : "";
+  select("compare-next-step").textContent = moved.length
+    ? tr("For your next comparison, change only one thing, such as the direction of the light.")
+    : tr("A higher endpoint does not make a photo a better measurement.");
+  select("compare-ranges").textContent = tr("{previous} {a} / 10 · {latest} {b} / 10", {
+    previous: before.label || tr("Previous"),
+    latest: after.label || tr("Latest"),
+    a: rangeLabel(before.data),
+    b: rangeLabel(after.data),
+  });
+  const draw = [];
   for (const [label, item] of [
     [tr("Previous"), before],
     [tr("Latest"), after],
@@ -163,26 +178,47 @@ function comparison(before, after) {
     source.textContent = label + (item.label ? " · " + item.label : "");
     range.textContent = rangeLabel(item.data) + " / 10";
     photoNote.textContent = tr(item.data.quality.label);
-    const thumbnail = portrait(item.canvas, item.data);
-    thumbnail.setAttribute("aria-hidden", "true");
     caption.append(source, range, photoNote);
-    figure.append(thumbnail, caption);
+    figure.append(caption);
+    const drawPhoto = (id) => {
+      const metric = item.data.metrics.find((entry) => entry.id === id);
+      const thumbnail = portrait(item.canvas, item.data, metric?.lines ?? []);
+      thumbnail.setAttribute("role", "img");
+      thumbnail.setAttribute("aria-label", metric
+        ? tr("{photo} showing {measurement} measurement lines", { photo: label, measurement: tr(metric.label).toLowerCase() })
+        : label);
+      figure.firstElementChild === caption ? figure.prepend(thumbnail) : figure.firstElementChild.replaceWith(thumbnail);
+    };
+    drawPhoto(moved[0]?.previous.id ?? readings[0]?.previous.id);
+    draw.push(drawPhoto);
     figures.append(figure);
   }
-  for (const [i, old] of before.data.metrics.entries()) {
-    const row = document.createElement("tr"),
-      title = document.createElement("th");
+  const metricButtons = [];
+  for (const { previous, beforeValue, latest, state } of readings) {
+    const row = document.createElement("tr");
+    const title = document.createElement("th");
+    const button = document.createElement("button");
     title.scope = "row";
-    title.textContent = tr(old.label);
+    button.type = "button";
+    button.className = "text-button";
+    button.textContent = tr(previous.label);
+    button.setAttribute("aria-pressed", String(previous.id === (moved[0]?.previous.id ?? readings[0]?.previous.id)));
+    button.addEventListener("click", () => {
+      draw.forEach((preview) => preview(previous.id));
+      metricButtons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+      reportControls.details();
+    });
+    metricButtons.push(button);
+    title.append(button);
     row.append(title);
-    for (const item of [old, after.data.metrics[i]]) {
+    for (const value of [beforeValue, latest?.value]) {
       const cell = document.createElement("td");
-      cell.textContent = measureLabel(item.id, item.value);
+      cell.textContent = Number.isFinite(value) ? measureLabel(previous.id, value) : "—";
       row.append(cell);
     }
     const change = document.createElement("td");
-    change.textContent = changed[i] ? tr("Changed") : tr("Close");
-    change.classList.toggle("reading-changed", changed[i]);
+    change.textContent = state === "changed" ? tr("Changed") : state === "close" ? tr("Close") : "—";
+    change.classList.toggle("reading-changed", state === "changed");
     row.append(change);
     rows.append(row);
   }
@@ -204,8 +240,16 @@ function render() {
       : tr("Compare another photo");
   select("compare-samples").hidden = !isSample;
   const isComparison = results.length === 2;
+  const reading = explainReport(data);
   select("replace").hidden = isComparison;
+  select("replace").classList.toggle("primary", isSample || data.quality.caution);
+  select("replace").classList.toggle("secondary", !isSample && !data.quality.caution);
+  if (!isSample && data.quality.caution) select("replace").textContent = tr("Retake and compare");
+  reportDetail.hidden = isSample || data.quality.caution || !reading.detail;
+  reportDetail.classList.toggle("secondary", isComparison);
+  reportDetail.classList.toggle("primary", !isComparison);
   select("another-sample").hidden = isComparison || !isSample;
+  select("report-next-jump").hidden = isSample;
   viewScorecard.href =
     results.length === 2 ? "#compare-heading" : "#result-heading";
   viewScorecard.hidden = false;
@@ -213,7 +257,19 @@ function render() {
   select("score-first-crop").textContent = displayDecimal(data.scores[0], 2) + " / 10";
   select("score-second-crop").textContent = displayDecimal(data.scores[1], 2) + " / 10";
   select("result-landmarks").textContent = data.landmarks.length + tr(" landmarks");
-  select("insight").textContent = tr(data.insight);
+  select("report-meaning").textContent = reading.single
+    ? tr("Both crops agree at this precision. This score describes facial proportions.")
+    : tr("The two crops give a range for facial proportions. It cannot predict how other people see you.");
+  const observationsById = {
+    symmetry: "Paired features differ by about {value} of the distance between your eyes.",
+    spacing: "The inner eye corners are about {value} one eye’s width apart.",
+    proportion: "The nose-to-mouth segment is about {value} of the nose-to-chin distance.",
+  };
+  select("insight").textContent = reading.closest
+    ? tr(observationsById[reading.closest.id], { value: measureLabel(reading.closest.id, reading.closest.value) })
+    : reading.detail ? tr("{metric} in this crop: {value}.", {
+        metric: tr(reading.detail.label), value: measureLabel(reading.detail.id, reading.detail.value),
+      }) : "";
   const qualityLabel = select("quality-label");
   qualityLabel.textContent = tr(data.quality.label);
   qualityLabel.hidden = !data.quality.caution;
@@ -225,7 +281,7 @@ function render() {
   observations.replaceChildren();
   let active = Math.max(
     0,
-    data.metrics.findIndex((metric) => metric.id === latest.metric),
+    data.metrics.findIndex((metric) => metric.id === (latest.metric ?? reading.detail?.id)),
   );
   marks.setAttribute("aria-pressed", "true");
   marks.textContent = tr("Hide measurement lines");
@@ -274,6 +330,15 @@ function render() {
     });
     return button;
   });
+  reportDetail.onclick = () => {
+    const index = data.metrics.findIndex((metric) => metric.id === reading.detail?.id);
+    const button = buttons[index];
+    if (!button) return;
+    reportControls.details();
+    button.click();
+    button.focus({ preventScroll: true });
+    button.scrollIntoView({ block: "center", behavior: "instant" });
+  };
   drawResult();
   comparison(results.length === 2 ? results[0] : null, latest);
   report.hidden = false;
@@ -311,8 +376,6 @@ setupCamera(
   select("retake-camera"),
   (retake) => chooseFrom(retake ? "retake" : "initial"),
 );
-setupProfileCompare(() => results);
-
 function clearPhotoCheck() {
   pendingPhoto = undefined;
   photoCheck.hidden = true;
@@ -356,6 +419,7 @@ function finish(measured, kind, run, started, status, baseline) {
   clearPhotoCheck();
   if (kind === "photo") photoFailed = false;
   render();
+  reportControls.open(kind, results.length === 2);
   showMessage(status, tr("Scorecard ready."));
   const heading = select(
     results.length === 2 ? "compare-heading" : "result-heading",
@@ -372,11 +436,7 @@ function scored(candidate) {
 
 function statusFor(route) {
   if (route === "sample-rejection") return sampleRejection;
-  return route === "compare"
-    ? compareFeedback
-    : route === "retake"
-      ? retakeFeedback
-      : feedback;
+  return route === "retake" ? retakeFeedback : feedback;
 }
 
 async function start(entries, kind, route = "initial") {
@@ -385,6 +445,8 @@ async function start(entries, kind, route = "initial") {
   const status = statusFor(route);
   const baseline = route === "retake" ? pendingPhoto : undefined;
   stopWatching();
+  resetResultView();
+  if (route !== "retake") clearPhotoCheck();
   for (const element of [feedback, compareFeedback, retakeFeedback])
     showMessage(element, "");
   if (route === "sample-rejection") recoverSample.hidden = true;
@@ -444,6 +506,7 @@ async function start(entries, kind, route = "initial") {
     );
   } catch (error) {
     if (run !== generation) return;
+    results = [];
     const known = error instanceof PhotoIssue;
     if (kind === "photo") photoFailed = true;
     if (route === "sample-rejection" && known) recoverSample.hidden = false;
@@ -471,6 +534,8 @@ function chooseFiles(files, route = "initial") {
     ++generation;
     stopWatching();
     setBusy(false);
+    results = [];
+    resetResultView();
     photoFailed = true;
     showMessage(
       statusFor(route),
@@ -567,6 +632,22 @@ marks.addEventListener("click", () => {
     : tr("Show measurement lines");
   drawResult?.();
 });
+function resetResultView() {
+  clearProfile();
+  reportControls.clear();
+  drawResult = reportDetail.onclick = null;
+  for (const id of ["result-picture", "observations", "compare-portraits", "compare-metrics"])
+    select(id).replaceChildren();
+  for (const id of [
+    "insight", "band", "report-meaning", "score-first-crop", "score-second-crop",
+    "quality-label", "quality-text", "compare-summary", "compare-recommendation",
+    "compare-advice", "compare-ranges", "compare-next-step",
+  ]) select(id).textContent = "";
+  viewScorecard.hidden = true;
+  select("comparison").hidden = true;
+  report.hidden = true;
+}
+
 select("remove").addEventListener("click", () => {
   ++generation;
   stopWatching();
@@ -574,31 +655,16 @@ select("remove").addEventListener("click", () => {
   clearPhotoCheck();
   event(results.at(-1)?.kind === "sample" ? "sample_clear" : "test_clear");
   results = [];
-  drawResult = null;
   photoFailed = false;
-  select("result-picture").replaceChildren();
-  select("observations").replaceChildren();
-  select("compare-portraits").replaceChildren();
-  select("compare-metrics").replaceChildren();
-  for (const id of [
-    "insight",
-    "band",
-    "score-first-crop",
-    "score-second-crop",
-    "quality-label",
-    "quality-text",
-    "compare-summary",
-  ])
-    select(id).textContent = "";
-  showMessage(compareFeedback, "");
-  viewScorecard.hidden = true;
-  report.hidden = true;
+  resetResultView();
   showMessage(feedback, tr("Results cleared. You can choose another photo."));
   input.focus({ preventScroll: true });
   drop.scrollIntoView({ block: "center" });
 });
 for (const id of ["replace", "compare-next"]) {
   select(id).addEventListener("click", () => {
-    chooseFrom(results.at(-1)?.kind === "sample" ? "initial" : "compare");
+    const isPhoto = results.at(-1)?.kind === "photo";
+    if (isPhoto) reportControls.action("retake");
+    chooseFrom(isPhoto ? "compare" : "initial");
   });
 }

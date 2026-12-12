@@ -4,7 +4,7 @@
       <p class="study-byline">Face Scorecard Research · <time datetime="2026-12-07">December 7, 2026</time> · V22</p>
       <h1>How Face Scorecard Scores a Photo</h1>
       <p class="study-subtitle">A repeatability test</p>
-      <p class="study-lede">On December 7, 2026, Face Scorecard V22 returned the same score range on all three submissions of each of eight synthetic adult portraits. A separate, fixed digital dimming test changed the displayed range in one of eight pairs. Physical lighting and head turns remain unmeasured in this draft.</p>
+      <p class="study-lede">On December 7, 2026, Face Scorecard V22 returned the same score range on all three submissions of each of eight synthetic adult portraits. A separate, fixed digital dimming test changed the displayed range in one of eight pairs. The experiment covers repeat submissions and digital edits to the same files.</p>
       <div class="study-lead-actions"><a class="button primary" href="/#upload">Try the photo scorecard</a><a class="study-text-link" href="files/repeatability-results.csv" download>Download the data</a></div>
       <dl class="study-facts">
         <div><dt>8 of 8</dt><dd>portraits kept the same range across repeats</dd></div>
@@ -100,7 +100,7 @@
 
     <section id="physical-capture" class="study-section study-lab-note" aria-labelledby="physical-heading">
       <h2 id="physical-heading">Physical lighting and head turns</h2>
-      <p>The planned capture compares a straight-on portrait in even light with a side-lit frame and a third frame taken after restoring the original light and turning the head slightly. A matched pair needs one adult and a stable camera, lens, distance, background and expression. The plan has eight capture sets. No authorized sets meeting those controls were available for this draft, so all 24 slots remain unstarted and both physical comparisons have zero valid pairs.</p>
+      <p>The study has zero valid pairs for physical lighting or head turns. The CSV retains 24 unstarted entries for a separate capture plan. To test a physical change, use the same adult, camera, lens, distance, background and expression, and change only the light or the head angle.</p>
     </section>
 
     <section id="limitations" class="study-section" aria-labelledby="limits-heading">
@@ -120,7 +120,7 @@
       <div class="study-downloads"><a class="button primary" href="files/repeatability-results.csv" download>Download results CSV</a> <a class="study-text-link" href="files/recalculate.py" download>Download the recomputation script</a></div>
       <p>To recompute the tables, run <code>python3 recalculate.py repeatability-results.csv</code>. For each A portrait, take the maximum midpoint minus the minimum midpoint across three results. For digital pairs, subtract the baseline midpoint from the dimmed midpoint. The two-decimal crop scores supply the separate crop-average comparison. The script also checks the worked example with its unrounded replay inputs.</p>
       <p>You may reuse the numerical CSV rows with attribution to Face Scorecard Research. The CSV permission covers the data. Contact Face Scorecard to reuse the sample images. The original S02 download is provided for replication.</p>
-      <p class="study-cite">Face Scorecard Research. “How Face Scorecard Scores a Photo: A Repeatability Test.” V22 study draft, December 7, 2026. Proposed permanent URL <code>facescorecard.com/research/attractiveness-test-repeatability/</code>.</p>
+      <p class="study-cite">Face Scorecard Research. “How Face Scorecard Scores a Photo: A Repeatability Test.” V22 study, December 7, 2026. <code>facescorecard.com/research/attractiveness-test-repeatability/</code>.</p>
       <h3>Protocol and reporting references</h3>
       <ul class="study-sources">
         <li><a href="https://www.ilook.fit/research/face-analysis-stability-2026">iLook’s preregistered stability protocol</a> documents test conditions and planned run counts.</li>

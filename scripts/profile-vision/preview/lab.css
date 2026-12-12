@@ -1,0 +1,26 @@
+.vision-box,.vision-bar {
+  border:1px solid #c4c8ed;border-radius:14px;background:#fff;
+  padding:.9rem;margin-block:.75rem;
+}
+.vision-box summary {color:var(--plum);cursor:pointer;font-weight:700;min-height:1.5rem}
+.vision-box p,.vision-bar p,.vision-bar small {color:var(--muted);font-size:.91rem;line-height:1.45;margin:.55rem 0 0}
+.vision-tools,.vision-buttons {display:flex;gap:.55rem;flex-wrap:wrap;align-items:end}
+.vision-tools {margin-top:.7rem}
+.vision-tools label {font-weight:600;min-width:0;flex:1 1 14rem;font-size:.9rem}
+.vision-tools select,.vision-priority select {font:inherit;display:block;min-height:44px;max-width:100%;width:100%;border-radius:.55rem;border:1px solid var(--line);padding:.4rem;color:var(--ink);background:var(--paper);margin-top:.25rem}
+#profile-dialog .vision-bar .button,#profile-dialog .vision-box .button {min-height:44px;font-size:.92rem;padding:.6rem .8rem;white-space:normal}
+#vision-output:empty,.vision-box p:empty {display:none}
+#vision-output {margin-top:.85rem;padding:.85rem;border-radius:10px;background:#eff1ff}
+#vision-output strong {font-size:1.18rem;color:var(--ink)}
+#vision-output small {display:block;font-size:.83rem}
+#profile-dialog .vision-bar .button:disabled {opacity:.65}
+
+#vision-jump {margin-top:.45rem; min-height:42px}
+.vision-strip {display:flex;gap:.75rem;margin-bottom:.8rem;justify-content:center}
+.vision-strip figure {margin:0;position:relative;max-width:47%}
+.vision-strip img {display:block;max-width:100%;width:158px;max-height:175px;object-fit:contain;border-radius:12px}
+.vision-strip figcaption {position:absolute;top:5px;left:5px;border-radius:50%;background:#251f44;color:#fff;width:1.65rem;line-height:1.65rem;text-align:center;font-weight:700}
+.vision-bar {scroll-margin-top:12px}
+#profile-dialog .vision-buttons {justify-content:center}
+.vision-priority {display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; justify-content:center; font-weight:600; font-size:.92rem; margin-bottom:.75rem}
+.vision-priority select {max-width:min(100%, 16rem); margin-top:0; font-weight:400}

@@ -755,3 +755,10 @@ console.log(
     " routes for " +
     (production ? base : "private preview (noindex)"),
 );
+
+// Only the draft branch or a deliberate local preview includes the audited sample lab.
+if (!production && !pslOnly && (process.env.CF_PAGES_BRANCH === "feat/report-v2-1" ||
+    (!process.env.CF_PAGES_BRANCH && process.env.FSC_LAB === "1"))) {
+  const { installLab } = await import("./profile-vision/install.mjs");
+  await installLab(dist);
+}

@@ -43,6 +43,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
     request: 0,
     loading: false,
   }));
+  let lab;
   let choice, source, decisionRecorded, helpRecorded, openedFromReport;
   const context = () => source ? { kind: source, mode: "comparison" } : null;
   const size = () => dialog.querySelector('[name="profile-size"]:checked').value;
@@ -183,6 +184,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
   }
 
   function clear() {
+    lab?.clear();
     for (const [index, slot] of slots.entries()) {
       slot.request++;
       slot.loading = false;
@@ -209,6 +211,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
     slot.input.addEventListener("change", () => {
       const file = slot.input.files[0];
       if (!file) return;
+      lab?.hide();
       if (source === "sample") {
         const other = slots[1 - index];
         other.request++;
@@ -241,6 +244,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
       confirmed.textContent = tr("Thanks for your feedback.");
     });
   select("profile-sample").addEventListener("click", () => {
+    lab?.reset();
     source = "sample";
     ["studio", "sidelight"].forEach((name, index) => void replace(index, () => loadSample(name)));
   });
@@ -277,7 +281,47 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
       photos.forEach(({ canvas, data }, index) => setPhoto(slots[index], canvas, data.quality, index));
       resetDecision();
       dialog.showModal();
+      lab?.availability();
     });
+  }
+  // Optional draft-only extension. Pass fixed sample loading but no file, score or canvas getter.
+  if (dialog.dataset.vision) {
+    import("./profile-lab/lab.js").then(({ setupLab }) => {
+      lab = setupLab({
+        dialog, use, goal, canLoad: () => source !== "photo",
+        ready: () => source === "sample" && slots.every(slot=>slot.image && !slot.loading),
+        async load(ids) {
+          if (source === "photo" || !dialog.open) return;
+          source = "sample";
+          await Promise.all(ids.map((id,i) => replace(i,async () => {
+            const response=await fetch("/assets/profile-lab/"+id+".jpg");
+            if (!response.ok) throw Error("Missing sample");
+            return response.blob();
+          })));
+        },
+        swap() {
+          if (source !== "sample" || slots.some(s=>s.loading || !s.image)) return;
+          const previous=slots.map(s=>({image:s.image,checked:s.checks.map(c=>c.checked),
+            crop:s.sliders.map(c=>c.value)})).reverse();
+          slots.forEach((slot,i)=>{
+            setPhoto(slot,previous[i].image,null,i);
+            slot.checks.forEach((c,j)=>c.checked=previous[i].checked[j]);
+            slot.sliders.forEach((c,j)=>c.value=previous[i].crop[j]);
+            draw(slot,i);
+          });
+          setChoice(choice==="a"?"b":choice==="b"?"a":choice);
+          resetDecision();
+        },
+      });
+      lab.availability();
+      if (location.hash === "#profile-lab" && !dialog.open && !getPhotos().length) {
+        document.querySelector("article [data-open-profile]:not(#report *)")?.click();
+        if (dialog.open) {
+          use.value = "work";
+          lab.start();
+        }
+      }
+    }).catch(() => {}); // A missing optional chunk must never disable the local comparison.
   }
   return () => {
     if (dialog.open) dialog.close();

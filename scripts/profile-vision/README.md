@@ -1,11 +1,20 @@
-# Profile photo vision trial
+# Profile photo preview
 
-Run this isolated CLI with Node.js 22+ and Python 3 with Pillow. GitHub and Cloudflare Pages previews do not run it.
+## Try the reviewed samples
 
-- Dry run: `node scripts/profile-vision/try.mjs`. The CLI decodes and re-encodes fixed synthetic examples locally, validates dimensions and prints fixture hashes and the schema. It makes zero requests.
-- Live smoke test: `node scripts/profile-vision/try.mjs --live`. Run only inside the approved private project environment with `OPENAI_API_KEY` provisioned through secure configuration. It sends one consented synthetic pair. Personal photos, file arguments and URLs are outside the CLI inputs.
-- Matrix: `node scripts/profile-vision/try.mjs --matrix`. Five ready pairs × two scenarios × two orders. A paired change in pose or smile on the same generated person still needs an approved fixture. The other pairs cover digital lighting, background, crop, identical images and insufficient evidence.
-- Review `.qa/profile-vision/usage.jsonl` privately. It records attempt reservations, order, elapsed time, API status, token counts, cost and output. Each response still needs human verification against both photos. Use the inverse A/B mapping for order consistency and keep the site’s self-assessment flow as the comparison baseline.
-- The trial sends a two-image Responses API payload with `store: false`, one fixed schema, no tools, no retry and no key in any logged field. The app reserves $0.05 per attempt and stops by 24 attempts or $5, whichever comes first. It stops on failure without a usage receipt and carries the reservation forward. A new ledger is not a reason to restart a stopped trial. The trial has no connection to the report, photo picker, CMP or GA4.
+Use Node 22+ and run `npm ci`, `npm test`, then `FSC_LAB=1 npm run build` in a local preview environment with no SITE_URL or branch set. Serve only dist on loopback. Visit `/#profile-lab` or `/it/#profile-lab`. The draft branch feat/report-v2-1 also installs this panel when its build is noindex. A main build excludes the panel, sample files and reviewed observations.
 
-The cost calculation uses the OpenAI pricing for GPT-5.4 mini, $0.75 standard input, $0.075 cached input, and $4.50 output per million tokens. A completed dry run corresponds to $0 billed. Review actual usage fields after a live call. [Model pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini) · [Retention and controls](https://developers.openai.com/api/docs/guides/your-data)
+The static preview reads prior observations from the two independent passes recorded in reviewed.json. The language, preference, first choice and visible order of the photos stay local. Choose a different priority or swap sides to check the result. The annotated sample thumbnails show original framing. Resizing your comparison crop does not remeasure these originals. Picking a file dismisses the sample feature and clears its result.
+
+## Optional private bridge
+
+In the approved private workspace only, provision OPENAI_API_KEY outside the repository history through a secret manager, then run `FSC_VISION=enabled node scripts/profile-vision/preview.mjs` after the preview build. Never put a key in the build, a browser or Pages. Open http://127.0.0.1:8185/#profile-lab on the same machine. Keep this listener local. No user input can supply a URL or a photo. A same-origin POST takes a fixed pair ID. For new sample IDs the server makes one blind Responses request per unique synthetic image, validates the observation against a strict schema and checks it against the reviewed consensus. Only corroborated fields survive. Results are reused. Setting store to false does not promise zero retention. A failure leaves the local comparison available.
+
+Use a single private workspace and preserve its ignored .qa/profile-vision/usage.jsonl ledger across runs. The combined trial cap is USD 5 including prior runs and unresolved reservations. Different workspaces cannot share this cap automatically. Disable the bridge after QA. No billing or secret is needed for tests or the hosted replay.
+
+## Evidence
+
+- The historical try.mjs baseline uses five pairs. The second matrix.mjs paired study adds a four-portrait synthetic grid varying mouth opening and head angle, with five contrasts. Run matrix.mjs with no arguments for an offline check of request construction. Paired predictions are experimental controls only.
+- blind.mjs reads cached individual observations in forward and reverse sequence. snapshot.mjs reduces the two passes to agreement on visible cues and checksums. Live collection requires explicit private authorization, the environment switch and a live run mode. Avoid repeating paid work.
+- spans.json contains measurements on the original synthetic frames from the local browser detector. The value is the absolute horizontal x distance between points 16 and 0, divided by image width. Missing detections remain null. Framing only distinguishes frontal pairs at least 0.10 apart. A visible smile here means visible teeth. Head angle covers front and three-quarter views. Other poses, subtle smiles and personal style require the viewer's judgment.
+- Reversing the two displays must preserve the recommended image or the same tie/abstention. Tests cover the ten pairs, four scene choices and five priority settings. Stability does not establish taste, desirability or real-world success.

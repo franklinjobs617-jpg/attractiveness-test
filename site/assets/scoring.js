@@ -1,3 +1,4 @@
+import { limits } from "./photo-checks.js";
 // Coordinates are measured in the image plane. No population reference is used.
 const clamp = (value) => Math.max(0, Math.min(1, value));
 const meanPoint = (points) => ({
@@ -123,12 +124,14 @@ export function inspectPixels(data, width, height, landmarks) {
       }
     }
   }
-  if (!count || sumSq / count < 7)
+  if (!count || sumSq / count < limits.detail)
     throw new PhotoIssue(
       "blur",
       "There is too little detail around the eyes. Tap to focus, hold the camera steady and try again.",
     );
   return {
+    brightness: [left.brightness, right.brightness],
+    eyeDetail: sumSq / count,
     lightDifference:
       Math.abs(left.brightness - right.brightness) /
       Math.max(1, (left.brightness + right.brightness) / 2),
@@ -230,9 +233,9 @@ const blend = (metrics) =>
   9 * metrics.reduce((sum, metric, i) => sum + metric.score * weights[i], 0);
 export function inspectQuality(passes, { lightDifference, tilt, turn }) {
   const scores = passes.map(blend);
-  const shadow = lightDifference >= 0.72;
-  const turned = turn >= 0.33;
-  const rotated = tilt >= 9;
+  const shadow = lightDifference >= limits.shadow;
+  const turned = turn >= limits.turn;
+  const rotated = tilt >= limits.tilt;
   const variable = Math.max(...scores) - Math.min(...scores) >= 0.75;
   let quality = {
     label: "Clear enough to measure",

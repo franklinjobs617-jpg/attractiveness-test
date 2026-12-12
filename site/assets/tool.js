@@ -3,6 +3,7 @@ import { setupCamera } from "./camera.js";
 import { portrait } from "./portrait.js";
 import { readPhoto, inspectPhoto } from "./analysis.js";
 import { PhotoIssue, describeValue } from "./scoring.js";
+import { setupPhotoInsights } from "./photo-insights.js";
 import { setupProfileCompare } from "./profile.js";
 import { compareReadings, explainReport } from "./report-reading.js";
 import { setupReportControls } from "./report-controls.js";
@@ -31,7 +32,8 @@ let pickerRoute = "initial";
 let pendingPhoto;
 const reportControls = setupReportControls();
 const reportDetail = select("report-detail");
-const clearProfile = setupProfileCompare(() => results, loadSample);
+const photoInsights = setupPhotoInsights();
+const clearProfile = setupProfileCompare(() => results, loadSample, photoInsights);
 
 function event(name, extra = {}) {
   window.dataLayer = window.dataLayer || [];
@@ -224,7 +226,7 @@ function comparison(before, after) {
   }
 }
 
-function render() {
+function render(preferences) {
   const latest = results.at(-1);
   const { data, canvas, kind, label } = latest;
   const isSample = kind === "sample";
@@ -341,6 +343,7 @@ function render() {
   };
   drawResult();
   comparison(results.length === 2 ? results[0] : null, latest);
+  photoInsights.show(results, preferences);
   report.hidden = false;
 }
 
@@ -401,7 +404,7 @@ function setBusy(busy) {
   checkActions.disabled = busy;
 }
 
-function finish(measured, kind, run, started, status, baseline) {
+function finish(measured, kind, run, started, status, baseline, preferences) {
   const previous = results.at(-1);
   const count = measured.length;
   const combine =
@@ -418,7 +421,7 @@ function finish(measured, kind, run, started, status, baseline) {
       : [...(combine ? [previous] : []), ...measured];
   clearPhotoCheck();
   if (kind === "photo") photoFailed = false;
-  render();
+  render(combine && !baseline && count === 1 ? preferences : undefined);
   reportControls.open(kind, results.length === 2);
   showMessage(status, tr("Scorecard ready."));
   const heading = select(
@@ -444,6 +447,7 @@ async function start(entries, kind, route = "initial") {
   const started = performance.now();
   const status = statusFor(route);
   const baseline = route === "retake" ? pendingPhoto : undefined;
+  const preferences = route === "compare" ? photoInsights.selection() : undefined;
   stopWatching();
   resetResultView();
   if (route !== "retake") clearPhotoCheck();
@@ -503,6 +507,7 @@ async function start(entries, kind, route = "initial") {
       started,
       baseline ? feedback : status,
       baseline && scored(baseline),
+      preferences,
     );
   } catch (error) {
     if (run !== generation) return;
@@ -634,6 +639,7 @@ marks.addEventListener("click", () => {
 });
 function resetResultView() {
   clearProfile();
+  photoInsights.clear();
   reportControls.clear();
   drawResult = reportDetail.onclick = null;
   for (const id of ["result-picture", "observations", "compare-portraits", "compare-metrics"])

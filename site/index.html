@@ -245,6 +245,10 @@
         hidden
       >
         <h2 id="compare-heading" tabindex="-1">Compare two photos</h2>
+        <div class="report-shortcuts">
+          <button type="button" data-report-jump="quality-heading">Photo quality</button>
+          <button type="button" data-report-jump="profile-heading">Profile preview</button>
+        </div>
         <div class="comparison-takeaway">
           <h3 id="compare-recommendation"></h3>
           <p id="compare-advice"></p>
@@ -297,6 +301,10 @@
           <div class="result-title">
             <div class="result-overview">
               <h2 id="result-heading" tabindex="-1">Your photo scorecard</h2>
+              <div class="report-shortcuts">
+                <button type="button" data-report-jump="quality-heading">Photo quality</button>
+                <button type="button" data-report-jump="profile-heading">Profile preview</button>
+              </div>
               <div id="quality" class="quality">
                 <strong id="quality-text"></strong>
                 <span id="quality-label" hidden></span>
@@ -343,6 +351,63 @@
             </button>
           </figcaption>
         </figure>
+      </div>
+      <div id="photo-insights">
+        <section class="photo-checks" aria-labelledby="quality-heading">
+          <h3 id="quality-heading" tabindex="-1">Photo quality</h3>
+          <p class="photo-note">These checks run on your device and don’t change your geometry score.</p>
+          <div id="quality-switch" hidden>
+            <button type="button" data-quality="0">A · Previous</button>
+            <button type="button" data-quality="1">B · Latest</button>
+          </div>
+          <dl id="quality-evidence" aria-live="polite"></dl>
+          <label for="report-visibility">Can you see both eyes, your nose and your chin?</label>
+          <select id="report-visibility">
+            <option value="">Check the photo yourself</option>
+            <option value="clear">Yes, all visible</option>
+            <option value="covered">Something is in the way</option>
+          </select>
+          <p id="visibility-note" role="status" hidden></p>
+          <p class="photo-note">Hair, hands and glare can hide details even when the points fit inside the frame.</p>
+        </section>
+        <section class="profile-context" aria-labelledby="profile-heading">
+          <h3 id="profile-heading" tabindex="-1">Profile preview</h3>
+          <p class="photo-note">Choose a use or a priority. Your priority comes first. Both are optional.</p>
+          <div class="profile-settings">
+            <label>Where will you use it?
+              <select id="report-use">
+                <option value="">Not sure yet</option>
+                <option value="dating">Dating profile first photo</option>
+                <option value="work">Professional profile</option>
+                <option value="social">Everyday social profile</option>
+              </select>
+            </label>
+            <label>What matters to you most?
+              <select id="report-goal">
+                <option value="">No preference yet</option>
+                <option value="recognizable">Easy to recognize</option>
+                <option value="smile">A visible smile</option>
+                <option value="framing">Neat framing</option>
+                <option value="everyday">Looks like me day to day</option>
+              </select>
+            </label>
+          </div>
+          <div id="profile-sizes"></div>
+          <div aria-live="polite">
+            <p id="crop-advice"></p>
+            <p id="profile-advice"></p>
+            <p id="profile-outcome" hidden></p>
+          </div>
+          <button class="button secondary" type="button" data-open-profile hidden>Compare for a profile</button>
+          <p class="photo-note">Based on your choices and the crop. No AI scene analysis.</p>
+        </section>
+        <section class="shot-plan" aria-labelledby="shot-heading">
+          <div aria-live="polite">
+            <h3 id="shot-heading"></h3>
+            <p id="shot-action"></p>
+          </div>
+          <button id="shot-compare" class="button primary" type="button"></button>
+        </section>
       </div>
       <div class="metric-panel">
         <div class="metric-panel-heading">

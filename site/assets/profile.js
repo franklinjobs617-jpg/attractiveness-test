@@ -1,10 +1,10 @@
+import { effectiveGoal } from "./photo-checks.js";
 import { tr } from "./locale.js";
 import { readPhoto } from "./analysis.js";
 import { PhotoIssue } from "./scoring.js";
 import { reportEvent } from "./report-events.js";
 
 const select = (id) => document.getElementById(id);
-const defaultGoal = { dating: "everyday", work: "framing", social: "recognizable" };
 
 function nextStep(goal) {
   const advice = {
@@ -16,7 +16,7 @@ function nextStep(goal) {
   return advice[goal] ?? tr("Try a small circular crop on both, or take one new shot in soft light at eye level.");
 }
 
-export function setupProfileCompare(getPhotos, loadSample) {
+export function setupProfileCompare(getPhotos, loadSample, report) {
   const dialog = select("profile-dialog");
   if (!dialog?.showModal) return () => {};
   const review = select("profile-review");
@@ -63,6 +63,7 @@ export function setupProfileCompare(getPhotos, loadSample) {
     confirmed.textContent = "";
     evidence.replaceChildren();
     tip.textContent = "";
+    select("profile-next").textContent = "";
   }
 
   function draw(slot, index) {
@@ -128,6 +129,20 @@ export function setupProfileCompare(getPhotos, loadSample) {
     confirmed.textContent = choice === "a" || choice === "b"
       ? tr("Your choice is photo {side}.", { side: choice.toUpperCase() })
       : choice === "neither" ? tr("You kept neither photo.") : tr("You left the choice open.");
+    if (openedFromReport) {
+      report.clearOutcome();
+      const originals = getPhotos();
+      const samePair = originals.length === 2 && originals.every(({ canvas }, i) => slots[i].image === canvas);
+      // Never label a replacement or a demo as one of the measured A/B photos.
+      let summary = "";
+      if (samePair) summary = confirmed.textContent;
+      else if (originals.length === 1 && slots[0].image === originals[0].canvas) {
+        summary = choice === "a" ? tr("You chose the photo measured here.")
+          : choice === "b" ? tr("You chose the other photo. Only the first one was measured here.")
+            : confirmed.textContent;
+      }
+      if (summary) report.acceptProfile({ use: use.value, goal: goal.value }, summary);
+    }
     help.hidden = false;
     if (!decisionRecorded) {
       decisionRecorded = true;
@@ -138,7 +153,7 @@ export function setupProfileCompare(getPhotos, loadSample) {
   }
 
   function showEvidence() {
-    const preferred = goal.value || defaultGoal[use.value];
+    const preferred = effectiveGoal(use.value, goal.value);
     const checks = slots.map((slot) => slot.checks.filter((check) => check.checked));
     const selection = checks.map((items) => items.some((check) => check.value === preferred));
     const total = checks.map((items) => items.length);
@@ -194,6 +209,13 @@ export function setupProfileCompare(getPhotos, loadSample) {
     slot.input.addEventListener("change", () => {
       const file = slot.input.files[0];
       if (!file) return;
+      if (source === "sample") {
+        const other = slots[1 - index];
+        other.request++;
+        other.loading = false;
+        setPhoto(other, null, null, 1 - index);
+        other.status.textContent = tr("Sample removed. Choose another photo of your own.");
+      }
       source = "photo";
       void replace(index, () => file);
     });
@@ -223,6 +245,7 @@ export function setupProfileCompare(getPhotos, loadSample) {
     ["studio", "sidelight"].forEach((name, index) => void replace(index, () => loadSample(name)));
   });
   clearPhotos.addEventListener("click", () => {
+    if (openedFromReport) report.clearOutcome();
     clear();
     confirmed.textContent = openedFromReport
       ? tr("Comparison photos cleared. Use Clear results to remove the scorecard photos too.")
@@ -240,6 +263,16 @@ export function setupProfileCompare(getPhotos, loadSample) {
       clear();
       openedFromReport = Boolean(trigger.closest("#report"));
       const photos = openedFromReport ? getPhotos() : [];
+      if (openedFromReport) {
+        const values = report.selection();
+        use.value = values.use;
+        goal.value = values.goal;
+        if (use.value || goal.value) {
+          const shape = effectiveGoal(use.value, goal.value) === "framing" ? "square" : "circle";
+          dialog.querySelector('[name="profile-size"][value="' + shape + '"]').checked = true;
+          thumbnailSize.hidden = false;
+        }
+      }
       source = photos[0]?.kind ?? null;
       photos.forEach(({ canvas, data }, index) => setPhoto(slots[index], canvas, data.quality, index));
       resetDecision();

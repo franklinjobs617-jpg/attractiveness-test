@@ -1,3 +1,4 @@
+import { photoChecks } from "./photo-checks.js";
 import {
   PhotoIssue,
   checkFaceCount,
@@ -233,9 +234,11 @@ export async function inspectPhoto(canvas) {
       const result = makeScorecard(measures, signals, quality);
       for (const item of result.metrics)
         item.lines = item.lines.map((line) => line.map(toPhotoPoint));
+      const landmarks = reads[0].map(toPhotoPoint);
       return {
         ...result,
-        landmarks: reads[0].map(toPhotoPoint),
+        checks: photoChecks(signals, landmarks),
+        landmarks,
         alternateLandmarks: reads[1].map(toPhotoPoint),
       };
     },

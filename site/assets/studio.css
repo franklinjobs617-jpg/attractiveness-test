@@ -1579,3 +1579,106 @@ body {
     margin-inline: 0;
   }
 }
+
+/* These controls render only after a report or the profile dialog opens. */
+.report-lead > figure {
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+.report-lead #result-picture {
+  max-width: 100%;
+}
+.report-lead .result-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.report-brief {
+  min-width: 0;
+}
+.report-brief .score-summary {
+  grid-row: 2;
+  width: max-content;
+  max-width: 100%;
+  white-space: normal;
+}
+.report-brief .score-summary p {
+  margin: 0.25rem 0 0;
+}
+.report-brief .report-primary-actions {
+  margin-bottom: 0.85rem;
+}
+#report .metric-panel {
+  margin-block-start: 1.4rem;
+}
+#comparison-details {
+  margin-block: 0.8rem;
+}
+#comparison-details > summary,
+#report-feedback > summary,
+.profile-crop summary {
+  cursor: pointer;
+}
+.compare-ranges {
+  font-variant-numeric: tabular-nums;
+}
+#report-feedback {
+  margin-block-start: 1.25rem;
+}
+#report-feedback fieldset,
+.profile-settings,
+.profile-size,
+#profile-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.9rem;
+}
+#report-feedback select,
+.profile-settings select {
+  display: block;
+  max-width: 100%;
+  margin-block: 0.25rem 0.65rem;
+}
+#profile-dialog {
+  max-inline-size: calc(100vw - 1.5rem);
+  overscroll-behavior: contain;
+}
+.profile-settings label {
+  min-width: 0;
+  flex: 1 1 13rem;
+}
+.profile-size {
+  margin-block: 0.35rem;
+}
+.profile-crop input {
+  width: 100%;
+}
+.profile-picture[data-size="circle"] canvas,
+.profile-picture[data-size="square"] canvas {
+  width: 7rem;
+  height: 7rem;
+  object-fit: cover;
+  aspect-ratio: 1;
+}
+.profile-picture[data-size="circle"] canvas {
+  border-radius: 50%;
+}
+#profile-pick .button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+}
+#profile-review {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 0.7rem;
+}
+#profile-review p, #profile-review ul {
+  margin-block: 0.4rem;
+}
+@media (min-width: 768px) {
+  .report-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 2rem;
+    align-items: start;
+  }
+}

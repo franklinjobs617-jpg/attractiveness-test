@@ -249,21 +249,27 @@
           <h3 id="compare-recommendation"></h3>
           <p id="compare-advice"></p>
           <p id="compare-summary"></p>
+          <p id="compare-next-step"></p>
+          <p id="compare-ranges" class="compare-ranges"></p>
         </div>
-        <table>
-          <caption class="sr-only">
-            Measurements from both portraits
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Measurement</th>
-              <th scope="col">Previous</th>
-              <th scope="col">Latest</th>
-              <th scope="col">Change</th>
-            </tr>
-          </thead>
-          <tbody id="compare-metrics"></tbody>
-        </table>
+        <details id="comparison-details">
+          <summary>Inspect measurements on both photos</summary>
+          <div id="compare-portraits" class="compare-portraits"></div>
+          <table>
+            <caption class="sr-only">
+              Measurements from both portraits
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Measurement</th>
+                <th scope="col">Previous</th>
+                <th scope="col">Latest</th>
+                <th scope="col">Change</th>
+              </tr>
+            </thead>
+            <tbody id="compare-metrics"></tbody>
+          </table>
+        </details>
         <div class="comparison-actions">
           <button id="compare-next" type="button" class="button primary">
             Compare another photo
@@ -279,7 +285,6 @@
           <a class="text-link" href="#result-heading">Inspect the latest photo</a>
         </div>
         <p id="compare-feedback" role="status" tabindex="-1"></p>
-        <div id="compare-portraits" class="compare-portraits"></div>
         <p class="compare-interpretation">
           Each range comes from two crops of one photo. A change is marked
           when it exceeds the differences between crops and the minimum
@@ -287,39 +292,44 @@
           <a class="text-link" href="/method/">See the comparison method</a>
         </p>
       </section>
-      <div class="result-title">
-        <div class="result-overview">
-          <h2 id="result-heading" tabindex="-1">Your photo scorecard</h2>
-          <div id="quality" class="quality">
-            <strong id="quality-text"></strong>
-            <span id="quality-label" hidden></span>
+      <div class="report-lead">
+        <div class="report-brief">
+          <div class="result-title">
+            <div class="result-overview">
+              <h2 id="result-heading" tabindex="-1">Your photo scorecard</h2>
+              <div id="quality" class="quality">
+                <strong id="quality-text"></strong>
+                <span id="quality-label" hidden></span>
+              </div>
+              <p id="result-sample" class="result-sample" hidden></p>
+              <p id="insight" class="report-intro"></p>
+            </div>
+            <div class="score-summary">
+              <span>Face geometry score</span><strong id="band"></strong
+              ><small> / 10</small>
+              <p id="report-meaning"></p>
+              <p class="score-meaning">
+                Based on two crops of this photo.
+                <a href="#score-range">How to read the range</a>
+              </p>
+            </div>
           </div>
-          <p id="result-sample" class="result-sample" hidden></p>
-          <p id="insight" class="report-intro"></p>
+          <div class="result-actions report-primary-actions">
+            <button id="report-detail" type="button" class="button primary">Show me the measurement</button>
+            <button id="replace" type="button" class="button primary">
+              Compare another photo
+            </button>
+            <a class="text-link" href="#measurement-breakdown">See the three measurements</a>
+            <a class="text-link" id="report-next-jump" href="#result-followup-title" hidden>See next steps</a>
+            <a
+              id="another-sample"
+              class="text-link"
+              href="#try-samples-title"
+              hidden
+              >Try another sample</a
+            >
+          </div>
         </div>
-        <div class="score-summary">
-          <span>Face geometry score</span><strong id="band"></strong
-          ><small> / 10</small>
-          <p class="score-meaning">
-            Based on two crops of this photo.
-            <a href="#score-range">How to read the range</a>
-          </p>
-        </div>
-      </div>
-      <div class="result-actions report-primary-actions">
-        <button id="replace" type="button" class="button primary">
-          Compare another photo
-        </button>
-        <a class="text-link" href="#measurement-breakdown">See the three measurements</a>
-        <a
-          id="another-sample"
-          class="text-link"
-          href="#try-samples-title"
-          hidden
-          >Try another sample</a
-        >
-      </div>
-      <div class="report-grid">
         <figure id="report-figure">
           <div id="result-picture"></div>
           <figcaption>
@@ -333,23 +343,23 @@
             </button>
           </figcaption>
         </figure>
-        <div class="metric-panel">
-          <div class="metric-panel-heading">
-            <h3 id="measurement-breakdown" tabindex="-1">Measurement breakdown</h3>
-            <span id="result-landmarks"></span>
-          </div>
-          <p>Open a measurement to see its lines, readings from both crops and how it contributes to the score.</p>
-          <ol id="observations"></ol>
-          <details class="score-math">
-            <summary>How this photo got its score range</summary>
-            <dl>
-              <div><dt>First crop</dt><dd id="score-first-crop"></dd></div>
-              <div><dt>Second crop</dt><dd id="score-second-crop"></dd></div>
-            </dl>
-            <p>The range rounds the lower reading down and the higher reading up to half points. Compare the two readings here to see how much the crop changed the result.</p>
-            <a class="text-link" href="#score-method">See the three weights and references</a>
-          </details>
+      </div>
+      <div class="metric-panel">
+        <div class="metric-panel-heading">
+          <h3 id="measurement-breakdown" tabindex="-1">Measurement breakdown</h3>
+          <span id="result-landmarks"></span>
         </div>
+        <p>Open a measurement to see its lines, readings from both crops and how it contributes to the score.</p>
+        <ol id="observations"></ol>
+        <details class="score-math">
+          <summary>How this photo got its score range</summary>
+          <dl>
+            <div><dt>First crop</dt><dd id="score-first-crop"></dd></div>
+            <div><dt>Second crop</dt><dd id="score-second-crop"></dd></div>
+          </dl>
+          <p>The range rounds the lower reading down and the higher reading up to half points. Compare the two readings here to see how much the crop changed the result.</p>
+          <a class="text-link" href="#score-method">See the three weights and references</a>
+        </details>
       </div>
       <div class="result-actions">
         <button id="remove" type="button" class="button secondary">
@@ -358,7 +368,7 @@
       </div>
       <section class="result-next" aria-labelledby="result-followup-title">
         <h3 id="result-followup-title">What would you like to do next?</h3>
-        <div class="result-next-grid">
+        <div class="result-next-grid" id="report-options">
           <article>
             <h4>Choose a profile photo</h4>
             <p>Compare your expression, background and how clearly your face reads at thumbnail size.</p>
@@ -374,7 +384,36 @@
             <p>Follow the fitted centerline and check the seven pairs used in the left–right measurement.</p>
             <a href="/tools/facial-symmetry-test/">Check facial symmetry</a>
           </article>
+          <article>
+            <h4>Explore haircut ideas</h4>
+            <p>Browse the haircut guide for your face shape. This guide does not try a style on your photo. A tool on another page asks you to select your photo again.</p>
+            <a href="/guides/hairstyles-for-your-face-shape/" data-report-hair>Open the haircut guide</a>
+          </article>
+          <button class="text-button" id="report-done" type="button">I’m done</button>
         </div>
+        <p id="report-done-message" tabindex="-1" hidden>Your report stays here until you clear it or leave the page.</p>
+        <details id="report-feedback">
+          <summary>Did this answer your question?</summary>
+          <form id="report-feedback-form">
+            <fieldset><legend>Your feedback is optional</legend>
+              <label><input type="radio" name="answer" value="yes" required /> Yes</label>
+              <label><input type="radio" name="answer" value="partly" /> Partly</label>
+              <label><input type="radio" name="answer" value="no" /> No</label>
+            </fieldset>
+            <label id="report-feedback-reason" hidden>What was missing?
+              <select name="reason">
+                <option value="">Choose if you’d like</option>
+                <option value="score_meaning">Score meaning</option>
+                <option value="next_step">What to do next</option>
+                <option value="comparison">Comparing photos</option>
+                <option value="haircut">Haircut ideas</option>
+                <option value="other">Something else</option>
+              </select>
+            </label>
+            <button type="submit" class="button secondary">Send feedback</button>
+          </form>
+          <p id="report-feedback-message" role="status"></p>
+        </details>
       </section>
     </div>
   </section>
@@ -384,7 +423,33 @@
       <button class="text-button" type="submit" autofocus>Close</button>
     </form>
     <h2 id="profile-title">Choose a profile photo</h2>
-    <p>Put two photos side by side. Mark what works for the profile you’re making.</p>
+    <p>Pick the shot that fits your profile. Start by looking at both photos at the size people will see them.</p>
+    <div class="profile-settings">
+      <label>Where will you use it?
+        <select id="profile-use">
+          <option value="">Not sure yet</option>
+          <option value="dating">Dating profile first photo</option>
+          <option value="work">Professional profile</option>
+          <option value="social">Everyday social profile</option>
+        </select>
+      </label>
+      <label>What matters to you most?
+        <select id="profile-goal">
+          <option value="">No preference yet</option>
+          <option value="recognizable">Easy to recognize</option>
+          <option value="smile">A visible smile</option>
+          <option value="framing">Neat framing</option>
+          <option value="everyday">Looks like me day to day</option>
+        </select>
+      </label>
+    </div>
+    <fieldset class="profile-size">
+      <legend>Preview size</legend>
+      <label><input type="radio" name="profile-size" value="original" checked /> Original</label>
+      <label><input type="radio" name="profile-size" value="square" /> Square</label>
+      <label><input type="radio" name="profile-size" value="circle" /> Circle</label>
+    </fieldset>
+    <button class="text-button" id="profile-sample" type="button">Try two sample photos</button>
     <div class="profile-pair">
       <section class="profile-slot" aria-labelledby="profile-a">
         <h3 id="profile-a">Photo A</h3>
@@ -393,10 +458,16 @@
           <input type="file" aria-label="Choose photo A" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" />
         </label>
         <p class="profile-file-status" role="status"></p>
-        <fieldset disabled><legend>What works in photo A?</legend>
-          <label><input type="checkbox" /> Face is easy to recognize at thumbnail size</label>
-          <label><input type="checkbox" /> Expression fits the profile</label>
-          <label><input type="checkbox" /> Background keeps the focus on me</label>
+        <details class="profile-crop" hidden>
+          <summary>Adjust thumbnail crop</summary>
+          <label>Left / right <input type="range" min="0" max="100" value="50" data-crop="x" /></label>
+          <label>Up / down <input type="range" min="0" max="100" value="50" data-crop="y" /></label>
+        </details>
+        <fieldset class="profile-checks" disabled><legend>What works in photo A?</legend>
+          <label><input type="checkbox" value="recognizable" /> Face is easy to recognize at thumbnail size</label>
+          <label><input type="checkbox" value="everyday" /> Expression fits the profile</label>
+          <label><input type="checkbox" value="framing" /> Background keeps the focus on me</label>
+          <label><input type="checkbox" value="smile" /> Smile stays visible in the crop</label>
         </fieldset>
       </section>
       <section class="profile-slot" aria-labelledby="profile-b">
@@ -406,16 +477,43 @@
           <input type="file" aria-label="Choose photo B" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" />
         </label>
         <p class="profile-file-status" role="status"></p>
-        <fieldset disabled><legend>What works in photo B?</legend>
-          <label><input type="checkbox" /> Face is easy to recognize at thumbnail size</label>
-          <label><input type="checkbox" /> Expression fits the profile</label>
-          <label><input type="checkbox" /> Background keeps the focus on me</label>
+        <details class="profile-crop" hidden>
+          <summary>Adjust thumbnail crop</summary>
+          <label>Left / right <input type="range" min="0" max="100" value="50" data-crop="x" /></label>
+          <label>Up / down <input type="range" min="0" max="100" value="50" data-crop="y" /></label>
+        </details>
+        <fieldset class="profile-checks" disabled><legend>What works in photo B?</legend>
+          <label><input type="checkbox" value="recognizable" /> Face is easy to recognize at thumbnail size</label>
+          <label><input type="checkbox" value="everyday" /> Expression fits the profile</label>
+          <label><input type="checkbox" value="framing" /> Background keeps the focus on me</label>
+          <label><input type="checkbox" value="smile" /> Smile stays visible in the crop</label>
         </fieldset>
       </section>
     </div>
     <div class="profile-actions">
+      <fieldset id="profile-pick" disabled>
+        <legend id="profile-pick-label">What’s your first choice?</legend>
+        <button class="button secondary" data-pick="a" type="button" aria-pressed="false">Choose A</button>
+        <button class="button secondary" data-pick="b" type="button" aria-pressed="false">Choose B</button>
+        <button class="button secondary" data-pick="undecided" type="button" aria-pressed="false">Hard to choose</button>
+        <button class="button secondary" data-pick="neither" type="button" aria-pressed="false">Neither</button>
+      </fieldset>
       <button class="button primary" id="profile-choice" type="button" disabled>Compare my checks</button>
-      <p id="profile-tip" role="status"></p>
+      <div id="profile-review" hidden>
+        <h3 id="profile-review-title" tabindex="-1">Your checks and photo trade-offs</h3>
+        <p>Based on what you checked. Your photos stay in this browser.</p>
+        <ul id="profile-evidence"></ul>
+        <p id="profile-tip" role="status"></p>
+        <p id="profile-next"></p>
+        <button class="button secondary" id="profile-finish" type="button">Confirm choice</button>
+      </div>
+      <p id="profile-confirmed" role="status"></p>
+      <details id="profile-help" hidden>
+        <summary>Did this comparison help you decide?</summary>
+        <button class="text-button" type="button" data-profile-help="yes">Yes</button>
+        <button class="text-button" type="button" data-profile-help="partly">Partly</button>
+        <button class="text-button" type="button" data-profile-help="no">No</button>
+      </details>
     </div>
     <p class="profile-privacy">Photos stay on this device. JPG, PNG or WebP up to 10 MB, plus HEIC on compatible browsers.</p>
   </dialog>

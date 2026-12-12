@@ -1,10 +1,14 @@
+import { italiano, tr } from "./locale.js";
 import { describeValue, measureFace } from "./scoring.js";
+
+const decimal = (value) => italiano ? value.replaceAll(".", ",") : value;
+const measure = (id, v) => decimal(describeValue(id, v));
 
 function enableSlider(slider, surface, label) {
   function set(value) {
     slider.value = String(value);
     surface.style.setProperty("--split", slider.value + "%");
-    slider.setAttribute("aria-valuetext", slider.value + "% " + label + " shown");
+    slider.setAttribute("aria-valuetext", tr("{value}% {label} shown", { value: slider.value, label }));
   }
   slider.addEventListener("input", () => set(slider.value));
   slider.disabled = false;
@@ -15,7 +19,7 @@ function enableSlider(slider, surface, label) {
 enableSlider(
   document.querySelector("#retake-slider"),
   document.querySelector("#retake-picture"),
-  "studio light",
+  tr("studio light"),
 );
 
 const filters = document.querySelector(".case-filter");
@@ -66,7 +70,7 @@ const links = [
   [0, 36], [16, 45], [22, 27], [21, 27], [39, 30], [42, 30],
   [31, 48], [35, 54], [48, 6], [54, 10], [8, 57],
 ];
-const setLighting = enableSlider(lightingSlider, stage, "side light");
+const setLighting = enableSlider(lightingSlider, stage, tr("side light"));
 const cache = new Map();
 let selected;
 let sample;
@@ -131,7 +135,7 @@ function render(progress = 1, metric, showSweep = false) {
       context.fill();
     }
   }
-  const reading = describeValue(metric.id, metric.value);
+  const reading = measure(metric.id, metric.value);
   const line = metric.lines[metric.id === "spacing" ? 1 : 0];
   const x = (line[0].x + line.at(-1).x) / 2;
   const y = Math.min(...line.map((point) => point.y)) - 17;
@@ -152,13 +156,13 @@ function mode(view) {
   panel.dataset.view = view;
   canvas.hidden = view === "lighting";
   lightingSlider.hidden = view !== "lighting";
-  lighting.textContent = view === "lighting" ? "Back to scan" : "Compare lighting";
+  lighting.textContent = view === "lighting" ? tr("Back to scan") : tr("Compare lighting");
 }
 
 function readout(title, reading, description) {
-  metricName.textContent = title;
+  metricName.textContent = tr(title);
   value.textContent = reading;
-  note.textContent = description;
+  note.textContent = tr(description);
 }
 
 function highlight(id) {
@@ -179,7 +183,7 @@ function showOverview() {
   showProgress(4);
   readout(
     "Sample geometry score",
-    selected.dataset.score + " / 10",
+    decimal(selected.dataset.score) + " / 10",
     "Three readings, one score range. Open the scorecard to see the two crops, the formula weights and photo guidance.",
   );
 }
@@ -189,9 +193,9 @@ function showMetric(metric, announce = false) {
   highlight(metric.id);
   render(1, metric);
   showProgress(sample.metrics.indexOf(metric) + 1);
-  const reading = describeValue(metric.id, metric.value);
+  const reading = measure(metric.id, metric.value);
   readout(metric.label, reading, lensNotes[metric.id]);
-  if (announce) status.textContent = metric.label + " " + reading + ". " + lensNotes[metric.id];
+  if (announce) status.textContent = tr(metric.label) + " " + reading + ". " + tr(lensNotes[metric.id]);
 }
 
 function pause() {
@@ -199,14 +203,14 @@ function pause() {
   playing = false;
   clearTimeout(timer);
   cancelAnimationFrame(frame);
-  motion.textContent = "Replay scan";
+  motion.textContent = tr("Replay scan");
 }
 
 function play() {
   if (playing || reduced.matches || !sample) return;
   started = true;
   playing = true;
-  motion.textContent = "Pause scan";
+  motion.textContent = tr("Pause scan");
   mode("measurements");
   highlight("");
   showProgress(0);
@@ -269,17 +273,17 @@ async function choosePortrait(button) {
   sample = next;
   for (const [i, img] of images.entries()) {
     if (img.getAttribute("src") !== sample.sources[i]) img.src = sample.sources[i];
-    img.alt = i ? person + " in side light, generated edit" : person + " in even light, generated portrait";
+    img.alt = tr(i ? "{person} in side light, generated edit" : "{person} in even light, generated portrait", { person });
   }
   for (const choice of portraits)
     choice.setAttribute("aria-pressed", String(choice === button));
   for (const [i, lens] of lenses.entries()) {
     const { id, value } = sample.metrics[i];
-    lens.querySelector("strong").textContent = describeValue(id, value);
+    lens.querySelector("strong").textContent = measure(id, value);
   }
   pairSample.dataset.sample = pair;
   scorecardSample.dataset.sample = portrait;
-  total.textContent = " / " + sample.points.length + " points";
+  total.textContent = " / " + tr("{count} points", { count: sample.points.length });
   showOverview();
 }
 
@@ -290,7 +294,7 @@ async function init() {
   started = false;
   count.parentElement.hidden = false;
   progressBar.hidden = false;
-  motion.textContent = "Play scan";
+  motion.textContent = tr("Play scan");
   motion.hidden = reduced.matches;
   lighting.hidden = false;
   lenses[0].parentElement.hidden = false;
@@ -298,7 +302,7 @@ async function init() {
     button.disabled = false;
     button.addEventListener("click", () => {
       pause();
-      choosePortrait(button).catch(() => status.textContent = "Sample unavailable. Try again.");
+      choosePortrait(button).catch(() => status.textContent = tr("Sample unavailable. Try again."));
     });
   }
   for (const [i, lens] of lenses.entries()) {

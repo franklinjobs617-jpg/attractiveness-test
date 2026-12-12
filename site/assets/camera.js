@@ -1,3 +1,5 @@
+import { tr } from "./locale.js";
+
 export function setupCamera(onPhoto, retakeOpener, onChooseFile) {
   const opener = document.getElementById("open-camera");
   const dialog = document.getElementById("camera-dialog");
@@ -27,14 +29,14 @@ export function setupCamera(onPhoto, retakeOpener, onChooseFile) {
     )
       return;
     status.textContent =
-      "Hold still with both eyes and your chin in the frame.";
+      tr("Hold still with both eyes and your chin in the frame.");
     capture.disabled = false;
   }
   video.addEventListener("loadeddata", enableCapture);
   async function open(event) {
     isRetake = event.currentTarget === retakeOpener;
     const attempt = ++request;
-    status.textContent = "Starting your camera…";
+    status.textContent = tr("Starting your camera…");
     video.hidden = false;
     chooseFile.hidden = true;
     capture.hidden = false;
@@ -60,7 +62,7 @@ export function setupCamera(onPhoto, retakeOpener, onChooseFile) {
       capture.hidden = true;
       chooseFile.hidden = false;
       status.textContent =
-        "The camera is unavailable. You can still choose a photo from your device.";
+        tr("The camera is unavailable. You can still choose a photo from your device.");
     }
   }
   chooseFile.addEventListener("click", () => {
@@ -73,7 +75,7 @@ export function setupCamera(onPhoto, retakeOpener, onChooseFile) {
   }
   capture.addEventListener("click", () => {
     if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
-      status.textContent = "Wait for the camera preview, then try again.";
+      status.textContent = tr("Wait for the camera preview, then try again.");
       return;
     }
     capture.disabled = true;
@@ -92,17 +94,17 @@ export function setupCamera(onPhoto, retakeOpener, onChooseFile) {
     } catch {
       capture.disabled = false;
       status.textContent =
-        "This frame could not be read. Try again or choose a photo.";
+        tr("This frame could not be read. Try again or choose a photo.");
       return;
     }
-    status.textContent = "Preparing the photo…";
+    status.textContent = tr("Preparing the photo…");
     output.toBlob(
       (photo) => {
         if (!dialog.open || attempt !== request) return;
         if (!photo) {
           capture.disabled = false;
           status.textContent =
-            "This frame could not be saved. Take the photo again or choose a file.";
+            tr("This frame could not be saved. Take the photo again or choose a file.");
           return;
         }
         dialog.close();

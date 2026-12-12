@@ -1,3 +1,4 @@
+import { displayDecimal, italiano, tr } from "./locale.js";
 import { readPhoto, analyze } from "./analysis.js";
 import { PhotoIssue } from "./scoring.js";
 import { portrait } from "./portrait.js";
@@ -46,11 +47,11 @@ function addReading(label, value) {
 function showOutline(image, analysis, points, source) {
   const overlay = portrait(image, analysis, points.lines);
   overlay.setAttribute("role", "img");
-  overlay.setAttribute("aria-label", source + " with the measured jaw outline, cheek and jaw widths, and brow-to-chin length");
+  overlay.setAttribute("aria-label", tr("{photo} with the measured jaw outline, cheek and jaw widths, and brow-to-chin length", { photo: source }));
   preview.replaceChildren(overlay);
   previewFrame.hidden = false;
   if (shapePreview) shapePreview.hidden = true;
-  caption.textContent = source + " · Measured points and spans";
+  caption.textContent = source + tr(" · Measured points and spans");
 }
 
 function outlineChoice(question, choices) {
@@ -65,27 +66,37 @@ function outlineChoice(question, choices) {
 }
 
 function labelMatch({ primary, alternative }) {
-  return shapeNames[primary] + (alternative ? " or " + shapeNames[alternative] : "");
+  return tr(shapeNames[primary]) + (alternative ? tr(" or ") + tr(shapeNames[alternative]) : "");
+}
+
+function setShapeLink(link, shape, englishPath, alternate = false) {
+  if (italiano) {
+    link.href = "/it/tagli-capelli-forma-del-viso/#" + shape;
+    link.textContent = (alternate ? "Confronta il profilo " : "Tagli per il profilo ") + tr(shapeNames[shape]).toLowerCase();
+    return;
+  }
+  link.href = englishPath + shape;
+  link.textContent = alternate ? "Compare " + shapeNames[shape].toLowerCase() + " styles" : shapeNames[shape] + " haircut ideas";
 }
 
 function shapeResult(first, second, demo) {
-  const forehead = outlineChoice("How wide is your forehead compared with your cheekbones?", [
-    ["", "Skip this step"],
-    ["wide", "My forehead looks wider"],
-    ["similar", "They look about the same"],
-    ["narrow", "My forehead looks narrower"],
+  const forehead = outlineChoice(tr("How wide is your forehead compared with your cheekbones?"), [
+    ["", tr("Skip this step")],
+    ["wide", tr("My forehead looks wider")],
+    ["similar", tr("They look about the same")],
+    ["narrow", tr("My forehead looks narrower")],
   ]);
-  const jaw = outlineChoice("What outline can you see at your jaw?", [
-    ["", "Skip this step"],
-    ["angled", "Defined corners"],
-    ["rounded", "A smooth, rounded curve"],
-    ["tapered", "A taper toward the chin"],
+  const jaw = outlineChoice(tr("What outline can you see at your jaw?"), [
+    ["", tr("Skip this step")],
+    ["angled", tr("Defined corners")],
+    ["rounded", tr("A smooth, rounded curve")],
+    ["tapered", tr("A taper toward the chin")],
   ]);
   const correction = document.createElement("details");
   const reveal = document.createElement("summary");
   const hint = document.createElement("p");
-  reveal.textContent = "Refine the match using your outline";
-  hint.textContent = "Check the portrait and choose only the features you can see clearly.";
+  reveal.textContent = tr("Refine the match using your outline");
+  hint.textContent = tr("Check the portrait and choose only the features you can see clearly.");
   jaw.select.value = demo?.jaw ?? "";
   correction.open = Boolean(demo?.jaw);
   correction.append(reveal, hint, forehead.field, jaw.field);
@@ -97,22 +108,20 @@ function shapeResult(first, second, demo) {
     const refined = Boolean(forehead.select.value || jaw.select.value);
     const preset = demo?.jaw && !forehead.select.value && jaw.select.value === demo.jaw;
     const match = refined ? matchOutline(first.values, second.values, forehead.select.value, jaw.select.value) : automatic;
-    title.textContent = (refined ? "Refined match: " : "Photo match: ") + labelMatch(match);
+    title.textContent = (refined ? tr("Refined match: ") : tr("Photo match: ")) + labelMatch(match);
     evidence.hidden = !refined;
-    evidence.textContent = "Photo-only match: " + labelMatch(automatic) +
-      (preset ? " · Guide cue: " + demo.cue : "");
+    evidence.textContent = tr("Photo-only match: ") + labelMatch(automatic) +
+      (preset ? tr(" · Guide cue: ") + tr(demo.cue) : "");
     meaning.textContent = match.alternative
-      ? "Both shapes are plausible. Compare the two haircut sections and use the shape you see in the mirror."
-      : "Use this outline as a starting point when choosing a haircut.";
+      ? tr("Both shapes are plausible. Compare the two haircut sections and use the shape you see in the mirror.")
+      : tr("Use this outline as a starting point when choosing a haircut.");
     const guidePath = "/guides/hairstyles-for-your-face-shape/#";
     haircutOptions.replaceChildren(id("outline-haircuts-" + match.primary).content.cloneNode(true));
     haircutPreview.hidden = false;
-    guide.href = guidePath + match.primary;
-    guide.textContent = shapeNames[match.primary] + " haircut ideas";
+    setShapeLink(guide, match.primary, guidePath);
     otherGuide.hidden = !match.alternative;
     if (match.alternative) {
-      otherGuide.href = guidePath + match.alternative;
-      otherGuide.textContent = "Compare " + shapeNames[match.alternative].toLowerCase() + " styles";
+      setShapeLink(otherGuide, match.alternative, guidePath, true);
     }
     compareLink.hidden = false;
     compareLink.dataset.primary = match.primary;
@@ -125,25 +134,27 @@ function shapeResult(first, second, demo) {
   });
   guide.hidden = false;
   update();
-  ["Brow–chin length", "Upper outline", "Jaw span", "Chin span"].forEach((name, i) =>
-    addReading(name + " / cheek span", first.values[i].toFixed(2) + "×"),
+  [tr("Brow–chin length"), tr("Upper outline"), tr("Jaw span"), tr("Chin span")].forEach((name, i) =>
+    addReading(tr(name) + tr(" / cheek span"), displayDecimal(first.values[i], 2) + "×"),
   );
 }
+
+const readingLabel = (value, rule) => formatPslReading(value, rule).replace(".", italiano ? "," : ".");
 
 function photoPsl(analysis, first, second) {
   const [symmetry, spacing] = analysis.metrics;
   const a = pslEstimate(symmetry.value, spacing.value, first.values);
   const b = pslEstimate(symmetry.alternateValue, spacing.alternateValue, second.values);
-  const low = Math.min(a.score, b.score).toFixed(1);
-  const high = Math.max(a.score, b.score).toFixed(1);
+  const low = displayDecimal(Math.min(a.score, b.score), 1);
+  const high = displayDecimal(Math.max(a.score, b.score), 1);
   const bandA = lookupPsl(a.score);
   const bandB = lookupPsl(b.score);
-  title.textContent = "PSL estimate: " + (low === high ? low : low + "–" + high) + " / 8";
+  title.textContent = tr("PSL estimate: ") + (low === high ? low : low + "–" + high) + " / 8";
   id("outline-meaning").textContent = bandA === bandB
-    ? "Use this photo as a baseline. Both crops fall in the " + bandA.title.toLowerCase() + " band."
-    : "Check the overlay before reading the band. The two crops fall in different bands on this chart.";
-  evidence.textContent = "Crop A " + a.score.toFixed(1) + " · Crop B " + b.score.toFixed(1) +
-    " · Two crops of the same photo";
+    ? tr("Use this photo as a baseline. Both crops fall in the {band} band.", { band: tr(bandA.title).toLowerCase() })
+    : tr("Check the overlay before reading the band. The two crops fall in different bands on this chart.");
+  evidence.textContent = tr("Crop A ") + displayDecimal(a.score, 1) + tr(" · Crop B ") + displayDecimal(b.score, 1) +
+    tr(" · Two crops of the same photo");
   evidence.hidden = false;
 
   const details = document.createElement("dl");
@@ -159,11 +170,11 @@ function photoPsl(analysis, first, second) {
     const term = document.createElement("dt");
     const values = document.createElement("dd");
     const contribution = document.createElement("dd");
-    term.textContent = firstRead.label + " · " + Math.round(firstRead.weight * 100) + "% weight";
-    values.textContent = "A " + formatPslReading(firstRead.value, firstRead) +
-      " · B " + formatPslReading(secondRead.value, firstRead);
-    contribution.textContent = "Reference " + formatPslReading(firstRead.target, firstRead) +
-      " · Adds " + pointsA.toFixed(2) + " / " + pointsB.toFixed(2) + " pts (A / B)";
+    term.textContent = tr(firstRead.label) + " · " + Math.round(firstRead.weight * 100) + tr("% weight");
+    values.textContent = "A " + readingLabel(firstRead.value, firstRead) +
+      " · B " + readingLabel(secondRead.value, firstRead);
+    contribution.textContent = tr("Reference ") + readingLabel(firstRead.target, firstRead) +
+      tr(" · Adds ") + displayDecimal(pointsA, 2) + " / " + displayDecimal(pointsB, 2) + tr(" pts (A / B)");
     row.append(term, values, contribution);
     details.append(row);
     const change = Math.abs(pointsA - pointsB);
@@ -175,11 +186,11 @@ function photoPsl(analysis, first, second) {
   const insight = document.createElement("p");
   insight.className = "psl-reading-insight";
   insight.textContent = largestChange >= 0.05
-    ? "The largest change in points across these crops came from " + changedReading.toLowerCase() + ". Check that part of the overlay before comparing with a retake."
-    : "The points from each measurement stayed close across both crops.";
+    ? tr("The largest change in points across these crops came from {measurement}. Check that part of the overlay before comparing with a retake.", { measurement: tr(changedReading).toLowerCase() })
+    : tr("The points from each measurement stayed close across both crops.");
   controls.replaceChildren(insight, details);
   guide.href = "#psl-formula";
-  guide.textContent = "See how the PSL estimate is calculated";
+  guide.textContent = tr("See how the PSL estimate is calculated");
   guide.hidden = false;
 }
 
@@ -191,7 +202,7 @@ function reset() {
     previewFrame.hidden = true;
     compareLink.hidden = true;
   }
-  caption.textContent = "Demo portrait · Try Sofia to see the measurements";
+  caption.textContent = tr("Demo portrait · Try Sofia to see the measurements");
   readings.replaceChildren();
   controls.replaceChildren();
   guide.hidden = true;
@@ -214,7 +225,7 @@ function run(load, sampleButton) {
   const sample = sampleButton && outlineDemos[sampleButton.dataset.outlineSample];
   sampleButton?.setAttribute("aria-pressed", "true");
   studio.setAttribute("aria-busy", "true");
-  status.textContent = "Checking the photo and measuring on this device…";
+  status.textContent = tr("Checking the photo and measuring on this device…");
   track(sample ? "sample_start" : "test_start");
   work = work.catch(() => {}).then(async () => {
     try {
@@ -225,12 +236,12 @@ function run(load, sampleButton) {
       if (current !== generation) return;
       const quality = assessment.quality;
       if (quality.caution)
-        throw new PhotoIssue("retake", quality.label + ". " + quality.text);
+        throw new PhotoIssue("retake", tr(quality.label) + ". " + tr(quality.text));
       const first = measureOutline(assessment.landmarks, image.width, image.height);
       const second = measureOutline(assessment.alternateLandmarks, image.width, image.height);
-      const source = sample ? "Demo · " + sample.name : "Your photo";
+      const source = sample ? tr("Demo · ") + sample.name : tr("Your photo");
       id("outline-source").textContent = source;
-      id("outline-quality").textContent = quality.label;
+      id("outline-quality").textContent = tr(quality.label);
       showOutline(image, assessment, first, source);
       if (tool === "face_shape_detector") shapeResult(first, second, sample);
       else photoPsl(assessment, first, second);
@@ -242,8 +253,8 @@ function run(load, sampleButton) {
     } catch (error) {
       if (current !== generation) return;
       status.textContent = error instanceof PhotoIssue
-        ? error.message
-        : "The tool couldn’t finish reading the photo. Check your connection and try again.";
+        ? tr(error.message)
+        : tr("The tool couldn’t finish reading the photo. Check your connection and try again.");
       status.focus();
       track(sample ? "sample_error" : "test_error", { reason: error instanceof PhotoIssue ? error.code : "engine" });
     } finally {
@@ -274,7 +285,7 @@ drop.addEventListener("drop", (event) => {
   const files = event.dataTransfer.files;
   if (files.length === 1) run(() => files[0]);
   else if (files.length > 1) {
-    status.textContent = "Choose one photo at a time.";
+    status.textContent = tr("Choose one photo at a time.");
     status.focus();
   }
 });
@@ -283,7 +294,7 @@ id("outline-clear").addEventListener("click", () => {
   generation++;
   reset();
   studio.removeAttribute("aria-busy");
-  status.textContent = "Photo cleared.";
+  status.textContent = tr("Photo cleared.");
   file.focus();
 });
 setupCamera((photo) => run(() => photo), null, () => file.click());
@@ -304,23 +315,27 @@ if (form) {
     result.textContent = "";
     highlightBand();
   });
-  field.addEventListener("invalid", () => { result.textContent = "Enter a score from 1 to 8, with up to one decimal place."; });
+  field.addEventListener("invalid", () => { result.textContent = tr("Enter a score from 1 to 8, with up to one decimal place."); });
   example.hidden = false;
 
   function showBand(eventName) {
-    const band = lookupPsl(field.valueAsNumber);
+    const raw = field.value.trim();
+    const score = italiano
+      ? (/^\d(?:[,.]\d)?$/.test(raw) ? Number(raw.replace(",", ".")) : NaN)
+      : field.valueAsNumber;
+    const band = lookupPsl(score);
     if (!band) {
-      result.textContent = "Enter a score from 1 to 8.";
+      result.textContent = tr(italiano ? "Enter a score from 1 to 8, with up to one decimal place." : "Enter a score from 1 to 8.");
       field.focus();
       return;
     }
-    result.textContent = field.valueAsNumber.toFixed(1) + " · " + band.title + " (" + band.label + "). " + band.text;
+    result.textContent = displayDecimal(score, 1) + " · " + tr(band.title) + " (" + (italiano ? band.label.replaceAll(".", ",") : band.label) + "). " + tr(band.text);
     highlightBand(band.min);
     track(eventName);
   }
 
   example.addEventListener("click", () => {
-    field.value = "4.5";
+    field.value = italiano ? "4,5" : "4.5";
     showBand("psl_lookup_sample_complete");
   });
   form.addEventListener("submit", (event) => {

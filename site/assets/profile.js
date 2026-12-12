@@ -1,9 +1,10 @@
+import { tr } from "./locale.js";
 import { readPhoto } from "./analysis.js";
 import { PhotoIssue } from "./scoring.js";
 
 export function setupProfileCompare(getPhotos) {
   const dialog = document.getElementById("profile-dialog");
-  if (!dialog.showModal) return;
+  if (!dialog?.showModal) return;
   const button = document.getElementById("profile-choice");
   const tip = document.getElementById("profile-tip");
   const slots = [...dialog.querySelectorAll(".profile-slot")].map((panel) => ({
@@ -32,7 +33,7 @@ export function setupProfileCompare(getPhotos) {
       canvas.height = image.height;
       canvas.getContext("2d").drawImage(image, 0, 0);
       canvas.setAttribute("role", "img");
-      canvas.setAttribute("aria-label", index ? "Candidate photo B" : "Candidate photo A");
+      canvas.setAttribute("aria-label", index ? tr("Candidate photo B") : tr("Candidate photo A"));
       slot.picture.append(canvas);
     }
     clearDecision();
@@ -46,7 +47,7 @@ export function setupProfileCompare(getPhotos) {
       if (!file) return;
       const request = ++slot.request;
       slot.loading = true;
-      slot.status.textContent = "Opening photo…";
+      slot.status.textContent = tr("Opening photo…");
       button.disabled = true;
       tip.textContent = "";
       try {
@@ -54,13 +55,13 @@ export function setupProfileCompare(getPhotos) {
         if (!dialog.open || request !== slot.request) return;
         slot.loading = false;
         setPicture(slot, canvas, index);
-        slot.status.textContent = "Photo ready.";
+        slot.status.textContent = tr("Photo ready.");
       } catch (error) {
         if (!dialog.open || request !== slot.request) return;
         slot.loading = false;
         slot.status.textContent = error instanceof PhotoIssue
-          ? error.message
-          : "This photo couldn’t be opened. Choose another photo.";
+          ? tr(error.message)
+          : tr("This photo couldn’t be opened. Choose another photo.");
         clearDecision();
       }
     });
@@ -71,8 +72,8 @@ export function setupProfileCompare(getPhotos) {
       checks.filter((check) => check.checked).length,
     );
     tip.textContent = a === b
-      ? "Your checks are tied. Look at both thumbnails and choose the photo that feels most like you."
-      : `Your checks favor photo ${a > b ? "A" : "B"}. Preview it at the size it will appear on your profile.`;
+      ? tr("Your checks are tied. Look at both thumbnails and choose the photo that feels most like you.")
+      : tr("Your checks favor photo {side}. Preview it at the size it will appear on your profile.", { side: a > b ? "A" : "B" });
   });
 
   dialog.addEventListener("close", () => {

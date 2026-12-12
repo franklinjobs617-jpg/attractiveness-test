@@ -147,7 +147,7 @@ function comparison(before, after) {
     advice.textContent = tr("Use the {photo} photo to measure.", { photo: clearer }) + " " +
       tr("It passed the quality check. The {other} photo was flagged for {issue}.", { other, issue: tr(warning.label).toLowerCase() });
   } else if (reference === "either") {
-    advice.textContent = tr("Both photos passed the quality check.");
+    advice.textContent = tr("Use either photo for measurement.") + " " + tr("Both photos passed the quality check.");
   } else if (reference === "retake") {
     advice.textContent = tr("Retake before choosing a photo to measure.") + " " + tr(after.data.quality.text);
   } else advice.textContent = "";
@@ -159,8 +159,11 @@ function comparison(before, after) {
   select("compare-next-step").textContent = moved.length
     ? tr("For your next comparison, change only one thing, such as the direction of the light.")
     : tr("A higher endpoint does not make a photo a better measurement.");
-  select("compare-ranges").textContent = tr("Previous {a} / 10 · Latest {b} / 10", {
-    a: rangeLabel(before.data), b: rangeLabel(after.data),
+  select("compare-ranges").textContent = tr("{previous} {a} / 10 · {latest} {b} / 10", {
+    previous: before.label || tr("Previous"),
+    latest: after.label || tr("Latest"),
+    a: rangeLabel(before.data),
+    b: rangeLabel(after.data),
   });
   const draw = [];
   for (const [label, item] of [
@@ -641,6 +644,7 @@ function resetResultView() {
     "compare-advice", "compare-ranges", "compare-next-step",
   ]) select(id).textContent = "";
   viewScorecard.hidden = true;
+  select("comparison").hidden = true;
   report.hidden = true;
 }
 

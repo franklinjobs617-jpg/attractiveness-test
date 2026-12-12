@@ -26,6 +26,8 @@ export function setupProfileCompare(getPhotos, loadSample) {
   const pick = select("profile-pick");
   const use = select("profile-use");
   const goal = select("profile-goal");
+  const thumbnail = select("profile-thumbnail");
+  const thumbnailSize = select("profile-thumbnail-size");
   const confirmed = select("profile-confirmed");
   const help = select("profile-help");
   const picks = [...pick.querySelectorAll("[data-pick]")];
@@ -48,6 +50,7 @@ export function setupProfileCompare(getPhotos, loadSample) {
     choice = value;
     for (const button of picks)
       button.setAttribute("aria-pressed", String(button.dataset.pick === value));
+    compare.textContent = value === "neither" ? tr("See how to retake") : tr("Compare my checks");
   }
 
   function resetDecision() {
@@ -64,16 +67,18 @@ export function setupProfileCompare(getPhotos, loadSample) {
     slot.picture.replaceChildren();
     const mode = size();
     slot.picture.dataset.size = mode;
+    slot.picture.style.setProperty("--thumb-size", thumbnail.value + "px");
     slot.crop.hidden = !slot.image || mode === "original";
     if (!slot.image) return;
     const { width, height } = slot.image;
     const side = Math.min(width, height);
     const [x, y] = slot.sliders.map(({ value }) => Number(value) / 100);
     const canvas = document.createElement("canvas");
-    canvas.width = mode === "original" ? width : 224;
-    canvas.height = mode === "original" ? height : 224;
+    const scale = Math.min(1, 512 / Math.max(width, height));
+    canvas.width = mode === "original" ? Math.round(width * scale) : 224;
+    canvas.height = mode === "original" ? Math.round(height * scale) : 224;
     const context = canvas.getContext("2d");
-    if (mode === "original") context.drawImage(slot.image, 0, 0);
+    if (mode === "original") context.drawImage(slot.image, 0, 0, canvas.width, canvas.height);
     else context.drawImage(slot.image, (width - side) * x, (height - side) * y, side, side, 0, 0, 224, 224);
     canvas.setAttribute("role", "img");
     canvas.setAttribute("aria-label", index ? tr("Candidate photo B") : tr("Candidate photo A"));
@@ -168,6 +173,8 @@ export function setupProfileCompare(getPhotos, loadSample) {
     }
     setChoice(null);
     use.value = goal.value = "";
+    thumbnail.value = "112";
+    thumbnailSize.hidden = true;
     dialog.querySelector('[name="profile-size"][value="original"]').checked = true;
     help.open = false;
     source = null;
@@ -189,7 +196,11 @@ export function setupProfileCompare(getPhotos, loadSample) {
     });
   });
   for (const radio of dialog.querySelectorAll('[name="profile-size"]'))
-    radio.addEventListener("change", () => slots.forEach(draw));
+    radio.addEventListener("change", () => {
+      thumbnailSize.hidden = size() === "original";
+      slots.forEach(draw);
+    });
+  thumbnail.addEventListener("change", () => slots.forEach(draw));
   for (const field of [use, goal]) field.addEventListener("change", resetDecision);
   for (const button of picks)
     button.addEventListener("click", () => {

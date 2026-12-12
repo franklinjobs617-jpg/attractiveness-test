@@ -5,8 +5,8 @@ const preview = document.querySelector('meta[name="robots"][content="noindex, no
 
 export function reportEvent(event, result = null, fields = {}) {
   if (!preview) return;
-  window.dataLayer ??= [];
-  window.dataLayer.push({
+  window.faceScorecardReportEvents ??= [];
+  window.faceScorecardReportEvents.push({
     event,
     tool_id: "attractiveness_test",
     report_version: "2.1",

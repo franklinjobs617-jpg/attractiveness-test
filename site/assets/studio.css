@@ -1650,13 +1650,16 @@ body {
 .profile-size {
   margin-block: 0.35rem;
 }
+#profile-thumbnail-size {
+  margin-inline-end: 0.6rem;
+}
 .profile-crop input {
   width: 100%;
 }
 .profile-picture[data-size="circle"] canvas,
 .profile-picture[data-size="square"] canvas {
-  width: 7rem;
-  height: 7rem;
+  width: var(--thumb-size, 112px);
+  height: var(--thumb-size, 112px);
   object-fit: cover;
   aspect-ratio: 1;
 }

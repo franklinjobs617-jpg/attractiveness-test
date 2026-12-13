@@ -3,8 +3,10 @@ import { cp, readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { pairs } from "./panel.mjs";
-export async function installLab(dist) {
-  await addPreviewNotices(dist);
+export async function installLab(dist, { inviteQA = false } = {}) {
+  if (inviteQA && (process.env.SITE_URL || process.env.CF_PAGES_BRANCH))
+    throw Error("Invitation testing requires an isolated local build");
+  await addPhotoGuide(dist, inviteQA);
   const dir=join(dist,"assets","profile-lab");
   const source=path=>new URL(path,import.meta.url);
   await mkdir(dir,{recursive:true});
@@ -16,25 +18,27 @@ export async function installLab(dist) {
     await writeFile(join(dir,name+".jpg"),bytes);
   }
   await cp(source("./preview"),dir,{recursive:true});
+  if (inviteQA) await cp(source("./invite.js"), join(dir,"invite.js"));
   const observations=Object.fromEntries(Object.entries(manifest).map(([id,x])=>[id,x.observed]));
   // Once the selector is visible, changing language or priority needs no data request.
   await writeFile(join(dir,"pairs.js"),"export const pairs="+JSON.stringify(pairs)+
     ";\nexport const observed="+JSON.stringify(observations)+";\n");
   for(const file of ["index.html","it/index.html"]) {
     const dst=join(dist,file),html=await readFile(dst,"utf8");
-    if(!html.includes("noindex, nofollow")||!html.includes('id="profile-dialog"'))throw Error("Unsafe preview build");
-    await writeFile(dst,html.replace('id="profile-dialog"','data-vision="replay" id="profile-dialog"')
+    if((inviteQA && !html.includes("noindex, nofollow"))||!html.includes('id="profile-dialog"'))throw Error("Unsafe preview build");
+    await writeFile(dst,html.replace('id="profile-dialog"', (inviteQA ? 'data-pilot="invited" ' : '')+'data-vision="replay" id="profile-dialog"')
       .replace("</head>",'<link rel="stylesheet" href="/assets/profile-lab/lab.css"></head>'));
   }
 }
 
-async function addPreviewNotices(dist) {
+async function addPhotoGuide(dist, inviteQA) {
   for (const it of [false,true]) {
     const home=join(dist,it?"it/":"","index.html");
     const privacy=join(dist,it?"it/":"","privacy/index.html");
     const t=(en,italian)=>it?italian:en;
     const label=t("Photos stay on your device","Le foto restano sul dispositivo");
-    const html=(await readFile(home,"utf8"))
+    const raw=await readFile(home,"utf8");
+    const html=!inviteQA ? raw : raw
       .replace(label,t("Local by default · Photo privacy","In locale di default · Privacy"))
       .replace("Photos stay on this device.", "Local by default. Optional sharing needs a separate confirmation.")
       .replace("Le foto restano sul dispositivo.", "In locale per impostazione predefinita. L’invio facoltativo richiede una conferma separata.")
@@ -50,7 +54,13 @@ async function addPreviewNotices(dist) {
     const tour=await guide(it);
     await writeFile(home,html.replace(anchor,()=>tour+"\n  "+anchor)
       .replace("</head>",'<link rel="stylesheet" href="/assets/profile-lab/how/guide.css"><script type="module" src="/assets/profile-lab/how/guide.js"></script></head>'));
-    const notice=t(
+    const notice=!inviteQA ? t(
+      `<h2>Comparing two profile photos</h2>
+      <p>When you choose your own photos, the comparison, lighting check and thumbnail crops run in this browser. We do not send your photos to OpenAI. The AI examples use previously recorded observations of synthetic portraits. Changing your preference does not send an image or a score.</p>
+      <p>Clear the comparison to remove both pictures from that tool. If the scorecard is open, clear it separately.</p>`,
+      `<h2>Confronto tra due foto profilo</h2>
+      <p>Se scegli due foto tue, il confronto, il controllo della luce e il ritaglio delle miniature avvengono nel browser. Le tue foto non vengono inviate a OpenAI. Gli esempi di IA usano osservazioni già registrate su ritratti sintetici. Cambiare preferenza non invia immagini o punteggi.</p>
+      <p>Cancella il confronto per rimuovere entrambe le immagini dallo strumento. Se la scheda dei risultati è aperta, cancellala separatamente.</p>`) : t(
       `<h2>Optional profile photo review</h2>
       <p>The scorecard and manual comparison work without sharing. In the private trial, only an adult with a single-use invitation can choose to send two portraits of themselves. Use pictures of yourself as an adult, with nobody else in either frame. Check the background for private details.</p>
       <p>We show both reduced copies before you agree. If you confirm, our Cloudflare service receives their pixels at up to 512 px on the long edge and sends each view separately to OpenAI twice to check visible photo conditions. Your original files, embedded metadata, scores, facial landmarks, use case, and choice are excluded. Both full frames, including any visible text, are in the copies. The AI observations are compared in this browser. There is no identity matching.</p>
@@ -66,11 +76,12 @@ async function addPreviewNotices(dist) {
     if(!source.includes(marker))throw Error("Missing privacy block");
     await writeFile(privacy,source.replace(marker,`<section id="photo-review-data">${notice}
        <p><a href="mailto:franklinjobs617@gmail.com">franklinjobs617@gmail.com</a> · <a href="https://developers.openai.com/api/docs/guides/your-data/" rel="noreferrer">${t("OpenAI data controls","Gestione dei dati di OpenAI (EN)")}</a></p>
-      </section>${marker}`).replace('<div class="field-links">','<div class="field-links"><a href="#photo-review-data">'+t("Optional AI review","Confronto IA facoltativo")+'</a>'));
+      </section>${marker}`).replace('<div class="field-links">','<div class="field-links"><a href="#photo-review-data">'+t("Profile photo comparison","Confronto tra foto profilo")+'</a>'));
   }
   const existing=join(dist,"blog/what-an-attractiveness-test-measures/index.html");
   const readout=await readFile(existing,"utf8");
   await writeFile(existing,readout.replace("</main>",'<p class="wrap"><a class="text-link" href="/blog/choosing-a-profile-photo/">Try the profile photo experiment and read what changed in two rounds of testing →</a></p></main>'));
+  if (!inviteQA) return;
   await cp(new URL("./review-worker.mjs",import.meta.url),join(dist,"_worker.js"));
   await writeFile(join(dist,"_routes.json"),JSON.stringify({version:1,include:["/api/photo-review"],exclude:[]}));
   const headers=join(dist,"_headers");

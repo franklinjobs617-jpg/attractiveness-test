@@ -110,9 +110,10 @@
     <h2>Twenty consistent outcomes. Only nine picks.</h2>
     <p>We ran ten pairs through two scenarios, including identical pictures and frames with no usable face. <strong>Nine</strong> cases favored a photo, <strong>nine</strong> ended in a tie and <strong>two</strong> lacked enough evidence. All twenty held when we switched sides.</p>
     <p>These examples reused pictures. In the original order all nine clear picks started on the left. The result measures consistency on this small set. It says nothing about how often strangers would agree with the choice or respond to a profile.</p>
-    <p class="cs-note">We used the OpenAI API in a private synthetic test. The experiment above replays observations locally. The new invitation flow for personal photos is a separate prototype. We tested its handoff with a simulated provider. It was outside the two rounds and is excluded from the numbers.</p>
-    <h2>Try this before your next upload</h2>
-    <p>Finish the sentence “I want this photo to work when ___.” Test the crop at the size that fits your answer. Swap sides once. If you still hesitate, take a third picture with one deliberate change, like turning toward a window.</p>
+    <h2>One more pair, with a different goal</h2>
+    <p>After the two rounds we tried a new synthetic pair. One portrait was straight on with lips closed. The other showed a turned head and a visible smile. We sent each image separately to the OpenAI API, in the order A, B, B, A. Both readings agreed on all six checks for each photo, including light, head angle and expression.</p>
+    <p>We replayed those observations in English and Italian with the pictures in both orders. Choosing easy recognition favored the straight-on shot. Choosing a visible smile favored the turned shot. For an everyday profile, the similar lighting and backgrounds left the choice open. One pair can test whether the controls work, but cannot establish which picture people will prefer.</p>
+    <p class="cs-note">Try changing one thing at a time in your own photos. Keep the same light and turn slightly, or keep your head still and try a smile. Your own pictures stay in this browser. Only the sample portraits use recorded AI observations.</p>
     <div class="cs-end"><a href="/#profile-lab">Try the sample pairs →</a><a href="#main">Repeat the swap ↑</a></div>
   </section>
 </article>

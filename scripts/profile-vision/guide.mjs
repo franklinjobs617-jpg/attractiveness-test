@@ -14,9 +14,9 @@ const chapters=[
   [8,"Keep either photo or retake","Scegli una foto o rifai lo scatto",
    "Choose Neither for a practical tip. Clear both pictures in the comparison. If a scorecard is open, clear it separately.",
    "Se nessuna foto ti convince, scartale entrambe per un consiglio. Cancella il confronto e, se è aperta, anche la scheda dei risultati.","retake"],
-  [10,"Know what leaves your device","Controlla cosa invii",
-   "Your two photos start locally. Review the full reduced copies, including the background. Only invited adults can confirm an optional send to OpenAI.",
-   "Il confronto inizia sul dispositivo. Controlla le due copie ridotte, sfondo incluso. Solo gli adulti con invito possono confermare l’invio facoltativo a OpenAI.","review"],
+  [10,"Compare your own photos privately","Confronta le tue foto in privato",
+   "Pick two photos and check the light and detail on your device. Your photos stay in this browser. Only the examples use recorded AI observations.",
+   "Scegli due foto e controlla luce e nitidezza sul dispositivo. Le tue foto restano nel browser. Solo gli esempi usano osservazioni già registrate dall’IA.","review"]
 ];
 export async function guide(it){
   const t=(en,italian)=>it?italian:en;
@@ -64,7 +64,7 @@ export async function guide(it){
     <div class="tour-links">
       <button type="button" class="button primary" data-fresh-sample data-sample="pair">${t("Try Sofia’s lighting comparison","Confronta la luce nelle foto di Sofia")}</button>
       <button type="button" class="button secondary" data-open-profile hidden>${t("Compare two profile photos","Confronta due foto profilo")}</button>
-      <a class="text-link" href="${t("","/it")}/privacy/#photo-review-data">${t("How sharing works","Come funziona l’invio")}</a>
+      <a class="text-link" href="${t("","/it")}/privacy/#photo-review-data">${t("How your photos stay private","Privacy delle foto")}</a>
     </div>
     <details class="tour-transcript">
       <summary>${t("Read all 12 steps","Leggi i 12 passaggi")}</summary>

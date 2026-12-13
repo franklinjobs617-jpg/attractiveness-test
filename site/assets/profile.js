@@ -312,10 +312,13 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
       lab?.availability();
     });
   }
-  // Only a preview dialog can load either extension. Keep the fixture and personal paths separate.
+  // Only the local invitation build ships the optional sharing code.
   if (dialog.dataset.vision) {
-    import("./profile-lab/personal.js").then(({setupPersonal}) => {
+    import("./profile-lab/personal.js").then(async ({setupPersonal}) => {
+      const invite = dialog.dataset.pilot === "invited"
+        ? (await import("./profile-lab/invite.js")).invite : undefined;
       personal = setupPersonal({
+        invite,
         dialog, use, goal,
         current: () => source === "photo" && slots.every(slot=>slot.image && !slot.loading)
           ? slots.map(slot=>slot.image) : [],

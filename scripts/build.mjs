@@ -176,9 +176,12 @@ if (!pslOnly) routes.push([
   "How Face Scorecard Scores a Photo: A Repeatability Test",
   "See how Face Scorecard calculates its photo geometry score and review 24 unchanged-file submissions and eight digitally dimmed image pairs.",
 ]);
-const photoPreview = !production && !pslOnly && (process.env.CF_PAGES_BRANCH === "feat/report-v2-1" ||
-  (!process.env.CF_PAGES_BRANCH && process.env.FSC_LAB === "1"));
-if (photoPreview) routes.push([
+// Personal comparisons stay local on all hosted builds. Invitation QA requires
+// an explicit local build, independent of the public sample walkthrough.
+const photoFeatures = !pslOnly;
+const inviteQA = photoFeatures && !base && !process.env.CF_PAGES_BRANCH &&
+  process.env.FSC_INVITE_QA === "1";
+if (photoFeatures) routes.push([
   "/blog/choosing-a-profile-photo/", "blog/choosing-a-profile-photo/index.html",
   "Would You Pick the Same Profile Photo If We Swapped A and B? | Face Scorecard",
   "Try a profile photo comparison and see what two rounds of eight simulated visits changed, from 32 px avatars to clearer retake advice.",
@@ -553,7 +556,7 @@ for (const [route, file, title, description] of releaseRoutes) {
     '<link rel="stylesheet" href="/assets/navigation.css">',
     '<script type="module" src="/assets/interaction.js"></script>',
   ];
-  if (photoPreview && route === "/blog/choosing-a-profile-photo/")
+  if (photoFeatures && route === "/blog/choosing-a-profile-photo/")
     head.push('<link rel="stylesheet" href="/assets/profile-lab/story.css">');
   if (article)
     head.push('<link rel="stylesheet" href="/assets/research/article.css">');
@@ -765,8 +768,8 @@ console.log(
     (production ? base : "private preview (noindex)"),
 );
 
-// Only the draft branch or a deliberate local preview includes the audited sample lab.
-if (photoPreview) {
+// Use the same local-only photo tools on the public site and its hosted previews.
+if (photoFeatures) {
   const { installLab } = await import("./profile-vision/install.mjs");
-  await installLab(dist);
+  await installLab(dist, { inviteQA });
 }

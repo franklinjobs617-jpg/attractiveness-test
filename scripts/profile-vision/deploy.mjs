@@ -3,7 +3,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {build} from "esbuild";
 
-export const stage="verify";
+export const stage="live";
 
 export async function bundlePhotoWorker(dist,phase=stage){
   if(!["verify","live"].includes(phase))throw Error("Unknown release mode");

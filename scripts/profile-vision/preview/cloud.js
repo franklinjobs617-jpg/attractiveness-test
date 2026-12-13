@@ -116,7 +116,11 @@ export function setupCloud({dialog,use,goal,current,make,button,section,actions,
   out.tabIndex=-1;out.setAttribute("role","status");
   const announce=make("p");announce.tabIndex=-1;announce.setAttribute("role","status");
   actions.append(review);
-  section.append(panel,out,announce);
+  const limits=make("p",t(
+    "Up to 3 AI comparisons per network per UTC day, subject to site limits. Local checks are unlimited.",
+    "Fino a 3 confronti IA per rete al giorno (UTC), entro i limiti del sito. Controlli locali illimitati."),"pc-notice");
+  actions.after(announce,limits);
+  section.append(panel,out);
   let copies=[],revision=0,control,facts,verification,widget,challenge=0,responded=false,timer;
 
   function unmount(){
@@ -262,7 +266,7 @@ export function setupCloud({dialog,use,goal,current,make,button,section,actions,
     heading.tabIndex=-1;
     const stay=button("stay",t("Stay on this device","Resta sul dispositivo"));
     stay.className="text-button";
-    stay.onclick=()=>done(t("No photos sent to OpenAI. You can still compare locally.","Nessuna foto inviata a OpenAI. Puoi continuare in locale."));
+    stay.onclick=()=>done(t("No photos sent to OpenAI.","Nessuna foto inviata a OpenAI."));
     panel.append(heading,stay);
     const strip=make("div","","pc-strip");
     copies.forEach((c,i)=>{

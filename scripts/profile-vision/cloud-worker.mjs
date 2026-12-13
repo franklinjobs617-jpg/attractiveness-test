@@ -29,13 +29,20 @@ async function actor(env,ip,timestamp){
   return hex(new Uint8Array(await crypto.subtle.sign("HMAC",key,
     encoder.encode("fsc-photo/"+Math.floor(timestamp/86400)+"/"+ip))));
 }
+export const validProof=data=>data?.success===true&&data.hostname==="facescorecard.com"&&data.action==="photo_review";
 export async function siteverify(secret,token,send){
-  const response=await send("https://challenges.cloudflare.com/turnstile/v0/siteverify",{
-    method:"POST",redirect:"error",body:new URLSearchParams({secret,response:token}),
-    signal:AbortSignal.timeout(8000)
-  });
-  if(!response.ok)throw Error("unavailable");
-  return response.json();
+  const body=new FormData();
+  body.append("secret",secret);
+  body.append("response",token);
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
+  try{
+    const response=await send("https://challenges.cloudflare.com/turnstile/v0/siteverify",{
+      method:"POST",redirect:"manual",body,signal:controller.signal
+    });
+    if(!response.ok)throw Error("unavailable");
+    return await response.json();
+  }finally{clearTimeout(timer);}
 }
 export async function analyzePair(images,env,id,signal,send){
   const stop=new AbortController();
@@ -87,7 +94,7 @@ export async function handle(request,env,{send=fetch,gate=null}={}){
   if(proof){
     if(proof.length>2048||!(await empty(request)))return json(400);
     const verified=await siteverify(env.TURNSTILE_SECRET_KEY,proof,send);
-    if(verified.success!==true||verified.hostname!=="facescorecard.com"||verified.action!=="photo_review")
+    if(!validProof(verified))
       return json(403);
     await ensure(db);
     const t=now(),token=random();

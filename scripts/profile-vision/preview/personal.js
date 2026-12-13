@@ -87,7 +87,9 @@ export function setupPersonal({dialog,use,goal,current}){
   const home=make("div","","pc-home");
   const start=button("start",t("Compare two profile photos","Confronta due foto profilo"));
   start.onclick=()=>document.querySelector("article [data-open-profile]:not(#report *)")?.click();
-  home.append(start,blog);
+  const watch=make("a",t("▶︎ How it works · 1 min","▶︎ Come funziona · 1 min"),"text-link tour-watch");
+  watch.href="#photo-walkthrough";
+  home.append(start,watch,blog);
   document.querySelector(".tool-terms")?.after(home);
   dialog.querySelector("#profile-title").nextElementSibling.after(entry);
   const shortcut=button("jump",t("Review my two photos ↓","Controlla le mie due foto ↓"),true);

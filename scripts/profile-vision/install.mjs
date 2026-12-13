@@ -1,3 +1,4 @@
+import { guide } from "./guide.mjs";
 import { cp, readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -44,7 +45,11 @@ async function addPreviewNotices(dist) {
       .replace(/(<dt id="faq-privacy">[\s\S]*?<dd>)/,(_m,lead)=>lead+t(
         "Only the optional profile comparison pilot can send two smaller copies to OpenAI with separate consent. ",
         "Solo il confronto IA facoltativo con invito può inviare due copie ridotte a OpenAI, previo consenso separato. "));
-    await writeFile(home,html);
+    const anchor='<section id="how-it-works"';
+    if(!html.includes(anchor))throw Error("Workflow anchor missing");
+    const tour=await guide(it);
+    await writeFile(home,html.replace(anchor,()=>tour+"\n  "+anchor)
+      .replace("</head>",'<link rel="stylesheet" href="/assets/profile-lab/how/guide.css"><script type="module" src="/assets/profile-lab/how/guide.js"></script></head>'));
     const notice=t(
       `<h2>Optional profile photo review</h2>
       <p>The scorecard and manual comparison work without sharing. In the private trial, only an adult with a single-use invitation can choose to send two portraits of themselves. Use pictures of yourself as an adult, with nobody else in either frame. Check the background for private details.</p>

@@ -88,7 +88,18 @@ function enabled(env,url){
     typeof env.FSC_PILOT_KEY==="string" && env.FSC_PILOT_KEY.length>=30;
 }
 const validCode=s=>/^[0-9a-f]{64}$/.test(s||"");
-async function observe(image,key,signal,send){
+// USD per million tokens for the pinned model. Costs are estimates only.
+// One successful reservation permits four calls, no retries and no extra images.
+export function meter(usage){
+  const input=usage?.input_tokens,cached=usage?.input_tokens_details?.cached_tokens??0;
+  const output=usage?.output_tokens;
+  if(![input,cached,output].every(n=>Number.isSafeInteger(n)&&n>=0)||cached>input||input===0)
+    throw Error("unmetered");
+  const nanodollars=750*(input-cached)+75*cached+4500*output;
+  if(!Number.isSafeInteger(nanodollars)||nanodollars>50000000)throw Error("reservation");
+  return {input,cached,output,nanodollars};
+}
+async function observe(image,key,signal,send,charges){
   const response=await send("https://api.openai.com/v1/responses",{
     method:"POST",redirect:"error",signal,
     headers:{"Content-Type":"application/json",Authorization:"Bearer "+key},
@@ -96,6 +107,7 @@ async function observe(image,key,signal,send){
   });
   if(!response.ok)throw Error("service");
   const result=await response.json();
+  charges.push(meter(result.usage));
   const parts=result.output?.flatMap(x=>x.content||[])||[];
   if(result.status!=="completed" || parts.length!==1 || parts[0].type!=="output_text")throw Error("incomplete");
   const record=JSON.parse(parts[0].text);
@@ -107,7 +119,14 @@ export async function review(request,env,send=fetch){
   if(url.pathname!==api)return env.ASSETS.fetch(request);
   if(url.search)return report(400);
   const on=enabled(env,url);
-  if(request.method==="GET")return report(200,{enabled:on});
+  if(request.method==="GET"){
+    if(!on)return report(200,{enabled:false});
+    const slot=await env.PHOTO_INVITES.prepare(`SELECT 1 AS available FROM photo_invites
+      WHERE expires>?1 AND reserved IS NULL
+      AND NOT EXISTS(SELECT 1 FROM photo_invites WHERE reserved IS NOT NULL) LIMIT 1`)
+      .bind(Math.floor(Date.now()/1000)).first();
+    return report(200,{enabled:!!slot});
+  }
   if(!on)return report(403);
   if(request.method!=="POST" || request.headers.get("Origin")!==url.origin ||
      request.headers.get("X-Review-Consent")!==revision || request.headers.get("Content-Encoding"))return report(403);
@@ -116,14 +135,13 @@ export async function review(request,env,send=fetch){
   const invite=request.headers.get("X-Review-Invite");
   const ticket=request.headers.get("X-Review-Ticket");
   // Reserve a single comparison BEFORE the browser transmits any pixels.
-  // Six reservations at most per dedicated pilot database. Never reset on retry.
+  // One pair for the entire dedicated trial, even after failure or ticket expiry.
   if(invite!==null){
     if(!validCode(invite)||ticket!==null||Number(request.headers.get("Content-Length"))!==0 || (request.body && !(await request.body.getReader().read()).done))return report(400);
     const id=hex(crypto.getRandomValues(new Uint8Array(32)));
     const row=await db.prepare(`UPDATE photo_invites SET ticket_hash=?1, reserved=?2
       WHERE token_hash=?3 AND expires>?2 AND reserved IS NULL
-      AND (SELECT count(*) FROM photo_invites WHERE reserved IS NOT NULL)<6
-      AND NOT EXISTS(SELECT 1 FROM photo_invites WHERE reserved>?2-30)
+      AND NOT EXISTS(SELECT 1 FROM photo_invites WHERE reserved IS NOT NULL)
       RETURNING reserved`).bind(await digest(id),now,await digest(invite)).first();
     if(!row)return report(403);
     return report(200,{ticket:id});
@@ -148,16 +166,23 @@ export async function review(request,env,send=fetch){
   try{
     if(request.signal?.aborted)throw Error("cancel");
     const images=await Promise.all(frames.map(png));
-    const reads=[[],[]];
+    const reads=[[],[]], charges=[];
+    const receipt=()=>({
+      calls:charges.length,
+      input:charges.reduce((n,r)=>n+r.input,0),
+      cached:charges.reduce((n,r)=>n+r.cached,0),
+      output:charges.reduce((n,r)=>n+r.output,0),
+      estimatedUSD:charges.reduce((n,r)=>n+r.nanodollars,0)/1e9,
+    });
     // Do not pass side, intent, user preference, model output or other image as context.
     for(const i of [0,1,1,0]){
       if(stop.signal.aborted)throw Error("cancel");
-      const r=await observe(images[i],env.FSC_PILOT_KEY,stop.signal,send);
-      if(r.portrait!=="one")return report(200,{insufficient:true});
+      const r=await observe(images[i],env.FSC_PILOT_KEY,stop.signal,send,charges);
+      if(r.portrait!=="one")return report(200,{insufficient:true,usage:receipt()});
       reads[i].push(r);
     }
     const cues=reads.map(([a,b])=>Object.fromEntries(keys.map(k=>[k,a[k]===b[k]?a[k]:"unknown"])));
-    return report(200,{cues});
+    return report(200,{cues,usage:receipt()});
   }finally{
     clearTimeout(timer);
     request.signal?.removeEventListener("abort",cancel);

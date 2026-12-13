@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 export const example={portrait:"one",light:"even",direction:"front",expression:"neutral",backdrop:"simple",framing:"clear"};
 export function reply(record){
-  return Response.json({status:"completed",output:[{content:[{type:"output_text",text:JSON.stringify(record)}]}]});
+  return Response.json({status:"completed",usage:{input_tokens:800,input_tokens_details:{cached_tokens:0},output_tokens:80},output:[{content:[{type:"output_text",text:JSON.stringify(record)}]}]});
 }
 export function pilot(){
   const database=new DatabaseSync(":memory:");

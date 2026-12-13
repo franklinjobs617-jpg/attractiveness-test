@@ -176,6 +176,16 @@ if (!pslOnly) routes.push([
   "How Face Scorecard Scores a Photo: A Repeatability Test",
   "See how Face Scorecard calculates its photo geometry score and review 24 unchanged-file submissions and eight digitally dimmed image pairs.",
 ]);
+// Personal comparisons stay local on all hosted builds. Invitation QA requires
+// an explicit local build, independent of the public sample walkthrough.
+const photoFeatures = !pslOnly;
+const inviteQA = photoFeatures && !base && !process.env.CF_PAGES_BRANCH &&
+  process.env.FSC_INVITE_QA === "1";
+if (photoFeatures) routes.push([
+  "/blog/choosing-a-profile-photo/", "blog/choosing-a-profile-photo/index.html",
+  "Would You Pick the Same Profile Photo If We Swapped A and B? | Face Scorecard",
+  "Try a profile photo comparison and see what two rounds of eight simulated visits changed, from 32 px avatars to clearer retake advice.",
+]);
 const releaseRoutes = pslOnly ? routes.filter(([route]) => route === pslPath || route === "/404") : routes;
 const samples = JSON.parse(await read("site/samples.json"));
 const sampleEvidence = {
@@ -546,6 +556,8 @@ for (const [route, file, title, description] of releaseRoutes) {
     '<link rel="stylesheet" href="/assets/navigation.css">',
     '<script type="module" src="/assets/interaction.js"></script>',
   ];
+  if (photoFeatures && route === "/blog/choosing-a-profile-photo/")
+    head.push('<link rel="stylesheet" href="/assets/profile-lab/story.css">');
   if (article)
     head.push('<link rel="stylesheet" href="/assets/research/article.css">');
   if (repeatabilityStudy)
@@ -755,3 +767,9 @@ console.log(
     " routes for " +
     (production ? base : "private preview (noindex)"),
 );
+
+// Use the same local-only photo tools on the public site and its hosted previews.
+if (photoFeatures) {
+  const { installLab } = await import("./profile-vision/install.mjs");
+  await installLab(dist, { inviteQA });
+}

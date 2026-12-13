@@ -1,0 +1,51 @@
+.choice-story{--cs:#183e35;--hint:#9e4328;--edge:#d4d9cf;max-width:1190px;margin:auto;color:var(--cs);padding:clamp(34px,6vw,92px) 5% 80px;font:400 17px/1.62 var(--sans)}
+.choice-story :is(h1,h2,h3,blockquote){font:400 clamp(42px,5vw,69px)/1.02 var(--serif);letter-spacing:-.024em;margin:0 0 .38em;color:var(--cs);max-width:none;text-wrap:balance}
+.choice-story h1{font-size:clamp(49px,6vw,84px)}
+.choice-story em{color:var(--hint)}
+.choice-story h3{font-size:clamp(30px,3.2vw,45px)}
+.choice-story p{margin:0 0 1em}
+.choice-story a{color:var(--cs);font-weight:650;text-underline-offset:4px}
+.choice-story button,.choice-story select{font:600 15px/1.35 var(--sans);color:var(--cs);cursor:pointer;border:1px solid #96a69e;border-radius:12px;padding:10px 13px;background:#fffcf6;min-height:44px}
+.choice-story button:hover{background:#ebf5ec}
+.choice-story :focus-visible{outline:3px solid #ae4d30;outline-offset:3px}
+.cs-lead{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:6%;padding-bottom:64px;border-bottom:1px solid var(--edge)}
+.cs-lead>div{font-size:18px}
+.cs-lead>div>a,.cs-reading>a{font-size:16px}
+.choice-story .cs-kicker,.choice-story dt{font:750 12px/1.5 var(--sans);letter-spacing:.135em;text-transform:uppercase;color:var(--hint);margin-bottom:16px}
+.cs-demo{padding:clamp(14px,2.3vw,30px);border-radius:24px;background:#e6ece2;min-width:0}
+.cs-top,.cs-mini,.cs-end,.cs-bars div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.cs-top button{font-size:13px;background:transparent;border-radius:24px}
+.cs-shots{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+.cs-shots button{overflow:hidden;padding:0;border:1px solid transparent}
+.cs-shots button[aria-pressed=true]{background:var(--cs);color:white}
+.cs-shots img{display:block;width:100%;aspect-ratio:1/1.06;object-fit:cover}
+.cs-shots span{display:block;padding:11px 0}
+.cs-mini{justify-content:flex-start;font-size:14px;margin:14px 0}
+.cs-mini img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.cs-demo label{font:600 15px var(--sans)}
+.cs-demo select{margin-top:6px;width:100%;font-size:16px}
+.cs-demo #cs-answer{font-size:16px;line-height:1.45;margin:15px 0 10px;min-height:3em}
+.cs-demo small{display:block;font-size:12px}
+.cs-reading,.cs-rounds{margin:clamp(45px,7vw,90px) auto 0}
+.cs-reading,.cs-rounds>p{max-width:680px}
+.cs-reading{font-size:19px}
+.cs-reading h2:not(:first-of-type),.cs-reading>p:first-child:not(.cs-kicker)~h2{margin-top:48px}
+.cs-task{border-top:1px solid var(--edge);padding:28px 0}
+.cs-task h3 span{font:600 14px var(--sans);color:var(--hint);padding-right:16px;vertical-align:middle}
+.cs-task dl{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0 0;gap:30px}
+.cs-task dt{margin-bottom:6px;font-size:11px}
+.cs-task dd{margin:0;font-size:16px}
+.cs-proof{display:grid;grid-template-columns:1.7fr 1fr 1fr;align-items:center;padding:clamp(18px,3vw,40px);gap:20px;border-radius:20px;background:#f2e9dd;margin:0 0 38px}
+.cs-proof :is(figure,blockquote){margin:0}
+.cs-proof blockquote{font-size:clamp(25px,2.5vw,34px);line-height:1.14;color:var(--hint);font-style:italic}
+.cs-proof figure img{display:block;width:100%;height:auto;border-radius:14px}
+.cs-proof figcaption{font-size:13px;text-align:center;margin-top:9px}
+.cs-bars{border-block:1px solid var(--edge);padding:20px 0 0;margin:34px 0}
+.cs-bars div{font-size:16px;margin-bottom:20px}
+.cs-bars meter{width:100%;display:block;height:20px;border:0}
+.cs-bars meter::-webkit-meter-optimum-value{background:var(--cs)}
+.cs-note{border-left:3px solid var(--hint);padding-left:22px;font-size:16px}
+.cs-end{font-size:16px;margin-top:32px}
+@media(max-width:900px){.cs-lead{grid-template-columns:1fr;gap:30px;padding-bottom:36px}.cs-demo{max-width:510px;width:100%;margin:auto}.cs-task dl{grid-template-columns:1fr;gap:17px}.cs-proof{grid-template-columns:1fr 1fr}.cs-proof>div{grid-column:1/-1}.cs-proof figure{max-width:260px}}
+@media(max-width:500px){.cs-top{font-size:15px}.cs-top button{font-size:12px;padding:8px}.cs-reading{font-size:17px}.cs-shots{gap:7px}.cs-proof{gap:12px}.cs-proof figcaption{font-size:12px}.cs-demo select{font-size:15px;padding-inline:6px}.cs-demo #cs-answer{min-height:4.35em}}
+@media print{.cs-proof,.cs-task,.cs-bars{break-inside:avoid}.choice-story{padding:0}}

@@ -1,0 +1,121 @@
+<main id="main" class="choice-story">
+<article>
+  <header class="cs-lead">
+    <div>
+      <p class="cs-kicker">Face Scorecard &nbsp; / &nbsp; Field notes &nbsp; 02</p>
+      <h1>Would you pick the same profile photo if we <em>swapped A and B?</em></h1>
+      <p>We moved the picture on the left to the right. In five of our first twelve comparisons, the advice changed.</p>
+      <p>Try the same experiment. Pick a photo you’d use for work, swap the order, then change what matters to you.</p>
+      <a href="#walkthroughs">Jump to the eight walkthroughs ↓</a>
+    </div>
+    <section class="cs-demo" aria-label="Try the comparison">
+      <div class="cs-top"><strong>Which would you use?</strong><button id="cs-swap" type="button">⇄ Swap A and B</button></div>
+      <div class="cs-shots">
+        <button type="button" aria-pressed="false"><img src="/assets/profile-lab/portrait-0.jpg" alt="Front view, lips together"><span>Choose A</span></button>
+        <button type="button" aria-pressed="false"><img src="/assets/profile-lab/portrait-3.jpg" alt="Turned head, open smile"><span>Choose B</span></button>
+      </div>
+      <div class="cs-mini"><img alt="" src="/assets/profile-lab/portrait-0.jpg"><img alt="" src="/assets/profile-lab/portrait-3.jpg"> At 32 px in a comment</div>
+      <label for="cs-goal">What matters most?</label>
+      <select id="cs-goal">
+        <option value="recognizable">A colleague can recognize me</option>
+        <option value="smile">My open smile is visible</option>
+        <option value="everyday">It looks like me on an ordinary day</option>
+      </select>
+      <p id="cs-answer" role="status">Pick A or B to reveal the suggestion.</p>
+      <small>Two synthetic portraits · Stored observations · Your pick stays here</small>
+    </section>
+  </header>
+  <div class="cs-reading">
+    <p>The letters are arbitrary. A useful recommendation should follow the picture when you swap sides. Change the <em>purpose</em> of the photo, though, and you might have a good reason to switch.</p>
+    <p>In this pair, the straight-on view puts both eyes in view. The turned portrait shows an open smile. Which one looks most like you on a Tuesday morning? You know something the camera can’t tell us.</p>
+    <h2>The higher number was a distraction</h2>
+    <p>Take Sofia, another of our synthetic samples. In even light, her range was <strong>7.5–8.0</strong>. A version with strong shadow on one side returned <strong>7.5–8.5</strong>. The two ranges overlap. The higher endpoint came from the shot that triggered a lighting warning.</p>
+    <p>To compare measurements, we’d use the evenly lit shot. To choose a profile picture, try shrinking it to the size of a comment avatar. Does an eye disappear into shadow? Is the brightest thing in the picture now a corner of the room?</p>
+    <a href="/research/attractiveness-test-repeatability/">See how light and cropping affected the readings →</a>
+  </div>
+  <section class="cs-rounds" id="walkthroughs">
+    <p class="cs-kicker">Product diary &nbsp; / &nbsp; Two rounds</p>
+    <h2>Eight tasks, twice.</h2>
+    <p>We gave eight independent AI roles one task each, then ran those tasks again with fresh sessions after our first fixes. Each walkthrough used a separate browser session and synthetic photos. In round two, four started on the homepage and four went straight to the sample panel. Only the homepage visits tested whether they could find it from home.</p>
+    <p>These simulated visits helped us find concrete problems. They can’t tell us what proportion of people will prefer a photo or finish the flow. The final note for each task records fixes we checked separately and questions still open.</p>
+    <section class="cs-task">
+      <h3><span>01</span>Read a first score</h3>
+      <dl><div><dt>First visit</dt><dd>A mobile visitor could explain Sofia’s 7.5–8.0 range from two crops. A large percentage on the homepage lacked context.</dd></div>
+        <div><dt>Second visit</dt><dd>Even with the crop explanation, the visitor had to guess what a higher number meant.</dd></div>
+        <div><dt>Where it stands</dt><dd>We put the meaning beside the score in both languages. A higher score means a closer match to the tool’s geometry references. We still need to time a first reading with real people.</dd></div></dl>
+    </section>
+    <section class="cs-task">
+      <h3><span>02</span>Pick a lighting reference</h3>
+      <dl><div><dt>First visit</dt><dd>The visitor tried dragging the lighting slider. We added sample names next to the two measured ranges.</dd></div>
+        <div><dt>Second visit</dt><dd>The second visitor tried the slider first too, then chose the evenly lit photo as a reference despite its lower upper bound.</dd></div>
+        <div><dt>Where it stands</dt><dd>The names help once you reach the numbers. A direct path from the slider to the readings is still missing.</dd></div></dl>
+    </section>
+    <section class="cs-task">
+      <h3><span>03</span>Choose a dating photo</h3>
+      <dl><div><dt>First visit</dt><dd>The visitor liked B, even though the checklist favored A. We moved the trade-off into view.</dd></div>
+        <div><dt>Second visit</dt><dd>With an everyday look as the goal, the tool said “No clear pick for this goal.” The visitor kept B for the smile.</dd></div>
+        <div><dt>Where it stands</dt><dd>The first choice survived the tie. It still takes several steps to confirm that choice.</dd></div></dl>
+    </section>
+    <section class="cs-task">
+      <h3><span>04</span>Check a work avatar</h3>
+      <dl><div><dt>First visit</dt><dd>The portrait looked fine at 112 pixels. The visitor needed to see it at comment size. We added 48 and 32 px.</dd></div>
+        <div><dt>Second visit</dt><dd>The smaller sizes appeared only after the visitor chose a circle. At 32 pixels, the visitor preferred A.</dd></div>
+        <div><dt>Where it stands</dt><dd>We added a direct 32 px shortcut. We measured both rendered circles in English and Italian.</dd></div></dl>
+    </section>
+    <section class="cs-task">
+      <h3><span>05</span>Reject both photos</h3>
+      <dl><div><dt>First visit</dt><dd>The visitor selected “Neither” and got a button labeled “Compare my checks.” We renamed it “See how to retake.”</dd></div>
+        <div><dt>Second visit</dt><dd>The new button took the visitor to cropping advice. That helps edit an old photo. What should change before taking the next one?</dd></div>
+        <div><dt>Where it stands</dt><dd>We checked the English and Italian instructions again. Both now start with where to stand, where to hold the camera and how to check the light.</dd></div></dl>
+    </section>
+    <aside class="cs-proof">
+      <div><p class="cs-kicker">From the test log &nbsp; / &nbsp; 05</p>
+        <h3>A clearer button hid an unhelpful answer.</h3>
+        <p>On the second pass we followed the new button all the way through. Our advice began with “Try a square crop.” Here’s the instruction we put first after that visit.</p>
+        <blockquote>Face a window, hold the camera at eye level and check that both eyes are lit before you shoot.</blockquote>
+      </div>
+      <figure><a href="/assets/profile-lab/retake-before.png"><img loading="lazy" width="390" height="844" src="/assets/profile-lab/retake-before.png" alt="English phone capture showing a square crop tip after choosing Neither"></a><figcaption>Round 2 · English</figcaption></figure>
+      <figure><a href="/assets/profile-lab/retake-after.png"><img loading="lazy" width="390" height="844" src="/assets/profile-lab/retake-after.png" alt="Italian retest showing the new camera and lighting instructions"></a><figcaption>Retest · Italian</figcaption></figure>
+    </aside>
+    <section class="cs-task">
+      <h3><span>06</span>Explore without sharing</h3>
+      <dl><div><dt>First visit</dt><dd>The visitor tried the samples without providing a selfie.</dd></div>
+        <div><dt>Second visit</dt><dd>The second visitor read the privacy notice, used the samples and had to expand a section to compare measurements.</dd></div>
+        <div><dt>Where it stands</dt><dd>We verified that switching to a personal file removes the sample suggestion. The comparison still takes some hunting.</dd></div></dl>
+    </section>
+    <section class="cs-task">
+      <h3><span>07</span>Choose a haircut</h3>
+      <dl><div><dt>First visit</dt><dd>The visitor assembled a brief for a stylist from the face shape guide.</dd></div>
+        <div><dt>Second visit</dt><dd>The next visitor followed Sofia’s oval result to illustrated cuts, then wanted to see one on their own picture.</dd></div>
+        <div><dt>Where it stands</dt><dd>The guide gives you references to take to a stylist. Trying a cut on your own photo is still outside this feature.</dd></div></dl>
+    </section>
+    <section class="cs-task">
+      <h3><span>08</span>Clear a pair in Italian</h3>
+      <dl><div><dt>First visit</dt><dd>The visitor had to leave the comparison to clear it. We put a clear button inside the dialog.</dd></div>
+        <div><dt>Second visit</dt><dd>The visitor chose A and cleared both slots. Earlier in the task, the photos loaded out of sight on a phone.</dd></div>
+        <div><dt>Where it stands</dt><dd>We checked that opening the example brings the pair into view. Clearing it confirms “Entrambe le foto sono state rimosse dal confronto.” Both photos are gone from the comparison.</dd></div></dl>
+    </section>
+  </section>
+  <section class="cs-reading">
+    <p class="cs-kicker">Behind the experiment &nbsp; / &nbsp; Synthetic photos only</p>
+    <h2>How we tested the swap</h2>
+    <p>For each comparison we showed the same pair in both orders and tracked the original photo behind the letter. Sometimes the pick changed pictures. Sometimes a choice turned into a tie. More specific instructions still left seven disagreements in an expanded set of twenty.</p>
+    <div class="cs-bars">
+      <div><span>Two photos together</span><b>7 of 12 consistent</b><meter min="0" max="12" value="7">7/12</meter></div>
+      <div><span>Revised instructions</span><b>13 of 20</b><meter min="0" max="20" value="13">13/20</meter></div>
+      <div><span>Separate observations</span><b>20 of 20</b><meter min="0" max="20" value="20">20/20</meter></div>
+    </div>
+    <p>We changed the question. The model saw one frame at a time without a side label, score or visitor’s pick. We checked eleven inputs twice, reversing the sequence. Two framing judgments changed, so for comparable front views we used a local measurement of how much of the image width the face occupies.</p>
+    <p>The browser then applied the chosen priority. Four synthetic portraits let us vary head angle and a visible smile separately and together. Visible teeth were only a cue for an open smile. You may like a closed-mouth smile just as much.</p>
+    <h2>Twenty consistent outcomes. Only nine picks.</h2>
+    <p>We ran ten pairs through two scenarios, including identical pictures and frames with no usable face. <strong>Nine</strong> cases favored a photo, <strong>nine</strong> ended in a tie and <strong>two</strong> lacked enough evidence. All twenty held when we switched sides.</p>
+    <p>These examples reused pictures. In the original order all nine clear picks started on the left. The result measures consistency on this small set. It says nothing about how often strangers would agree with the choice or respond to a profile.</p>
+    <h2>One more pair, with a different goal</h2>
+    <p>After the two rounds we tried a new synthetic pair. One portrait was straight on with lips closed. The other showed a turned head and a visible smile. We sent each image separately to the OpenAI API, in the order A, B, B, A. Both readings agreed on all six checks for each photo, including light, head angle and expression.</p>
+    <p>We replayed those observations in English and Italian with the pictures in both orders. Choosing easy recognition favored the straight-on shot. Choosing a visible smile favored the turned shot. For an everyday profile, the similar lighting and backgrounds left the choice open. One pair can test whether the controls work, but cannot establish which picture people will prefer.</p>
+    <p class="cs-note">Try changing one thing at a time in your own photos. Keep the same light and turn slightly, or keep your head still and try a smile. Your own pictures stay in this browser. Only the sample portraits use recorded AI observations.</p>
+    <div class="cs-end"><a href="/#profile-lab">Try the sample pairs →</a><a href="#main">Repeat the swap ↑</a></div>
+  </section>
+</article>
+<script type="module" src="/assets/profile-lab/story.js"></script>
+</main>

@@ -1,0 +1,123 @@
+{
+  "light-0": {
+    "hash": "5d99f4619b2ff7f4d9baafd279f2cc17d40e2fb939b06b320b96980e91c987d3",
+    "observed": {
+      "portrait": "yes",
+      "smile": "closed",
+      "pose": "front",
+      "background": "plain",
+      "light": "even",
+      "span": 0.411
+    }
+  },
+  "light-1": {
+    "hash": "0b06b60a91f269f7a5208020df358af592dfdcbd8c9499c0b7f0a50baccb2156",
+    "observed": {
+      "portrait": "yes",
+      "smile": "closed",
+      "pose": "front",
+      "background": "plain",
+      "light": "shadow",
+      "span": 0.41
+    }
+  },
+  "crop-0": {
+    "hash": "65b82a2fdeaa36b8f441e42ae0b572b7d4436bf534c2beab3c8ab99a92e2cefd",
+    "observed": {
+      "portrait": "yes",
+      "smile": "closed",
+      "pose": "front",
+      "background": "plain",
+      "light": "even",
+      "span": 0.41
+    }
+  },
+  "background-1": {
+    "hash": "2edc64bae7139736eee6e305ab898f3afee0046b23966971e06890a788254fa0",
+    "observed": {
+      "portrait": "yes",
+      "smile": "closed",
+      "pose": "front",
+      "background": "pattern",
+      "light": "even",
+      "span": 0.41
+    }
+  },
+  "crop-1": {
+    "hash": "f76f8a0f7caead888c686a106c3b36cf287c5cc1d538bff040d6c83b6a7912f7",
+    "observed": {
+      "portrait": "yes",
+      "smile": "closed",
+      "pose": "front",
+      "background": "plain",
+      "light": "even",
+      "span": 0.548
+    }
+  },
+  "insufficient-0": {
+    "hash": "9189a0584905df7d74795084d5b407dbc2022aa46963f79f7e29b22f9e735391",
+    "observed": {
+      "portrait": "no",
+      "smile": "unknown",
+      "pose": "unknown",
+      "background": "unknown",
+      "light": "unknown",
+      "span": null
+    }
+  },
+  "insufficient-1": {
+    "hash": "a5e852cef01e970f38878f0b52c9cb94371f50e941c304fe067c81f48dfdceca",
+    "observed": {
+      "portrait": "no",
+      "smile": "unknown",
+      "pose": "unknown",
+      "background": "unknown",
+      "light": "unknown",
+      "span": null
+    }
+  },
+  "portrait-0": {
+    "hash": "b490f578734615ea5ea0f5747527bea77b65151e8e877fef9cafa911c96497df",
+    "observed": {
+      "portrait": "yes",
+      "smile": "closed",
+      "pose": "front",
+      "background": "plain",
+      "light": "even",
+      "span": 0.442
+    }
+  },
+  "portrait-1": {
+    "hash": "5bdfe8ca2b7b70f8178973be98ad55a57a6606c41b09a8337819c99eb6fe74f0",
+    "observed": {
+      "portrait": "yes",
+      "smile": "teeth",
+      "pose": "front",
+      "background": "plain",
+      "light": "even",
+      "span": 0.43
+    }
+  },
+  "portrait-2": {
+    "hash": "24f50cdeb3d89039eec1c7900bf538655c9328b8edd00848bacd0394f9e28642",
+    "observed": {
+      "portrait": "yes",
+      "smile": "closed",
+      "pose": "turned",
+      "background": "plain",
+      "light": "even",
+      "span": null
+    }
+  },
+  "portrait-3": {
+    "hash": "057d92d1ecd84a9cdf5834d3e7e6a3442c9f675ea67e797bb147e336ea00dde0",
+    "observed": {
+      "portrait": "yes",
+      "smile": "teeth",
+      "pose": "turned",
+      "background": "plain",
+      "light": "even",
+      "span": 0.398
+    }
+  }
+}

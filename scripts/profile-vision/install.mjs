@@ -1,12 +1,15 @@
+import { cloudDisclosure, updateCloudCopy } from "./privacy-v22.mjs";
 import { guide } from "./guide.mjs";
 import { cp, readFile, writeFile, mkdir } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { createHash } from "node:crypto";
 import { pairs } from "./panel.mjs";
-export async function installLab(dist, { inviteQA = false } = {}) {
-  if (inviteQA && (process.env.SITE_URL || process.env.CF_PAGES_BRANCH))
+export async function installLab(dist, { inviteQA = false, cloud = false } = {}) {
+  if (inviteQA && (cloud || process.env.SITE_URL || process.env.CF_PAGES_BRANCH))
     throw Error("Invitation testing requires an isolated local build");
-  await addPhotoGuide(dist, inviteQA);
+  await addPhotoGuide(dist, inviteQA, cloud);
+  if (cloud) await updateCloudCopy(dist);
+  const mode = cloud ? 'data-cloud="v22" ' : inviteQA ? 'data-pilot="invited" ' : "";
   const dir=join(dist,"assets","profile-lab");
   const source=path=>new URL(path,import.meta.url);
   await mkdir(dir,{recursive:true});
@@ -17,7 +20,10 @@ export async function installLab(dist, { inviteQA = false } = {}) {
       throw Error("Sample has changed. Re-run the private checks.");
     await writeFile(join(dir,name+".jpg"),bytes);
   }
-  await cp(source("./preview"),dir,{recursive:true});
+  await cp(source("./preview"),dir,{
+    recursive:true,
+    filter: path => cloud || basename(path) !== "cloud.js",
+  });
   if (inviteQA) await cp(source("./invite.js"), join(dir,"invite.js"));
   const observations=Object.fromEntries(Object.entries(manifest).map(([id,x])=>[id,x.observed]));
   // Once the selector is visible, changing language or priority needs no data request.
@@ -26,12 +32,12 @@ export async function installLab(dist, { inviteQA = false } = {}) {
   for(const file of ["index.html","it/index.html"]) {
     const dst=join(dist,file),html=await readFile(dst,"utf8");
     if((inviteQA && !html.includes("noindex, nofollow"))||!html.includes('id="profile-dialog"'))throw Error("Unsafe preview build");
-    await writeFile(dst,html.replace('id="profile-dialog"', (inviteQA ? 'data-pilot="invited" ' : '')+'data-vision="replay" id="profile-dialog"')
+    await writeFile(dst,html.replace('id="profile-dialog"', mode+'data-vision="replay" id="profile-dialog"')
       .replace("</head>",'<link rel="stylesheet" href="/assets/profile-lab/lab.css"></head>'));
   }
 }
 
-async function addPhotoGuide(dist, inviteQA) {
+async function addPhotoGuide(dist, inviteQA, cloud) {
   for (const it of [false,true]) {
     const home=join(dist,it?"it/":"","index.html");
     const privacy=join(dist,it?"it/":"","privacy/index.html");
@@ -54,7 +60,7 @@ async function addPhotoGuide(dist, inviteQA) {
     const tour=await guide(it);
     await writeFile(home,html.replace(anchor,()=>tour+"\n  "+anchor)
       .replace("</head>",'<link rel="stylesheet" href="/assets/profile-lab/how/guide.css"><script type="module" src="/assets/profile-lab/how/guide.js"></script></head>'));
-    const notice=!inviteQA ? t(
+    const notice=cloud ? cloudDisclosure(it) : !inviteQA ? t(
       `<h2>Comparing two profile photos</h2>
       <p>When you choose your own photos, the comparison, lighting check and thumbnail crops run in this browser. We do not send your photos to OpenAI. The AI examples use previously recorded observations of synthetic portraits. Changing your preference does not send an image or a score.</p>
       <p>Clear the comparison to remove both pictures from that tool. If the scorecard is open, clear it separately.</p>`,

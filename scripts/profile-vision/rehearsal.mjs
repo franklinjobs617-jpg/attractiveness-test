@@ -3,6 +3,7 @@
 // input and can only read the two immutable synthetic assets specified below.
 import {ensure,claimOnce,reserve,consume} from "./quota.mjs";
 import {worker,digest,json,analyzePair,siteverify} from "./cloud-worker.mjs";
+import {withCheck} from "./widget-check.mjs";
 import {parsePair} from "./pair.mjs";
 const approved="9a3050746b1e29e841494db0412006470a9e3371502c63e616315d4bd721d100";
 const fixtures=[
@@ -32,11 +33,22 @@ export async function locked(request,env,send){
   let step="storage";
   try{
     await ensure(db);
+    if(mode==="receipt"){
+      const row=await db.prepare("SELECT issued FROM fsc_checks WHERE label=?1").bind(await digest("widget/"+approved)).first();
+      return json(200,{verified:!!row});
+    }
+    const upstream=async(url,options)=>{
+      const name=step;
+      step=name+"-network";
+      const res=await send(url,options);
+      step=res.ok?name:name+"-http-"+res.status;
+      return res;
+    };
     step="fixtures";
     const images=await fixed(env);
     step="challenge";
     if(mode==="prepare"){
-      const trial=await siteverify(env.TURNSTILE_SECRET_KEY,"intentionally-invalid-check",send);
+      const trial=await siteverify(env.TURNSTILE_SECRET_KEY,"intentionally-invalid-check",upstream);
       const codes=trial["error-codes"]||[];
       return json(200,{database:true,fixtures:true,invalidRejected:trial.success===false,
         secretRejected:codes.includes("invalid-input-secret")||codes.includes("missing-input-secret")});
@@ -47,7 +59,7 @@ export async function locked(request,env,send){
     if(!await claimOnce(db,approved,t))return json(409);
     if(!await reserve(db,actor,id,t)||!await consume(db,actor,id,t))return json(429);
     step="observations";
-    return json(200,await analyzePair(images,env,id,request.signal,send));
+    return json(200,await analyzePair(images,env,id,request.signal,upstream));
   }catch{return json(503,{step});}
 }
-export default worker(locked);
+export default withCheck(worker(locked),approved);

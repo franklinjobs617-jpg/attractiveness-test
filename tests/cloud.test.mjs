@@ -35,6 +35,7 @@ function fixture(t){
     TURNSTILE_SITE_KEY:"0x"+"a".repeat(22)};
   const api=[],verify=[];
   const run=(request,site=valid,answer=undefined)=>handle(request,env,{send:async(endpoint,init)=>{
+    assert.equal(init.redirect,"manual");
     if(endpoint==="https://challenges.cloudflare.com/turnstile/v0/siteverify"){
       verify.push(init.body);
       return Response.json(site);
@@ -117,4 +118,18 @@ test("pair parser strips metadata, rejects wrong dimensions, non-jpegs, appended
   const bad=Buffer.from(first);bad.writeUInt16BE(4096,bad.indexOf(Buffer.from([255,192]))+5);
   for(const b of [pair.subarray(0,90),pair.subarray(0,-3),Buffer.concat([pair,first]),Buffer.concat([pack(bad),pack(other)]),Buffer.alloc(2048)])
     assert.throws(()=>parsePair(b));
+});
+test("release check exposes only a public widget and has no upload or key access",async t=>{
+  const {withCheck}=await import("../scripts/profile-vision/widget-check.mjs");
+  const {env}=fixture(t);
+  const test=withCheck({fetch(){return new Response(null,{status:404});}},"test");
+  const path=url+"?check=turnstile";
+  const panel=await test.fetch(new Request(path),env);
+  assert.match(panel.headers.get("X-Robots-Tag"),/noindex/);
+  const html=await panel.text();
+  assert.ok(html.includes(env.TURNSTILE_SITE_KEY)&&!html.includes(env.TURNSTILE_SECRET_KEY)&&!html.includes(env.OPENAI_API_KEY));
+  assert.ok(!html.includes("type=file"));
+  assert.equal((await test.fetch(new Request(path,{method:"POST",headers:{...consent,...proof},body:pair}),env)).status,400);
+  assert.equal((await test.fetch(new Request(path,{method:"POST",headers:proof}),env)).status,403);
+  assert.equal((await test.fetch(new Request(path),{...env,FSC_VISION_DISABLED:"1"})).status,404);
 });

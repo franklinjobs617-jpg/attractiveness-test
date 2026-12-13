@@ -101,7 +101,7 @@ export function meter(usage){
 }
 export async function observe(image,key,signal,send,charges){
   const response=await send("https://api.openai.com/v1/responses",{
-    method:"POST",redirect:"error",signal,
+    method:"POST",redirect:"manual",signal,
     headers:{"Content-Type":"application/json",Authorization:"Bearer "+key},
     body:JSON.stringify(requestBody(image)),
   });

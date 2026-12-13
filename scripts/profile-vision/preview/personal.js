@@ -13,11 +13,13 @@ const button=(id,label,main=false)=>{
   node.id="photo-"+id;
   return node;
 };
-export function setupPersonal({dialog,use,goal,current,invite}){
+export function setupPersonal({dialog,use,goal,current,invite,cloud}){
   const section=make("section","","pc-review");
   section.id="photo-review";
   const head=make("h3",t("How would you like to compare?","Come vuoi confrontare le foto?"));
-  const context=make("p",!invite ? t(
+  const context=make("p",cloud ? t(
+    "Check light and focus here, or review both copies before asking OpenAI about pose, expression and background.",
+    "Controlla luce e nitidezza qui, oppure esamina le due copie prima di chiedere a OpenAI di valutare posa, espressione e sfondo.") : !invite ? t(
     "Check the light, focus and angle in each picture. Both photos stay in this browser.",
     "Controlla luce, nitidezza e angolazione in ogni scatto. Le due foto restano nel browser.") : t("Start on this device. Only an invited adult can send a pair to OpenAI after a separate confirmation.","Inizia sul dispositivo. Solo un adulto con invito può inviare due foto a OpenAI dopo una conferma separata."));
   const actions=make("div","","pc-buttons");
@@ -26,10 +28,10 @@ export function setupPersonal({dialog,use,goal,current,invite}){
   actions.append(check);
   section.append(head,context,actions,fallback);
   const scroll=node=>node.scrollIntoView({block:"nearest"});
-  const trial=invite?.({dialog,use,goal,current,make,button,section,actions,check,scroll});
+  const trial=(cloud || invite)?.({dialog,use,goal,current,make,button,section,actions,check,scroll,fallback});
   dialog.querySelector(".profile-pair").after(section);
   const entry=make("aside","","pc-entry");
-  const blog=make("a",t("See what changed in two rounds of testing ↗","Scopri cosa è cambiato dopo due prove (EN) ↗"),"text-link");
+  const blog=make("a",t("See what changed in testing ↗","Scopri cosa è cambiato dopo le prove (EN) ↗"),"text-link");
   blog.href="/blog/choosing-a-profile-photo/";blog.target="_blank";blog.rel="noopener noreferrer";
   const quick=make("div","","pc-quick");
   const files=Array.from(dialog.querySelectorAll('.profile-slot input[type=file]'));
@@ -39,8 +41,10 @@ export function setupPersonal({dialog,use,goal,current,invite}){
     quick.append(pick);
     return pick;
   });
-  entry.append(make("strong",t("Compare on this device","Confronta sul dispositivo")),
-    make("p",!invite ? t(
+  entry.append(make("strong",cloud ? t("Start with two profile photos","Inizia con due foto profilo") : t("Compare on this device","Confronta sul dispositivo")),
+    make("p",cloud ? t(
+      "Choose A and B to compare on this device. An optional AI check is available to adults. Nothing is sent to OpenAI until you confirm.",
+      "Scegli A e B per il confronto sul dispositivo. Gli adulti possono chiedere anche un confronto con l’IA. Nessuna foto viene inviata a OpenAI prima della tua conferma.") : !invite ? t(
       "Choose two photos for a local check. The AI examples below use synthetic portraits only.",
       "Scegli due foto per il confronto in locale. Gli esempi di IA usano solo ritratti sintetici.") : t("Choose two photos. AI sharing requires an invitation and a separate confirmation.","Scegli due foto. Per inviarle all’IA servono un invito e una conferma separata.")),quick);
   const home=make("div","","pc-home");
@@ -102,12 +106,15 @@ export function setupPersonal({dialog,use,goal,current,invite}){
         if(x.shadow)rows.push(t("Turn toward a window until both eyes are lit.","Girati verso una finestra per illuminare entrambi gli occhi."));
         else if(!x.detail)rows.push(t("Hold the phone still and tap an eye to focus.","Tieni fermo il telefono e tocca un occhio per mettere a fuoco."));
         else if(x.tight)rows.push(t("Step back to leave room for the circle.","Fai un passo indietro per lasciare spazio al ritaglio circolare."));
-        else if(x.turned||x.tilted)rows.push(t("For a straight-on comparison, hold the lens at eye level and look at it.","Per un confronto frontale, tieni la fotocamera all’altezza degli occhi e guarda l’obiettivo."));
+        if(x.turned||x.tilted)rows.push((i?"B":"A")+" · "+t(
+          "For a straight-on retake, hold the phone at eye level and turn your face toward the lens. Keep your head level.",
+          "Per uno scatto frontale, tieni il telefono all’altezza degli occhi e ruota il viso verso l’obiettivo. Tieni la testa dritta."));
       }catch{
         rows.push((i?"B":"A")+" · "+t("No reliable reading. Try one clear, front-facing portrait.","Lettura incerta. Prova un ritratto frontale nitido."));
       }
       if(token!==revision)return;
     }
+    if(cloud)rows.push(t("Local check complete. This check sent no photos to OpenAI.","Controllo locale completato. Questo controllo non ha inviato foto a OpenAI."));
     fallback.textContent=rows.join("\n");check.disabled=false;trial?.busy(false);scroll(fallback);
   };
   window.addEventListener("pagehide",close);

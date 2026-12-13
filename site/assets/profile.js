@@ -312,13 +312,16 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
       lab?.availability();
     });
   }
-  // Only the local invitation build ships the optional sharing code.
+  // Keep the invitation-only harness isolated from hosted comparisons.
   if (dialog.dataset.vision) {
     import("./profile-lab/personal.js").then(async ({setupPersonal}) => {
       const invite = dialog.dataset.pilot === "invited"
         ? (await import("./profile-lab/invite.js")).invite : undefined;
+      const cloud = !invite && dialog.dataset.cloud === "v22"
+        ? await import("./profile-lab/cloud.js").then(mod => mod.setupCloud).catch(() => undefined)
+        : undefined;
       personal = setupPersonal({
-        invite,
+        invite, cloud,
         dialog, use, goal,
         current: () => source === "photo" && slots.every(slot=>slot.image && !slot.loading)
           ? slots.map(slot=>slot.image) : [],

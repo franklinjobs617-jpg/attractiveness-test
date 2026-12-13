@@ -99,7 +99,7 @@ export function meter(usage){
   if(!Number.isSafeInteger(nanodollars)||nanodollars>50000000)throw Error("reservation");
   return {input,cached,output,nanodollars};
 }
-async function observe(image,key,signal,send,charges){
+export async function observe(image,key,signal,send,charges){
   const response=await send("https://api.openai.com/v1/responses",{
     method:"POST",redirect:"error",signal,
     headers:{"Content-Type":"application/json",Authorization:"Bearer "+key},

@@ -768,8 +768,12 @@ console.log(
     (production ? base : "private preview (noindex)"),
 );
 
-// Use the same local-only photo tools on the public site and its hosted previews.
+// Preview builds render the controls without binding any paid service.
+// A locked production deployment keeps V2.1 local until the release checks pass.
 if (photoFeatures) {
   const { installLab } = await import("./profile-vision/install.mjs");
-  await installLab(dist, { inviteQA });
+  const { stage, bundlePhotoWorker } = await import("./profile-vision/deploy.mjs");
+  const cloud = !inviteQA && (!production || stage === "live");
+  await installLab(dist, { inviteQA, cloud });
+  if (production) await bundlePhotoWorker(dist);
 }

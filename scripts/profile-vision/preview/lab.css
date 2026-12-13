@@ -24,3 +24,31 @@
 #profile-dialog .vision-buttons {justify-content:center}
 .vision-priority {display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; justify-content:center; font-weight:600; font-size:.92rem; margin-bottom:.75rem}
 .vision-priority select {max-width:min(100%, 16rem); margin-top:0; font-weight:400}
+
+.pc-entry,.pc-review {background:#f0f5ef;border:1px solid #cadacc;border-radius:16px;padding:16px;color:#253d34;margin:12px 0 20px;font-size:1rem}
+.pc-entry p,.pc-review p {margin:.5rem 0;line-height:1.48;font-size:.96rem;white-space:pre-line}
+#profile-dialog .pc-entry .button {display:block;margin-top:.6rem}
+#profile-dialog .pc-entry [hidden],#profile-dialog .pc-review[hidden],.pc-review [hidden],.pc-review :empty:not(canvas,input) {display:none}
+#profile-dialog .pc-review h3,#profile-dialog .pc-review h4 {font:650 1.15rem/1.3 var(--sans);margin:0 0 .45rem}
+.pc-review .pc-panel,.pc-review .pc-result {background:white;border-radius:12px;border:1px solid #d0ddd6;padding:16px;margin-top:14px}
+.pc-review .pc-state {background:#fff5dd;border-radius:9px;padding:10px;color:#614111}
+.pc-review .pc-strip {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc-review figure {margin:0;min-width:0}
+.pc-review canvas {width:100%;height:clamp(112px,30vw,212px);object-fit:contain;background:#eaeae5;display:block;border-radius:10px}
+.pc-review figcaption {font:600 .88rem/1.8 var(--sans)}
+.pc-review .pc-buttons {display:flex;gap:10px;flex-wrap:wrap}
+#profile-dialog .pc-review .button,#profile-dialog .pc-entry .button {white-space:normal;line-height:1.25;font-size:.95rem;padding:12px;min-height:44px;max-width:100%;height:auto}
+.pc-review input[type=password] {display:block;width:100%;border:1px solid #c6cec8;border-radius:10px;min-height:44px;padding:6px 10px;font-size:16px}
+.pc-review .pc-consent {display:flex;gap:12px;align-items:flex-start;margin:15px 0}
+.pc-review input[type=checkbox] {width:22px;height:22px;flex-shrink:0}
+.pc-review button:disabled {opacity:.55;cursor:not-allowed}
+.pc-review #photo-send {margin:8px 0 0}
+@media(max-width:560px){.pc-entry,.pc-review,#profile-dialog .pc-panel {padding:12px}.pc-review .pc-buttons .button {width:100%}}
+
+.pc-home{display:flex;align-items:start;flex-direction:column;gap:6px;margin:12px 0}
+.pc-home a{font:600 .91rem/1.45 var(--sans)}
+.pc-home .button{max-width:100%;white-space:normal;line-height:1.3;height:auto;min-height:44px;padding:10px 15px}
+.pc-quick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#profile-dialog .pc-quick .button{display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px;margin:0}
+.pc-quick canvas{border-radius:50%;height:25px;width:25px}
+.pc-result .button{margin:5px}

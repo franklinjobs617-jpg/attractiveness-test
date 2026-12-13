@@ -43,7 +43,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
     request: 0,
     loading: false,
   }));
-  let lab;
+  let lab, personal;
   let choice, source, decisionRecorded, helpRecorded, openedFromReport;
   const context = () => source ? { kind: source, mode: "comparison" } : null;
   const size = () => dialog.querySelector('[name="profile-size"]:checked').value;
@@ -56,6 +56,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
   }
 
   function resetDecision() {
+    personal?.sync();
     const disabled = slots.some((slot) => slot.loading || !slot.image);
     compare.disabled = pick.disabled = disabled;
     clearPhotos.disabled = !slots.some((slot) => slot.image || slot.loading);
@@ -191,6 +192,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
   }
 
   function clear() {
+    personal?.close();
     lab?.clear();
     for (const [index, slot] of slots.entries()) {
       slot.request++;
@@ -310,8 +312,17 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
       lab?.availability();
     });
   }
-  // Optional draft-only extension. Pass fixed sample loading but no file, score or canvas getter.
+  // Only a preview dialog can load either extension. Keep the fixture and personal paths separate.
   if (dialog.dataset.vision) {
+    import("./profile-lab/personal.js").then(({setupPersonal}) => {
+      personal = setupPersonal({
+        dialog, use, goal,
+        current: () => source === "photo" && slots.every(slot=>slot.image && !slot.loading)
+          ? slots.map(slot=>slot.image) : [],
+      });
+      if (location.hash === "#photo-review" && !dialog.open && !getPhotos().length)
+        document.querySelector("article [data-open-profile]:not(#report *)")?.click();
+    }).catch(() => {}); // Local controls remain usable if this extra module fails.
     import("./profile-lab/lab.js").then(({ setupLab }) => {
       lab = setupLab({
         dialog, use, goal, canLoad: () => source !== "photo",

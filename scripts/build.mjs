@@ -176,6 +176,13 @@ if (!pslOnly) routes.push([
   "How Face Scorecard Scores a Photo: A Repeatability Test",
   "See how Face Scorecard calculates its photo geometry score and review 24 unchanged-file submissions and eight digitally dimmed image pairs.",
 ]);
+const photoPreview = !production && !pslOnly && (process.env.CF_PAGES_BRANCH === "feat/report-v2-1" ||
+  (!process.env.CF_PAGES_BRANCH && process.env.FSC_LAB === "1"));
+if (photoPreview) routes.push([
+  "/blog/choosing-a-profile-photo/", "blog/choosing-a-profile-photo/index.html",
+  "Would You Pick the Same Profile Photo If We Swapped A and B? | Face Scorecard",
+  "Try a profile photo comparison and see what two rounds of eight simulated visits changed, from 32 px avatars to clearer retake advice.",
+]);
 const releaseRoutes = pslOnly ? routes.filter(([route]) => route === pslPath || route === "/404") : routes;
 const samples = JSON.parse(await read("site/samples.json"));
 const sampleEvidence = {
@@ -546,6 +553,8 @@ for (const [route, file, title, description] of releaseRoutes) {
     '<link rel="stylesheet" href="/assets/navigation.css">',
     '<script type="module" src="/assets/interaction.js"></script>',
   ];
+  if (photoPreview && route === "/blog/choosing-a-profile-photo/")
+    head.push('<link rel="stylesheet" href="/assets/profile-lab/story.css">');
   if (article)
     head.push('<link rel="stylesheet" href="/assets/research/article.css">');
   if (repeatabilityStudy)
@@ -757,8 +766,7 @@ console.log(
 );
 
 // Only the draft branch or a deliberate local preview includes the audited sample lab.
-if (!production && !pslOnly && (process.env.CF_PAGES_BRANCH === "feat/report-v2-1" ||
-    (!process.env.CF_PAGES_BRANCH && process.env.FSC_LAB === "1"))) {
+if (photoPreview) {
   const { installLab } = await import("./profile-vision/install.mjs");
   await installLab(dist);
 }

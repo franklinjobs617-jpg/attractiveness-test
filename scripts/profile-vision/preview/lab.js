@@ -37,7 +37,7 @@ export function setupLab({dialog,use,goal,canLoad,ready,load,swap}) {
   box.id="profile-lab";
   const summary=el("summary",t("Try AI with sample portraits","Prova l’IA con ritratti di esempio"));
   const note=el("p",live?t("Private test · OpenAI sees only fixed synthetic samples. Results may be reused.","Test privato · OpenAI riceve solo esempi sintetici prestabiliti. I risultati possono essere riutilizzati."):
-    t("Recorded OpenAI observations · Synthetic samples only. Your photos and choices stay on this device.","Osservazioni OpenAI già registrate · Solo esempi sintetici. Foto personali e scelte restano sul dispositivo."));
+    t("Recorded OpenAI observations · Synthetic samples only. This sample check runs on your device.","Osservazioni OpenAI già registrate · Solo esempi sintetici. Questa prova si svolge sul dispositivo."));
   const label=el("label",t("Compare a change","Confronta una variazione"));
   const menu=el("select");menu.id="vision-pair";
   for(const [id,name] of Object.entries(names)) menu.add(new Option(name,id));

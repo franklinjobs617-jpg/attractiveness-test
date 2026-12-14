@@ -2,12 +2,6 @@ import { effectiveGoal } from "../photo-checks.js";
 const t=(en,it)=>document.documentElement.lang==="it"?it:en;
 const path="/api/photo-review";
 const consent={"X-Review-Consent":"portrait-v2"};
-// GTM handles consent. Only static event codes and a fixed tool ID are eligible.
-function event(name){
-  if(!document.querySelector('script[src*="googletagmanager.com/gtm.js"]'))return;
-  window.dataLayer?.push?.({event:"photo_ai_"+name,tool_id:"attractiveness_test"});
-}
-
 let loader;
 function turnstile(){
   if(window.turnstile?.render)return Promise.resolve(window.turnstile);
@@ -108,7 +102,7 @@ async function jpegPayload(copies){
   return new Blob(frames.flat(),{type:"application/octet-stream"});
 }
 
-export function setupCloud({dialog,use,goal,current,make,button,section,actions,check,scroll,fallback}){
+export function setupCloud({dialog,use,goal,current,make,button,section,actions,check,scroll,mark=()=>{},onFallback}){
   const review=button("prepare",t("Review for AI comparison","Verifica prima del confronto IA"));
   const panel=make("div","","pc-panel");
   panel.hidden=true;
@@ -144,10 +138,16 @@ export function setupCloud({dialog,use,goal,current,make,button,section,actions,
   function done(message){
     discard();announce.textContent=message;announce.focus({preventScroll:true});scroll(announce);
   }
-  function local(message){
-    event("error");
+  function local(message,reason){
+    if(reason)mark(reason);
+    mark("photo_ai_error");
     done(message+" "+t("Using the local check instead.","Continua il confronto sul dispositivo."));
-    if(!fallback.textContent)check.click();
+    mark("photo_local_fallback");
+    onFallback();
+  }
+  function cancel(message){
+    mark("photo_ai_cancel");
+    done(message);
   }
   function miniatures(){
     const group=make("div","","pc-miniatures");
@@ -218,7 +218,7 @@ export function setupCloud({dialog,use,goal,current,make,button,section,actions,
         btn.type="button";
         btn.onclick=()=>{
           if(responded)return;
-          responded=true;event("feedback_"+code);
+          responded=true;mark("photo_ai_feedback_"+code);
           feedback.textContent=t("Thanks for your feedback.","Grazie per il tuo riscontro.");
           feedback.tabIndex=-1;feedback.focus({preventScroll:true});
         };
@@ -239,7 +239,7 @@ export function setupCloud({dialog,use,goal,current,make,button,section,actions,
     const pair=current();
     if(pair.length!==2||review.disabled||!dialog.open)return;
     discard();review.disabled=true;check.disabled=true;
-    event("review");
+    mark("photo_ai_review");
     const generation=revision;
     const active=()=>generation===revision&&dialog.open;
     const signal=(control=new AbortController()).signal;
@@ -253,7 +253,7 @@ export function setupCloud({dialog,use,goal,current,make,button,section,actions,
       config=await status.json();
       if(config.enabled!==true||typeof config.siteKey!=="string"||!config.siteKey)throw Error("off");
     }catch{
-      if(active())local(t("AI is unavailable. No photos sent.","IA non disponibile. Nessuna foto inviata."));
+      if(active())local(t("AI is unavailable. No photos sent.","IA non disponibile. Nessuna foto inviata."),"photo_ai_unavailable");
       return;
     }
     if(!active())return;
@@ -266,7 +266,7 @@ export function setupCloud({dialog,use,goal,current,make,button,section,actions,
     heading.tabIndex=-1;
     const stay=button("stay",t("Stay on this device","Resta sul dispositivo"));
     stay.className="text-button";
-    stay.onclick=()=>done(t("No photos sent to OpenAI.","Nessuna foto inviata a OpenAI."));
+    stay.onclick=()=>cancel(t("No photos sent to OpenAI.","Nessuna foto inviata a OpenAI."));
     panel.append(heading,stay);
     const strip=make("div","","pc-strip");
     copies.forEach((c,i)=>{
@@ -309,6 +309,7 @@ export function setupCloud({dialog,use,goal,current,make,button,section,actions,
       const valid=()=>active()&&turn===challenge&&agree.checked;
       const failed=()=>{
         if(valid()){
+          mark("photo_ai_verification_failed");
           agree.checked=false;unmount();
           send.disabled=true;
           state.textContent=t("Verification expired or failed. Check the box to retry or continue locally.","Verifica scaduta o non riuscita. Seleziona la casella per riprovare o continua in locale.");
@@ -340,14 +341,14 @@ export function setupCloud({dialog,use,goal,current,make,button,section,actions,
       permission.remove();send.remove();stay.remove();target.remove();decline.focus({preventScroll:true});
       let sent=false;
       decline.textContent=t("Cancel","Annulla");
-      decline.onclick=()=>done(sent?t("Stopped here. Copies already sent cannot be recalled.","Interrotto qui. Le copie già inviate non possono essere ritirate."):t("Canceled before sending photos.","Invio annullato prima di trasmettere le foto."));
+      decline.onclick=()=>cancel(sent?t("Stopped here. Copies already sent cannot be recalled.","Interrotto qui. Le copie già inviate non possono essere ritirate."):t("Canceled before sending photos.","Invio annullato prima di trasmettere le foto."));
       state.textContent=t("Checking availability before sending…","Verifica della disponibilità prima dell’invio…");
       timer=setTimeout(()=>control?.abort(),60000);
       try{
         const pre=await fetch(path,{...common,method:"POST",headers:{...consent,"X-Review-Turnstile":proof}});
         if(!active())return;
-        if(pre.status===429)return local(t("AI limit reached. No photos sent. Daily limits reset at 00:00 UTC. A monthly site limit also applies.","Limite IA raggiunto. Nessuna foto inviata. I limiti giornalieri si azzerano alle 00:00 UTC. Si applica anche un limite mensile per il sito."));
-        if(!pre.ok)throw Error("verification");
+        if(pre.status===429)return local(t("AI limit reached. No photos sent. Daily limits reset at 00:00 UTC. A monthly site limit also applies.","Limite IA raggiunto. Nessuna foto inviata. I limiti giornalieri si azzerano alle 00:00 UTC. Si applica anche un limite mensile per il sito."),"photo_ai_quota");
+        if(!pre.ok)throw Error(pre.status===403?"verification":"unavailable");
         const {ticket}=await pre.json();
         if(!active())return;
         if(signal.aborted||!/^[0-9a-f]{64}$/.test(ticket))throw Error("ticket");
@@ -356,7 +357,7 @@ export function setupCloud({dialog,use,goal,current,make,button,section,actions,
         if(signal.aborted)throw Error("timeout");
         state.textContent=t("Comparing both copies in two passes. This can take a moment…","Confronto delle copie in due passaggi. Potrebbe volerci qualche istante…");
         sent=true;
-        event("start");
+        mark("photo_ai_start");
         const res=await fetch(path,{...common,method:"POST",headers:{...consent,"X-Review-Ticket":ticket},body});
         if(!res.ok)throw Error("unavailable");
         const result=await res.json();
@@ -365,9 +366,10 @@ export function setupCloud({dialog,use,goal,current,make,button,section,actions,
         if(result.insufficient)return local(t("We couldn’t verify one clear face per photo.","Non è stato possibile verificare un solo viso nitido per foto."));
         if(!Array.isArray(result.cues)||result.cues.length!==2||!result.cues.every(x=>x.portrait==="one"))throw Error("no result");
         discard();facts=result.cues;review.disabled=true;
-        event("complete");show();out.focus();
-      }catch{
-        if(active())local(sent?t("AI results unavailable. Copies may have been processed.","Risultati IA non disponibili. Le copie potrebbero essere state elaborate."):t("Verification unavailable. No photos sent.","Verifica non disponibile. Nessuna foto inviata."));
+        show();out.focus();mark("photo_ai_complete");
+      }catch(error){
+        if(active())local(sent?t("AI results unavailable. Copies may have been processed.","Risultati IA non disponibili. Le copie potrebbero essere state elaborate."):t("Verification unavailable. No photos sent.","Verifica non disponibile. Nessuna foto inviata."),
+          error?.message==="verification"?"photo_ai_verification_failed":"photo_ai_unavailable");
       }
     };
   };

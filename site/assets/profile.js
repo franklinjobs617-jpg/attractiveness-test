@@ -43,7 +43,17 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
     request: 0,
     loading: false,
   }));
-  let lab, personal;
+  let lab, personal, sampleLink = false;
+  // Loading optional analytics must not interrupt the scoring tool. Queue only
+  // fixed operation names and a source category while the module is loading.
+  const metrics = import("./profile-lab/metrics.js")
+    .then(({ comparisonMetrics }) => comparisonMetrics()).catch(() => null);
+  const mark = name => metrics.then(m => m?.mark(name));
+  function trackPair(disabled) {
+    const kind = source;
+    if (disabled) metrics.then(m => m?.reset());
+    else if (dialog.open) metrics.then(m => m?.ready(kind));
+  }
   let choice, source, decisionRecorded, helpRecorded, openedFromReport;
   const context = () => source ? { kind: source, mode: "comparison" } : null;
   const size = () => dialog.querySelector('[name="profile-size"]:checked').value;
@@ -58,6 +68,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
   function resetDecision() {
     personal?.sync();
     const disabled = slots.some((slot) => slot.loading || !slot.image);
+    trackPair(disabled);
     compare.disabled = pick.disabled = disabled;
     clearPhotos.disabled = !slots.some((slot) => slot.image || slot.loading);
     review.hidden = help.hidden = true;
@@ -146,6 +157,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
       if (summary) report.acceptProfile({ use: use.value, goal: goal.value }, summary);
     }
     help.hidden = false;
+    if (choice === "a" || choice === "b") mark("photo_choice_confirmed");
     if (!decisionRecorded) {
       decisionRecorded = true;
       reportEvent("profile_decision", context(), {
@@ -239,6 +251,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
     });
   thumbnail.addEventListener("change", () => slots.forEach(draw));
   for (const field of [use, goal]) field.addEventListener("change", resetDecision);
+  goal.addEventListener("change", () => mark("photo_priority_changed"));
   for (const button of picks)
     button.addEventListener("click", () => {
       setChoice(button.dataset.pick);
@@ -270,6 +283,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
   dialog.querySelector(".profile-size").append(tiny);
   select("profile-sample").addEventListener("click", async () => {
     lab?.collapse();
+    metrics.then(m => m?.sample());
     source = "sample";
     const expected = slots.map(s => s.request + 1);
     await Promise.all(["studio", "sidelight"].map((name, index) => replace(index, () => loadSample(name))));
@@ -305,10 +319,13 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
           thumbnailSize.hidden = false;
         }
       }
-      source = photos[0]?.kind ?? null;
+      source = photos.some(photo => photo.kind === "sample") ? "sample" : photos[0]?.kind ?? null;
       photos.forEach(({ canvas, data }, index) => setPhoto(slots[index], canvas, data.quality, index));
       resetDecision();
       dialog.showModal();
+      const entry = sampleLink ? "sample" : source;
+      metrics.then(m => m?.open(entry));
+      trackPair(compare.disabled);
       lab?.availability();
     });
   }
@@ -321,7 +338,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
         ? await import("./profile-lab/cloud.js").then(mod => mod.setupCloud).catch(() => undefined)
         : undefined;
       personal = setupPersonal({
-        invite, cloud,
+        invite, cloud, mark,
         dialog, use, goal,
         current: () => source === "photo" && slots.every(slot=>slot.image && !slot.loading)
           ? slots.map(slot=>slot.image) : [],
@@ -335,6 +352,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
         ready: () => source === "sample" && slots.every(slot=>slot.image && !slot.loading),
         async load(ids) {
           if (source === "photo" || !dialog.open) return;
+          metrics.then(m => m?.sample());
           source = "sample";
           await Promise.all(ids.map((id,i) => replace(i,async () => {
             const response=await fetch("/assets/profile-lab/"+id+".jpg");
@@ -358,7 +376,9 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
       });
       lab.availability();
       if (location.hash === "#profile-lab" && !dialog.open && !getPhotos().length) {
-        document.querySelector("article [data-open-profile]:not(#report *)")?.click();
+        sampleLink = true;
+        try { document.querySelector("article [data-open-profile]:not(#report *)")?.click(); }
+        finally { sampleLink = false; }
         if (dialog.open) {
           use.value = "work";
           lab.start();

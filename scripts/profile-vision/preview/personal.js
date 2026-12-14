@@ -13,7 +13,7 @@ const button=(id,label,main=false)=>{
   node.id="photo-"+id;
   return node;
 };
-export function setupPersonal({dialog,use,goal,current,invite,cloud}){
+export function setupPersonal({dialog,use,goal,current,invite,cloud,mark=()=>{}}){
   const section=make("section","","pc-review");
   section.id="photo-review";
   const head=make("h3",t("How would you like to compare?","Come vuoi confrontare le foto?"));
@@ -28,7 +28,8 @@ export function setupPersonal({dialog,use,goal,current,invite,cloud}){
   actions.append(check);
   section.append(head,context,actions,fallback);
   const scroll=node=>node.scrollIntoView({block:"nearest"});
-  const trial=(cloud || invite)?.({dialog,use,goal,current,make,button,section,actions,check,scroll,fallback});
+  const trial=(cloud || invite)?.({dialog,use,goal,current,make,button,section,actions,check,scroll,fallback,mark,
+    onFallback:()=>{if(!fallback.textContent)runLocal(true);}});
   dialog.querySelector(".profile-pair").after(section);
   const entry=make("aside","","pc-entry");
   const blog=make("a",t("See what changed in testing ↗","Scopri cosa è cambiato dopo le prove (EN) ↗"),"text-link");
@@ -89,12 +90,14 @@ export function setupPersonal({dialog,use,goal,current,invite,cloud}){
     for(const pick of pickers)pick.replaceChildren();
     discard();pair=[];fallback.textContent="";shortcut.hidden=section.hidden=true;
   }
-  check.onclick=async()=>{
+  check.onclick=()=>runLocal(false);
+  async function runLocal(automatic){
     if(pair.length!==2||check.disabled)return;
     check.disabled=true;trial?.busy(true);
     const token=revision;
     fallback.textContent=t("Checking on this device…","Controllo sul dispositivo…");
     const rows=[];
+    let analyzed=0;
     for(const [i,c] of pair.entries()){
       try{
         const x=(await analyze(c)).checks;
@@ -109,6 +112,7 @@ export function setupPersonal({dialog,use,goal,current,invite,cloud}){
         if(x.turned||x.tilted)rows.push((i?"B":"A")+" · "+t(
           "For a straight-on retake, hold the phone at eye level and turn your face toward the lens. Keep your head level.",
           "Per uno scatto frontale, tieni il telefono all’altezza degli occhi e ruota il viso verso l’obiettivo. Tieni la testa dritta."));
+        analyzed++;
       }catch{
         rows.push((i?"B":"A")+" · "+t("No reliable reading. Try one clear, front-facing portrait.","Lettura incerta. Prova un ritratto frontale nitido."));
       }
@@ -116,7 +120,8 @@ export function setupPersonal({dialog,use,goal,current,invite,cloud}){
     }
     if(cloud)rows.push(t("Local check complete. This check sent no photos to OpenAI.","Controllo locale completato. Questo controllo non ha inviato foto a OpenAI."));
     fallback.textContent=rows.join("\n");check.disabled=false;trial?.busy(false);scroll(fallback);
-  };
+    if(!automatic && analyzed===2 && dialog.open)mark("photo_local_complete");
+  }
   window.addEventListener("pagehide",close);
   window.addEventListener("pageshow",sync);
   sync();

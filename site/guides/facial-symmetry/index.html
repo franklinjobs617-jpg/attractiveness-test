@@ -14,9 +14,9 @@
   <section id="symmetry-percentage" aria-labelledby="symmetry-explainer-title">
     <div>
       <h2 id="symmetry-explainer-title">What {{STUDIO_SYMMETRY}} means on this portrait</h2>
-      <p>Imagine the distance between the eyes as 100 equal units. A {{STUDIO_SYMMETRY}} reading means the average mismatch between paired points in the leveled image spans about 3 of those units. This is a way to read the percentage, with no physical ruler needed.</p>
+      <p>Imagine the distance between the eye centers as 100 equal units. Here the average gap between a reflected point and its partner is about 3 of those units. A smaller gap means the points line up more closely.</p>
       <dl class="field-window"><div><dt>Pairs</dt><dd>7</dd></div><div><dt>Eye distance</dt><dd>100 units</dd></div><div><dt>Sample offset</dt><dd>≈3 units</dd></div></dl>
-      <p>The tool levels the landmarks using the eye line, fits a centerline and compares reflected points across the brows, nose, mouth and jaw. Compare with the <strong>Photo only</strong> view to see which differences are visible in the same image.</p>
+      <p>The tool levels the landmarks using the eye line, fits a centerline and compares reflected points across the brows, nose, mouth and jaw. An average can hide a larger gap in one area. See <a href="/tools/facial-symmetry-test/#sym-example">how the seven pairs contribute to the overall reading</a>.</p>
     </div>
 
     <figure class="field-figure teaching-diagram"><img src="/assets/guides/reflected-points.svg" width="540" height="226" loading="lazy" alt="An original landmark, its reflection across the centerline, and a short line to the measured partner"><figcaption>One pair, enlarged as a diagram. We reflect the original point and measure the gap from that reflection to its partner. The result averages the gaps across the pairs.</figcaption></figure>
@@ -38,7 +38,7 @@
     <dl class="field-faq">
       <dt>What is a facial symmetry score?</dt><dd>It summarizes how closely selected points line up left to right. Some checkers report a match with higher numbers for closer matches. Face Scorecard reports a difference with lower numbers for closer matches. Read the definition beside the result before comparing.</dd>
       <dt>Is there an average facial symmetry percentage?</dt><dd>An average only makes sense for one measurement method, one set of photo conditions and one reference sample. Face Scorecard’s difference uses the seven pairs and eye-center distance from the input. It does not assign a population average or percentile.</dd>
-      <dt>Does a 3% difference mean 97% symmetry?</dt><dd>Our 3% tells you the size of the average reflected mismatch relative to the eye span. Subtracting it from 100 would change the label without creating a match metric.</dd>
+      <dt>Does a 3% difference mean 97% symmetry?</dt><dd>No. For example, if the eye centers are 200 pixels apart and the average gap is 6 pixels, dividing 6 by 200 gives 3%. The 200 measures a distance. It tells you nothing about how many features match, so subtracting 3 from 100 cannot give a match rate.</dd>
       <dt>Why can a face look different in a mirror?</dt><dd>The mirror swaps left and right. A selfie can also change apparent proportions through distance or angle. Use the <a href="/tools/photo-mirror/">photo mirror</a> to compare the same pixels, then review a level, evenly lit photo if you want a reading.</dd>
     </dl>
   </section>

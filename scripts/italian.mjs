@@ -1,3 +1,4 @@
+import { application, jsonLd } from "./structured-data.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { localizeTemplate } from "./localize-template.mjs";
@@ -6,7 +7,7 @@ export const italianPages = [
   {
     route: "/it/", equivalent: "/", dictionary: "home",
     title: "Test bellezza viso da foto | Face Scorecard",
-    description: "Prova il test di bellezza del viso gratis. Analizza un selfie, leggi il punteggio geometrico da 1 a 10 e confronta due scatti. La foto resta sul dispositivo.",
+    description: "Prova il test di bellezza del viso gratis. Il punteggio da 1 a 10 si calcola sul dispositivo. Scopri proporzioni e simmetria e confronta due scatti.",
   },
   {
     route: "/it/forma-del-viso/", equivalent: "/tools/face-shape-detector/", dictionary: "shape",
@@ -91,7 +92,7 @@ function homeStructuredData(source, copy, url) {
       },
     ],
   };
-  return '<script type="application/ld+json">' + JSON.stringify(localized).replaceAll("<", "\\u003c") + "</script>";
+  return jsonLd(localized);
 }
 
 export async function renderItalianPages({ sourceDir, dist, production, origin, renderedPages }) {
@@ -121,7 +122,9 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
     const sharedHead = source.head.filter((line) =>
       /^<link rel="(?:stylesheet|preload)"|^<script type="module"|^<meta property="og:image"|googletagmanager\.com\/gtm\.js|pagead2\.googlesyndication\.com/.test(line),
     ).join("\n");
-    const structuredData = homeStructuredData(source.structuredData, copy, origin + page.route);
+    const structuredData = production && page.equivalent.startsWith("/tools/")
+      ? jsonLd(application(origin, page.route, page.title.split(" | ")[0], "it"))
+      : homeStructuredData(source.structuredData, copy, origin + page.route);
     const body = localLinks(nav + main + footerWithLanguage);
     const output = join(dist, page.route.slice(1), "index.html");
     await mkdir(dirname(output), { recursive: true });

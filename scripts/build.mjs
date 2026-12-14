@@ -1,3 +1,4 @@
+import { application, articleData, dataset, jsonLd } from "./structured-data.mjs";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,7 +64,7 @@ const routes = [
     "/",
     "index.html",
     "Attractiveness Test | Face Scorecard",
-    "Try a free attractiveness test on one photo. See an annotated face score, compare two portraits and learn how symmetry and proportions are measured. Free and private.",
+    "Try a free attractiveness test. See your 1–10 score range, check symmetry and proportions, then compare a retake. Scoring runs on your device.",
   ],
   [
     "/method/",
@@ -176,7 +177,7 @@ if (!pslOnly) routes.push([
   "How Face Scorecard Scores a Photo: A Repeatability Test",
   "See how Face Scorecard calculates its photo geometry score and review 24 unchanged-file submissions and eight digitally dimmed image pairs.",
 ]);
-// Personal comparisons stay local on all hosted builds. Invitation QA requires
+// The optional online review is gated separately. Invitation QA requires
 // an explicit local build, independent of the public sample walkthrough.
 const photoFeatures = !pslOnly;
 const inviteQA = photoFeatures && !base && !process.env.CF_PAGES_BRANCH &&
@@ -258,7 +259,7 @@ const quickSamples = [
   .map(
     ([id, item]) => `
   <button type="button" class="sample-photo" data-sample="${escapeText(id)}" data-label="${escapeText(item.label)}" aria-label="Try ${escapeText(item.label)} sample">
-    <img src="/assets/${escapeText(id)}.webp" width="64" height="64" decoding="async" alt="">
+    <img src="/assets/thumbs/${escapeText(id)}.webp" width="64" height="64" decoding="async" alt="">
     <span>${escapeText(item.label)}</span>
   </button>`,
   )
@@ -585,25 +586,16 @@ for (const [route, file, title, description] of releaseRoutes) {
       '">',
   );
   if (article && indexable) {
-    const datePublished = "2026-12-06";
-    const image = base + "/assets/research/search-demand.png";
-    const metadata = {
-      "@context": "https://schema.org",
-      "@type": "Article",
-      headline: "What can an attractiveness test tell you about a photo?",
-      description,
-      url: base + route,
-      mainEntityOfPage: base + route,
-      image,
-      datePublished,
-      author: { "@type": "Organization", name: "Face Scorecard Research", url: base + "/" },
-    };
+    const metadata = articleData(base, route, content, description);
     head.push(
-      '<meta property="og:image" content="' + image + '">',
-      '<meta property="article:published_time" content="' + datePublished + '">',
-      '<script type="application/ld+json">' + JSON.stringify(metadata) + "</script>",
+      '<meta property="og:image" content="' + metadata.image + '">',
+      '<meta property="article:published_time" content="' + metadata.datePublished + '">',
+      jsonLd(metadata),
     );
   }
+  if (indexable && route.startsWith("/tools/"))
+    head.push(jsonLd(application(base, route, title.split(" | ")[0], "en-US")));
+  if (indexable && repeatabilityStudy) head.push(jsonLd(dataset(base, route)));
   if (route === phiPath)
     head.push('<link rel="stylesheet" href="/assets/field-guide.css">', '<link rel="stylesheet" href="/assets/golden-ratio.css">', '<script type="module" src="/assets/golden-ratio-tool.js"></script>');
   if (tool)
@@ -640,14 +632,7 @@ for (const [route, file, title, description] of releaseRoutes) {
       structuredData = {
         "@context": "https://schema.org",
         "@graph": [
-          {
-            "@type": "WebApplication",
-            name: "Face Scorecard",
-            url: base + "/",
-            applicationCategory: "MultimediaApplication",
-            operatingSystem: "Web browser",
-            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-          },
+          application(base, route, "Face Scorecard", "en-US"),
           {
             "@type": "FAQPage",
             mainEntity: faq.map(({ question, answer }) => ({
@@ -658,11 +643,7 @@ for (const [route, file, title, description] of releaseRoutes) {
           },
         ],
       };
-      head.push(
-        '<script type="application/ld+json">' +
-          JSON.stringify(structuredData).replaceAll("<", "\\u003c") +
-          "</script>",
-      );
+      head.push(jsonLd(structuredData));
     }
   }
   const pageHeader = header.replace("{{BRAND_URL}}", pslOnly ? pslPath : "/")

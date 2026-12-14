@@ -32,8 +32,6 @@ export function setupPersonal({dialog,use,goal,current,invite,cloud,mark=()=>{}}
     onFallback:()=>{if(!fallback.textContent)runLocal(true);}});
   dialog.querySelector(".profile-pair").after(section);
   const entry=make("aside","","pc-entry");
-  const blog=make("a",t("See what changed in testing ↗","Scopri cosa è cambiato dopo le prove (EN) ↗"),"text-link");
-  blog.href="/blog/choosing-a-profile-photo/";blog.target="_blank";blog.rel="noopener noreferrer";
   const quick=make("div","","pc-quick");
   const files=Array.from(dialog.querySelectorAll('.profile-slot input[type=file]'));
   const pickers=files.map((file,i)=>{
@@ -48,13 +46,6 @@ export function setupPersonal({dialog,use,goal,current,invite,cloud,mark=()=>{}}
       "Scegli A e B per il confronto sul dispositivo. Gli adulti possono chiedere anche un confronto con l’IA. Nessuna foto viene inviata a OpenAI prima della tua conferma.") : !invite ? t(
       "Choose two photos for a local check. The AI examples below use synthetic portraits only.",
       "Scegli due foto per il confronto in locale. Gli esempi di IA usano solo ritratti sintetici.") : t("Choose two photos. AI sharing requires an invitation and a separate confirmation.","Scegli due foto. Per inviarle all’IA servono un invito e una conferma separata.")),quick);
-  const home=make("div","","pc-home");
-  const start=button("start",t("Compare two profile photos","Confronta due foto profilo"));
-  start.onclick=()=>document.querySelector("article [data-open-profile]:not(#report *)")?.click();
-  const watch=make("a",t("▶︎ How it works · 1 min","▶︎ Come funziona · 1 min"),"text-link tour-watch");
-  watch.href="#photo-walkthrough";
-  home.append(start,watch,blog);
-  document.querySelector(".tool-terms")?.after(home);
   dialog.querySelector("#profile-title").nextElementSibling.after(entry);
   const shortcut=button("jump",t("Review my two photos ↓","Controlla le mie due foto ↓"),true);
   entry.append(shortcut);

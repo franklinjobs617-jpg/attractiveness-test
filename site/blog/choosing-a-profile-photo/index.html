@@ -113,6 +113,22 @@
     <h2>One more pair, with a different goal</h2>
     <p>After the two rounds we tried a new synthetic pair. One portrait was straight on with lips closed. The other showed a turned head and a visible smile. We sent each image separately to the OpenAI API, in the order A, B, B, A. Both readings agreed on all six checks for each photo, including light, head angle and expression.</p>
     <p>We replayed those observations in English and Italian with the pictures in both orders. Choosing easy recognition favored the straight-on shot. Choosing a visible smile favored the turned shot. For an everyday profile, the similar lighting and backgrounds left the choice open. One pair can test whether the controls work, but cannot establish which picture people will prefer.</p>
+  </section>
+  <section class="cs-reading" id="round-three">
+    <p class="cs-kicker">Product diary &nbsp; / &nbsp; Round three</p>
+    <h2>Can you still see the smile at 32 pixels?</h2>
+    <p>Our first draft told a visitor to check both eyes at profile size. The advice sat next to two paragraphs describing the photos. To see the eyes, you had to scroll back up.</p>
+    <p>We put two round previews beside the suggestion and replaced “From use” with the profile you chose. Here’s the pair from the English work profile test, cropped from the center. Which detail catches your eye first?</p>
+    <div class="cs-mini">
+      <strong>A</strong><img loading="lazy" width="32" height="32" src="/assets/profile-lab/portrait-0.jpg" alt="Synthetic portrait facing the camera with lips closed">
+      <strong>B</strong><img loading="lazy" width="32" height="32" src="/assets/profile-lab/portrait-3.jpg" alt="Synthetic portrait with a turned head and an open smile">
+      <span>32 px each</span>
+    </div>
+    <p>For this round, eight simulated visitors each used a separate browser session, four in English and four in Italian. We used synthetic portraits and simulated both verification and the photo review service, including failures. These walkthroughs involved no human testers or live API calls.</p>
+    <p><strong>Four suggestions switched photos.</strong> In the work example, both frames kept the eyes and chin in view. A faced the camera more directly, so the tool suggested A. Choosing a visible smile switched the suggestion to B. In the Italian work test we reversed the photos and got B, then A. Across all four work, dating and social tests, the browser changed its suggestion without sending the pair again.</p>
+    <p><strong>One visitor got a tie.</strong> We gave both photos identical observations. The Italian result explained why neither had an edge, even after a change of priority. We added a shortcut back to the visitor’s own choice so they could keep it or change it.</p>
+    <p><strong>Three visitors finished on their device.</strong> One withdrew consent before sending. Another hit the usage limit. In both tests, no photo left the browser. In the third, the simulated service failed after receiving the copies. The warning explained that processing might already have happened. The local check still identified B as the angled shot and suggested holding the phone at eye level and turning toward the lens.</p>
+    <p>We reran all eight scenarios after the changes. Clearing the comparison removed both pictures and their previews every time. Whether someone recognizes you more easily in that tiny circle is still a question for a friend.</p>
     <p class="cs-note">Try changing one thing at a time in your own photos. Keep the same light and turn slightly, or keep your head still and try a smile. Your own pictures stay in this browser. Only the sample portraits use recorded AI observations.</p>
     <div class="cs-end"><a href="/#profile-lab">Try the sample pairs →</a><a href="#main">Repeat the swap ↑</a></div>
   </section>

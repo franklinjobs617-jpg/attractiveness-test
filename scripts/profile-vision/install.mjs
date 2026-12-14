@@ -4,6 +4,29 @@ import { cp, readFile, writeFile, mkdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { createHash } from "node:crypto";
 import { pairs } from "./panel.mjs";
+// Version the comparison imports together. Browsers may still have an older
+// entry point cached when Pages publishes new modules at the same paths.
+async function versionComparison(dist, cloud) {
+  const assets = join(dist, "assets");
+  const modules = ["profile-lab/personal.js", "profile-lab/metrics.js"];
+  if (cloud) modules.push("profile-lab/cloud.js");
+  const read = file => readFile(join(assets, file), "utf8");
+  const revision = text => createHash("sha256").update(text).digest("hex").slice(0, 12);
+  const version = (text, path, hash) => {
+    const ref = '"' + path + '"';
+    if (text.split(ref).length !== 2) throw Error("Expected one reference to " + path);
+    return text.replace(ref, '"' + path + '?v=' + hash + '"');
+  };
+  let profile = await read("profile.js");
+  for (const file of modules) {
+    profile = version(profile, "./" + file, revision(await read(file)));
+  }
+  const entry = version(await read("tool.js"), "./profile.js", revision(profile));
+  await writeFile(join(assets, "profile.js"), profile);
+  await writeFile(join(assets, "tool.js"), entry);
+  return html => version(html, "/assets/tool.js", revision(entry));
+}
+
 export async function installLab(dist, { inviteQA = false, cloud = false } = {}) {
   if (inviteQA && (cloud || process.env.SITE_URL || process.env.CF_PAGES_BRANCH))
     throw Error("Invitation testing requires an isolated local build");
@@ -29,10 +52,11 @@ export async function installLab(dist, { inviteQA = false, cloud = false } = {})
   // Once the selector is visible, changing language or priority needs no data request.
   await writeFile(join(dir,"pairs.js"),"export const pairs="+JSON.stringify(pairs)+
     ";\nexport const observed="+JSON.stringify(observations)+";\n");
+  const versionHome = await versionComparison(dist, cloud);
   for(const file of ["index.html","it/index.html"]) {
     const dst=join(dist,file),html=await readFile(dst,"utf8");
     if((inviteQA && !html.includes("noindex, nofollow"))||!html.includes('id="profile-dialog"'))throw Error("Unsafe preview build");
-    await writeFile(dst,html.replace('id="profile-dialog"', mode+'data-vision="replay" id="profile-dialog"')
+    await writeFile(dst,versionHome(html).replace('id="profile-dialog"', mode+'data-vision="replay" id="profile-dialog"')
       .replace("</head>",'<link rel="stylesheet" href="/assets/profile-lab/lab.css"></head>'));
   }
 }

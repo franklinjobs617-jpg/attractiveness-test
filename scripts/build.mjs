@@ -551,6 +551,7 @@ for (const [route, file, title, description] of releaseRoutes) {
     '<meta name="description" content="' + description + '">',
     '<meta name="theme-color" content="#faf8f2">',
     '<link rel="icon" href="/assets/icon.png" type="image/png">',
+    ...(home ? [`<script data-home-start>${await read("scripts/home-start.js")}</script>`] : []),
     '<link rel="stylesheet" href="/assets/site.css">',
     '<link rel="stylesheet" href="/assets/editorial.css">',
     '<link rel="stylesheet" href="/assets/studio.css">',

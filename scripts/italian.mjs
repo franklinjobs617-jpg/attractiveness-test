@@ -120,7 +120,7 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
       ? `<link rel="canonical" href="${origin}${page.route}"><meta property="og:url" content="${origin}${page.route}">`
       : '<meta name="robots" content="noindex, nofollow">';
     const sharedHead = source.head.filter((line) =>
-      /^<link rel="(?:stylesheet|preload)"|^<script type="module"|^<meta property="og:image"|googletagmanager\.com\/gtm\.js|pagead2\.googlesyndication\.com/.test(line),
+      /^<link rel="(?:stylesheet|preload)"|^<script data-home-start>|^<script type="module"|^<meta property="og:image"|googletagmanager\.com\/gtm\.js|pagead2\.googlesyndication\.com/.test(line),
     ).join("\n");
     const structuredData = production && page.equivalent.startsWith("/tools/")
       ? jsonLd(application(origin, page.route, page.title.split(" | ")[0], "it"))

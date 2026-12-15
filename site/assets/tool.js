@@ -555,13 +555,14 @@ function chooseFiles(files, route = "initial") {
 input.addEventListener("click", (event) => {
   if (event.isTrusted) pickerRoute = "initial";
 });
-input.addEventListener("change", () => {
+function useSelection() {
   const files = Array.from(input.files);
   const route = pickerRoute;
   input.value = "";
   pickerRoute = "initial";
   chooseFiles(files, route);
-});
+}
+input.addEventListener("change", useSelection);
 input.addEventListener("cancel", () => {
   pickerRoute = "initial";
 });
@@ -583,27 +584,28 @@ select("discard-photo").addEventListener("click", () => {
   input.focus({ preventScroll: true });
 });
 
+function useSample(button) {
+  const sample = button.dataset.sample;
+  const names = samplePairs[sample] ?? [sample];
+  start(
+    names.map((name) => ({
+      file: name === "tight-crop" ? croppedSample : () => loadSample(name),
+      label: sampleLabels[name] ?? button.dataset.label,
+      group: button.hasAttribute("data-fresh-sample")
+        ? undefined
+        : name.startsWith("atlas")
+          ? "atlas"
+          : sampleLabels[name]
+            ? "studio"
+            : undefined,
+      metric: button.dataset.metric,
+    })),
+    "sample",
+    sample === "tight-crop" ? "sample-rejection" : "initial",
+  );
+}
 document.querySelectorAll("[data-sample]").forEach((button) =>
-  button.addEventListener("click", () => {
-    const sample = button.dataset.sample;
-    const names = samplePairs[sample] ?? [sample];
-    start(
-      names.map((name) => ({
-        file: name === "tight-crop" ? croppedSample : () => loadSample(name),
-        label: sampleLabels[name] ?? button.dataset.label,
-        group: button.hasAttribute("data-fresh-sample")
-          ? undefined
-          : name.startsWith("atlas")
-            ? "atlas"
-            : sampleLabels[name]
-              ? "studio"
-              : undefined,
-        metric: button.dataset.metric,
-      })),
-      "sample",
-      sample === "tight-crop" ? "sample-rejection" : "initial",
-    );
-  }),
+  button.addEventListener("click", () => useSample(button)),
 );
 
 for (const name of ["dragover", "drop"])
@@ -673,4 +675,14 @@ for (const id of ["replace", "compare-next"]) {
     if (isPhoto) reportControls.action("retake");
     chooseFrom(isPhoto ? "compare" : "initial");
   });
+}
+
+// Stop the early listeners before consuming the last choice. Do not
+// synthesize another click or change event (including analytics listeners).
+document.dispatchEvent(new Event("scorecard-ready"));
+const waiting = document.querySelector("[data-start-pending]");
+if (waiting) {
+  waiting.removeAttribute("data-start-pending");
+  if (waiting === input) useSelection();
+  else if (waiting.matches("button[data-sample]")) useSample(waiting);
 }

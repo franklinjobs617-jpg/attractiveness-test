@@ -11,7 +11,7 @@ test("the default profile build serves bilingual guides and local comparison wit
   const read = path => readFile(join(dist, path), "utf8");
   // Use the real module graph so this fixture also checks versioned imports.
   await mkdir(join(dist, "assets"));
-  for (const file of ["profile.js", "tool.js"]) {
+  for (const file of ["profile.js", "tool.js", "analysis.js"]) {
     await cp(new URL("../site/assets/" + file, import.meta.url), join(dist, "assets", file));
   }
   for (const prefix of ["", "it/"]) {
@@ -25,6 +25,7 @@ test("the default profile build serves bilingual guides and local comparison wit
   await mkdir(join(dist, blog), { recursive: true });
   await writeFile(join(dist, blog, "index.html"), "<main></main>");
   await installLab(dist);
+  assert.match(await read("assets/profile-lab/personal.js"), /\.\.\/analysis\.js\?v=[a-f0-9]{12}"/);
   for (const prefix of ["", "it/"]) {
     const html = await read(prefix + "index.html");
     assert.match(html, /src="\/assets\/tool\.js\?v=[a-f0-9]{12}"/);

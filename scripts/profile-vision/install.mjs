@@ -17,6 +17,9 @@ async function versionComparison(dist, cloud) {
     if (text.split(ref).length !== 2) throw Error("Expected one reference to " + path);
     return text.replace(ref, '"' + path + '?v=' + hash + '"');
   };
+  const personal = "profile-lab/personal.js";
+  await writeFile(join(assets, personal),
+    version(await read(personal), "../analysis.js", revision(await read("analysis.js"))));
   let profile = await read("profile.js");
   for (const file of modules) {
     profile = version(profile, "./" + file, revision(await read(file)));

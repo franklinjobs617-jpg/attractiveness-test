@@ -16,7 +16,10 @@ let runtimePromise, enginePromise;
 function runtime() {
   if (!runtimePromise)
     runtimePromise = (async () => {
-      const api = await import("/vendor/vision.js");
+      const url = "/vendor/vision.js";
+      // Browsers can memoize a failed module fetch. Give a transient error
+      // one fresh URL, without reloading the page or losing the selection.
+      const api = await import(url).catch(() => import(url + (url.includes("?") ? "&" : "?") + "retry=1"));
       let accelerated = false;
       if (typeof WebAssembly !== "undefined") {
         try {
@@ -36,14 +39,50 @@ function runtime() {
     });
   return runtimePromise;
 }
-function engine() {
+// Start only after a scoring action. The bundled manifests describe the
+// exact bytes in the original .bin files, including all quantization scales.
+const networks = [
+  ["tinyFaceDetector", "tiny_face_detector_model"],
+  ["faceLandmark68Net", "face_landmark_68_model"],
+];
+
+async function compressedWeights(name) {
+  if (typeof DecompressionStream === "undefined" || !globalThis.crypto?.subtle) return null;
+  try {
+    const reply = await fetch(MODEL_PATH + "/" + name + ".bin.gz", { priority: "low" });
+    if (!reply.ok) return null;
+    const stream = reply.body.pipeThrough(new DecompressionStream("gzip"));
+    const bytes = await new Response(stream).arrayBuffer();
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const sha256 = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, "0")).join("");
+    return { bytes, sha256 };
+  } catch {
+    // Unsupported streams, corrupt or missing compressed assets use the
+    // original Face API loader with the original weights.
+    return null;
+  }
+}
+
+let ready = false;
+export const analysisReady = () => ready;
+
+export function prepareAnalysis() {
   if (!enginePromise) {
     enginePromise = (async () => {
-      const api = await runtime();
-      await Promise.all([
-        api.nets.tinyFaceDetector.loadFromUri(MODEL_PATH),
-        api.nets.faceLandmark68Net.loadFromUri(MODEL_PATH),
+      const [api, weights] = await Promise.all([
+        runtime(),
+        Promise.all(networks.map(([, name]) => compressedWeights(name))),
       ]);
+      await Promise.all(networks.map(async ([key, name], i) => {
+        const net = api.nets[key];
+        if (net.isLoaded) return;
+        const spec = api.weightSpecs[name], data = weights[i];
+        if (!data || data.bytes.byteLength !== spec.byteLength || data.sha256 !== spec.sha256)
+          return net.loadFromUri(MODEL_PATH);
+        const tensors = api.tf.io.decodeWeights(data.bytes, spec.weights);
+        net.loadFromWeightMap(tensors);
+      }));
+      ready = true;
       return api;
     })().catch((error) => {
       enginePromise = undefined;
@@ -136,7 +175,7 @@ function isHeic(header) {
 }
 
 export async function inspectPhoto(canvas) {
-  const api = await engine();
+  const api = await prepareAnalysis();
   const options = new api.TinyFaceDetectorOptions({
     inputSize: 512,
     scoreThreshold: 0.36,

@@ -1,7 +1,7 @@
 import { displayDecimal, italiano, tr } from "./locale.js";
 import { setupCamera } from "./camera.js";
 import { portrait } from "./portrait.js";
-import { readPhoto, inspectPhoto } from "./analysis.js";
+import { readPhoto, inspectPhoto, prepareAnalysis, analysisReady } from "./analysis.js";
 import { PhotoIssue, describeValue } from "./scoring.js";
 import { setupPhotoInsights } from "./photo-insights.js";
 import { setupProfileCompare } from "./profile.js";
@@ -34,6 +34,10 @@ const reportControls = setupReportControls();
 const reportDetail = select("report-detail");
 const photoInsights = setupPhotoInsights();
 const clearProfile = setupProfileCompare(() => results, loadSample, photoInsights);
+
+function prepareOnIntent() {
+  if (!navigator.connection?.saveData) prepareAnalysis().catch(() => {});
+}
 
 function event(name, extra = {}) {
   window.dataLayer = window.dataLayer || [];
@@ -427,9 +431,14 @@ function finish(measured, kind, run, started, status, baseline, preferences) {
   const heading = select(
     results.length === 2 ? "compare-heading" : "result-heading",
   );
-  heading.focus({ preventScroll: true });
-  heading.scrollIntoView({ block: "start", behavior: "instant" });
-  countWhenVisible(heading, run, kind, started, baseline ? 2 : count);
+  // Let the new section settle below the fold before moving the viewport.
+  // A new selection or a reset must never be interrupted by a stale scroll.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (run !== generation || report.hidden) return;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start", behavior: "instant" });
+    countWhenVisible(heading, run, kind, started, baseline ? 2 : count);
+  }));
 }
 
 function scored(candidate) {
@@ -471,6 +480,12 @@ async function start(entries, kind, route = "initial") {
         if (run !== generation) return null;
         const canvas = await readPhoto(await entry.file());
         if (run !== generation) return null;
+        if (!analysisReady()) {
+          showMessage(status, italiano ? "Caricamento del modello locale…" : "Loading the on-device model…");
+          await prepareAnalysis();
+          if (run !== generation) return null;
+        }
+        showMessage(status, italiano ? "Misurazione dei tratti del viso…" : "Measuring facial features…");
         prepared.push({
           canvas,
           inspection: await inspectPhoto(canvas),
@@ -554,6 +569,7 @@ function chooseFiles(files, route = "initial") {
 }
 input.addEventListener("click", (event) => {
   if (event.isTrusted) pickerRoute = "initial";
+  prepareOnIntent();
 });
 function useSelection() {
   const files = Array.from(input.files);
@@ -585,6 +601,7 @@ select("discard-photo").addEventListener("click", () => {
 });
 
 function useSample(button) {
+  prepareOnIntent();
   const sample = button.dataset.sample;
   const names = samplePairs[sample] ?? [sample];
   start(

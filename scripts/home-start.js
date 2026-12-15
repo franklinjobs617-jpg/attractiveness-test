@@ -19,10 +19,26 @@
     message(it ? "Ricarica la pagina e riprova." : "Reload the page and try again.");
   }
 
+  let hinted = false;
+  function prepare() {
+    if (failed || globalThis.navigator?.connection?.saveData) return;
+    if (!hinted && document.head) {
+      hinted = true;
+      const hint = document.createElement("link");
+      hint.rel = "modulepreload";
+      hint.fetchPriority = "low";
+      hint.href = "/vendor/vision.js";
+      document.head.append(hint);
+    }
+    // The tool owns errors and retry once it takes over. No file goes here.
+    import("/assets/analysis.js").then(api => api.prepareAnalysis()).catch(() => {});
+  }
+
   function wait(control) {
     if (failed) return retry();
     if (control !== photo()) photo().value = "";
     pending = control;
+    prepare();
     message(it ? "Avvio del test…" : "Starting the test…");
     clearTimeout(timer);
     timer = setTimeout(retry, 30000);
@@ -32,6 +48,7 @@
     if (event.target === photo() && event.target.files.length) wait(event.target);
   }, options);
   document.addEventListener("click", event => {
+    if (event.target === photo()) prepare();
     const button = event.target.closest?.("button[data-sample]");
     if (button && !button.disabled) wait(button);
   }, options);

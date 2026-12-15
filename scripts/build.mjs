@@ -1,3 +1,4 @@
+import { buildVision } from "./vision.mjs";
 import { application, articleData, dataset, jsonLd } from "./structured-data.mjs";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -356,6 +357,7 @@ const pairPanels = comparisons.map(({ id, shapes, question, test }) =>
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(dir("site/assets"), join(dist, "assets"), { recursive: true });
+const homeStart = await buildVision(root, dist);
 if (!pslOnly)
   await cp(dir("site/" + repeatabilityDirectory + "files"), join(dist, repeatabilityDirectory, "files"), { recursive: true });
 const header = await read("templates/header.html"),
@@ -551,7 +553,7 @@ for (const [route, file, title, description] of releaseRoutes) {
     '<meta name="description" content="' + description + '">',
     '<meta name="theme-color" content="#faf8f2">',
     '<link rel="icon" href="/assets/icon.png" type="image/png">',
-    ...(home ? [`<script data-home-start>${await read("scripts/home-start.js")}</script>`] : []),
+    ...(home ? [`<script data-home-start>${homeStart}</script>`] : []),
     '<link rel="stylesheet" href="/assets/site.css">',
     '<link rel="stylesheet" href="/assets/editorial.css">',
     '<link rel="stylesheet" href="/assets/studio.css">',
@@ -672,16 +674,6 @@ if (!pslOnly)
     sourceDir: dir("site"), dist, production, origin: base, renderedPages,
   });
 const dep = dir("node_modules/@vladmandic/face-api");
-await mkdir(join(dist, "vendor/models"), { recursive: true });
-await cp(join(dep, "dist/face-api.esm.js"), join(dist, "vendor/vision.js"));
-for (const name of await readdir(join(dep, "model"))) {
-  if (
-    /^(tiny_face_detector_model|face_landmark_68_model)(\.bin|-weights_manifest\.json)$/.test(
-      name,
-    )
-  )
-    await cp(join(dep, "model", name), join(dist, "vendor/models", name));
-}
 await cp(join(dep, "LICENSE"), join(dist, "vendor/FACE-API-LICENSE.txt"));
 await cp(dir("licenses"), join(dist, "vendor/licenses"), { recursive: true });
 await mkdir(join(dist, "vendor/wasm"), { recursive: true });

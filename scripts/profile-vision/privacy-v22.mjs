@@ -43,8 +43,8 @@ export async function updateCloudCopy(dist) {
       [t("Photos stay on your device</a>", "Le foto restano sul dispositivo</a>"),
        t("On-device scoring</a>", "Calcolo sul dispositivo</a>")],
       [t("Photos stay on this device. JPG", "Le foto restano sul dispositivo. JPG"),
-       t("Local by default. Only the optional AI review sends two reduced copies to OpenAI after confirmation. JPG",
-         "Il confronto è locale. Solo se confermi il confronto facoltativo con l’IA vengono inviate due copie ridotte a OpenAI. JPG")],
+       t("Compare on this device. If you’re 18 or older and confirm an AI review, we send two smaller copies of the full photos through Cloudflare to OpenAI. JPG",
+         "Il confronto è locale. Solo se hai almeno 18 anni e confermi la verifica con IA, due copie ridotte delle foto intere passano tramite Cloudflare a OpenAI. JPG")],
       [t("Based on what you checked. Your photos stay in this browser.", "Il confronto si basa su quello che hai selezionato. Le foto restano in questo browser."),
        t("This checklist uses only your selections in this browser.", "Questa lista usa solo le tue selezioni nel browser.")],
       [t("Based on your choices and the crop. No AI scene analysis.", "I consigli si basano sulle tue scelte e sul ritaglio. L’IA non analizza la scena."),
@@ -52,12 +52,12 @@ export async function updateCloudCopy(dist) {
       [t("Your photos stay in this browser. Only the examples use recorded AI observations.", "Le tue foto restano nel browser. Solo gli esempi usano osservazioni già registrate dall’IA."),
        t("Use the local check or review both copies before choosing to send them to OpenAI.", "Puoi usare il controllo locale o verificare le due copie prima di scegliere se inviarle a OpenAI.")],
       [t("The photo test runs in your browser. Face Scorecard doesn’t send the image to a scoring server.", "Il test funziona nel browser. Face Scorecard non invia la foto a un server per calcolare il punteggio."),
-       t("The photo test and score comparison run in your browser. Only a separate, optional AI review for adults sends two reduced copies through Cloudflare to OpenAI after you confirm.",
-         "Il test e il confronto dei punteggi avvengono nel browser. Solo il confronto facoltativo con l’IA, riservato ai maggiorenni, invia due copie ridotte tramite Cloudflare a OpenAI dopo la tua conferma."), "faq"],
+       t("The photo test and score comparison run in your browser. If you’re 18 or older and confirm an optional AI review, two smaller copies of the full photos are sent through Cloudflare to OpenAI.",
+         "Il test e il confronto dei punteggi avvengono nel browser. Solo il confronto facoltativo con l’IA, riservato ai maggiorenni, invia due copie ridotte delle foto intere tramite Cloudflare a OpenAI dopo la tua conferma."), "faq"],
     ]);
     await rewrite(join(dir, "privacy", "index.html"), [
       [t("While you work, the image and result stay in that page’s memory.", "Mentre usi lo strumento, l’immagine e il risultato restano nella memoria della pagina."),
-       t("Scoring stays on your device. Only the optional AI profile review sends reduced copies to OpenAI after you confirm.", "Il punteggio si calcola sul dispositivo. Solo il confronto facoltativo con l’IA invia copie ridotte a OpenAI dopo la tua conferma.")],
+       t("Scoring stays on your device. Only adults who confirm an optional AI review send two reduced, full-frame copies through Cloudflare to OpenAI.", "Il punteggio si calcola sul dispositivo. Solo se sei maggiorenne e confermi il confronto facoltativo con l’IA, due copie ridotte delle foto intere passano tramite Cloudflare a OpenAI.")],
       [t("Use a free tool</th>", "Usi uno strumento gratuito</th>"),
        t("Use a local tool</th>", "Usi uno strumento locale</th>")],
     ]);

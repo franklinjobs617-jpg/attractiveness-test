@@ -305,6 +305,7 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
 
   for (const trigger of document.querySelectorAll("[data-open-profile]")) {
     trigger.hidden = false;
+    trigger.disabled = false;
     trigger.addEventListener("click", () => {
       clear();
       openedFromReport = Boolean(trigger.closest("#report"));

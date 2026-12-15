@@ -6,16 +6,20 @@
   <section class="field-section" aria-labelledby="ratio-reading">
     <h2 id="ratio-reading">Four ratios and the spans behind them</h2>
     <table class="field-table">
-      <caption>Face Scorecard’s photo definitions</caption>
-      <thead><tr><th scope="col">Reading</th><th scope="col">How it is measured</th><th scope="col">Read it as</th></tr></thead>
+      <caption>Face Scorecard’s definitions with illustrative pixel lengths. Each row is a separate example.</caption>
+      <thead><tr><th scope="col">Reading</th><th scope="col">How it is measured</th><th scope="col">Example</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Eye spacing</th><td>Inner-corner gap divided by the average width of the two eyes.</td><td>Eye widths</td></tr>
-        <tr><th scope="row">Lower-face proportion</th><td>Nose base to mouth, divided by nose base to chin, along a leveled face axis.</td><td>Share of nose-to-chin length</td></tr>
-        <tr><th scope="row">Upper-face width-to-height</th><td>Horizontal distance between the upper outline points divided by the vertical distance from brow midpoint to upper lip, leveled to the eyes.</td><td>Width per unit of upper-face height</td></tr>
-        <tr><th scope="row">Midface ratio</th><td>Distance between the centers of the eye landmarks divided by the vertical distance from their midpoint to the upper lip.</td><td>Eye-center span per height</td></tr>
+        <tr><th scope="row">Eye spacing</th><td>Inner-corner gap divided by average eye width. Eyes 30 and 34 pixels wide average 32 pixels.</td><td>40 ÷ 32 = <strong>1.25×</strong></td></tr>
+        <tr><th scope="row">Lower-face proportion</th><td>Nose base to mouth, divided by nose base to chin, along a leveled face axis.</td><td>24 ÷ 80 = <strong>30%</strong></td></tr>
+        <tr><th scope="row">Upper-face width-to-height</th><td>Horizontal distance between the upper outline points divided by the vertical distance from brow midpoint to upper lip, leveled to the eyes.</td><td>180 ÷ 120 = <strong>1.50×</strong></td></tr>
+        <tr><th scope="row">Midface ratio</th><td>Distance between the centers of the eye landmarks divided by the vertical distance from their midpoint to the upper lip.</td><td>120 ÷ 100 = <strong>1.20×</strong></td></tr>
       </tbody>
     </table>
-    <div class="field-note"><h3>Turn the measurement into something you can see</h3><p>Run the sample and choose Eye spacing. The overlay marks both eye widths and the gap between them. Select one of the vertical ratios to see which points define the height. Read the first and second crop side by side to see whether the estimate is sensitive to framing.</p></div>
+    <div class="field-note">
+      <h3>Why can the midface ratio change between crops?</h3>
+      <p>Keep the eye span at 120 pixels. If the upper lip is detected 4 pixels higher, the height falls from 100 to 96 pixels. The ratio rises from 1.20× to <strong>120 ÷ 96 = 1.25×</strong>, even with the same eye span.</p>
+      <p><a href="#specialty-tool">Run the sample</a> and choose <strong>Midface ratio</strong>. Check where the vertical line ends, then compare Crop 1 and Crop 2. If the lip is hard to see in your own photo, try another in even light with a relaxed mouth.</p>
+    </div>
   </section>
   <section class="field-section" aria-labelledby="ratio-anchors">
     <h2 id="ratio-anchors">Same ratio name, different starting points</h2>
@@ -39,6 +43,6 @@
       <dt>Can I compare my whole face to the golden ratio?</dt><dd>Use the <a href="/tools/golden-ratio-face/">Golden Ratio Face Calculator</a> to mark the hairline and chin and compare that height with cheek width. φ is a mathematical reference for that comparison.</dd>
       <dt>Which photo should I choose?</dt><dd>Use a sharp front-facing photo with visible eye corners and chin. Keep your lips relaxed so the lower-face landmarks are easier to read.</dd>
     </dl>
-    <div class="field-links"><a href="/method/">See how these readings enter the score</a><a href="/guides/take-a-test-photo/">Take a clearer test photo</a></div>
+    <div class="field-links"><a href="/method/">See how eye spacing and lower-face proportion affect the score</a><a href="/guides/take-a-test-photo/">Take a clearer test photo</a></div>
   </section>
 </main>

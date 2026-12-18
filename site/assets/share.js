@@ -62,9 +62,9 @@ function draw(canvas,task) {
   w[angle?6:5].split(". ").forEach((s,i)=>c.fillText(s+(i===2?"":"."),80,983+i*56,920));
   c.fillStyle="#ffdab2";c.font="bold 44px sans-serif";c.fillText(w[13]+"  →  facescorecard.com"+path(lang),80,1240,925);
 }
-let observer;
+let stopWatching;
 export function clearShare(){
-  observer?.disconnect();
+  stopWatching?.();
   document.getElementById("share-panel")?.remove();
 }
 export function sharePanel(anchor) {
@@ -119,11 +119,34 @@ export function sharePanel(anchor) {
   note.textContent=w[16];
   panel.append(note);
   anchor.after(panel);
-  observer=new IntersectionObserver(([entry],self)=>{
-    if(!entry.isIntersecting || !panel.isConnected) return;
+  // A background tab may become visible without crossing another observer threshold.
+  // Check after the report is unhidden, on viewport changes and on tab activation.
+  const controller=new AbortController();
+  const signal=controller.signal;
+  let frame=0;
+  function check(){
+    frame=0;
+    if(signal.aborted || document.visibilityState!=="visible" || !panel.isConnected)return;
+    const box=panel.getBoundingClientRect();
+    const height=Math.min(innerHeight,box.bottom)-Math.max(0,box.top);
+    const width=Math.min(innerWidth,box.right)-Math.max(0,box.left);
+    if(!box.width || !box.height || height<=0 || width<=0 || height*width<0.35*box.width*box.height)return;
     panel.classList.add("noticed");
-    if(document.visibilityState==="visible") measure("challenge_view",task);
-    self.disconnect();
-  },{threshold:0.35});
+    if(!window.fscAnalyticsAllowed)return;
+    measure("challenge_view",task);
+    controller.abort();
+  }
+  function schedule(){
+    if(!frame)frame=requestAnimationFrame(check);
+  }
+  stopWatching=()=>{controller.abort();cancelAnimationFrame(frame);};
+  for(const event of ["scroll","resize","pageshow","fsc-measure-ready"])
+    window.addEventListener(event,schedule,{passive:true,signal});
+  document.addEventListener("visibilitychange",schedule,{signal});
+  panel.addEventListener("pointerdown",check,{signal});
+  const observer=new IntersectionObserver(schedule,{threshold:[0,0.35,1]});
   observer.observe(panel);
+  const timer=setTimeout(check,550);
+  signal.addEventListener("abort",()=>{observer.disconnect();clearTimeout(timer);},{once:true});
+  schedule();
 }

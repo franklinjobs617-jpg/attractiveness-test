@@ -2013,3 +2013,14 @@ html[lang=sv] :is(button,th,td,h2,h3,.button) {overflow-wrap:anywhere;hyphens:au
 .retake-delta strong {display:block;margin-bottom:12px}
 .retake-delta .resolved {color:#146042;font-weight:650}
 .retake-delta .review {color:#82450a;font-weight:650}
+#portrait-play {margin-block:32px;padding:clamp(16px,4vw,42px);background:linear-gradient(115deg,#eeecff,#fff1df);border-radius:24px;scroll-margin-top:70px;overflow-wrap:anywhere}
+#portrait-play h2,#portrait-play h3{margin:0 0 8px}
+#portrait-play button {margin:5px 4px 5px 0;white-space:normal;min-height:44px}
+#portrait-play input {display:block;width:7em;font:inherit;padding:10px;border:1px solid #796fa3;border-radius:10px;text-transform:uppercase}
+.play-area:not(:empty){margin-top:18px;border-top:1px solid #cbc8dc;padding-top:18px}
+.play-area canvas{display:block;width:min(100%,440px);height:auto;margin-block:16px;border-radius:18px}
+.play-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px}
+#portrait-play .play-pair button{display:block;padding:7px;margin:0;min-width:0;font-size:15px}
+.play-pair span{display:block;aspect-ratio:1;overflow:hidden;border-radius:10px;margin-bottom:6px}
+.play-pair img{width:100%;height:100%;object-fit:cover}
+#portrait-play .play-pair button:disabled{opacity:1;cursor:default}

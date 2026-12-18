@@ -1,3 +1,4 @@
+import { invitationGroup, stage } from "./invite-flow.js";
 import { setupInsights } from "./insights-mode.js";
 // A fixed, anonymous campaign per task. No score, image, recipient ID or current URL.
 const words = {
@@ -19,10 +20,6 @@ function measure(event,task) {
   if (!window.fscAnalyticsAllowed) return;
   window.gtag?.("event",event,{send_to:"G-98LJG0BNMW",content_group:task,language:lang,...(panelSource && !["challenge_landing","challenge_complete"].includes(event) ? {report_source:panelSource} : {})});
 }
-let inbound, completed=false;
-export function challengeComplete() {
-  if (inbound && !completed) { completed=true; measure("challenge_complete",inbound); }
-}
 export function setupChallenge(){
   const entry=document.querySelector("#upload");
   const safety=document.createElement("div");
@@ -32,13 +29,11 @@ export function setupChallenge(){
   const check=safety.querySelector("input");
   setupInsights(check);
   const query=new URLSearchParams(location.search);
-  if(query.get("utm_campaign")!==campaign || query.get("utm_source")!=="share") return;
-  inbound=query.get("utm_content")==="angle"?"angle":"light";
+  const inbound=invitationGroup(query);
+  if(!["angle","light"].includes(inbound)) return;
   const note=document.createElement("p");
   note.textContent=w[17]+" "+w[inbound==="angle"?6:5];
   safety.prepend(note);
-  if(window.fscAnalyticsAllowed) measure("challenge_landing",inbound);
-  else window.addEventListener("fsc-measure-ready",()=>measure("challenge_landing",inbound),{once:true});
 }
 function draw(canvas,task) {
   const c=canvas.getContext("2d");
@@ -103,12 +98,12 @@ export function sharePanel(anchor, source) {
   native.onclick=async()=>{
     const selected=task;
     measure("challenge_share_start",selected);
-    try { await navigator.share({text:invitation(lang,selected)}); measure("challenge_handoff",selected); }
+    try { await navigator.share({text:invitation(lang,selected)}); measure("challenge_handoff",selected);stage("reshare"); }
     catch(e) { if(e.name==="AbortError") measure("challenge_cancel",selected); else status.textContent=w[11]; }
   };
   copy.onclick=async()=>{
     const selected=task;
-    try{ await navigator.clipboard.writeText(invitation(lang,selected)); status.textContent=w[10];measure("challenge_copy",selected); }
+    try{ await navigator.clipboard.writeText(invitation(lang,selected)); status.textContent=w[10];measure("challenge_copy",selected);stage("reshare"); }
     catch{ message.textContent=invitation(lang,selected); status.textContent=w[11]; }
   };
   save.onclick=()=>{

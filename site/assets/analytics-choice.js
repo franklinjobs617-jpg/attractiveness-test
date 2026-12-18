@@ -40,6 +40,10 @@ opener.onclick = () => { show(); buttons[0].focus(); };
 function allowMeasurement(ok) {
   window.fscAnalyticsAllowed = ok;
   if (ok) window.dispatchEvent(new Event("fsc-measure-ready"));
+  else {
+    try {sessionStorage.removeItem("fsc-invite-v1")} catch {}
+    window.dispatchEvent(new Event("fsc-measure-off"));
+  }
 }
 function apply(value) {
   current = value;

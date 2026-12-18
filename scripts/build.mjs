@@ -720,7 +720,7 @@ for (const [pkg, files] of [
 const publicPaths = releaseRoutes.map(([route]) => route).filter((route) => route !== "/404");
 if (!pslOnly) publicPaths.push(...italianPages.map(({ route }) => route));
 if (!pslOnly) {
-  publicPaths.push("/sv/");
+  publicPaths.push("/sv/","/sv/ansiktssymmetri/");
   for (const route of ["/","/it/"]) {
     const file = join(dist,route,"index.html");
     const alternate = production ? languageAlternates(route,base).replaceAll("xhtml:link","link") : "";
@@ -775,4 +775,5 @@ if (photoFeatures) {
 }
 
 if (!pslOnly) await (await import("./swedish.mjs")).swedish(dist,base);
+if (!pslOnly) await (await import("./swedish.mjs")).symmetryPage(dist,production?base:"",languageAlternates);
 if (!pslOnly) await (await import("./version-home.mjs")).versionHome(dist,publicPaths);

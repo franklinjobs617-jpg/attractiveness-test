@@ -59,8 +59,12 @@ export async function buildVision(root, dist) {
     .replace('"/vendor/vision.js"', `"/vendor/vision.js?v=${hash(vision)}"`);
   await writeFile(asset("analysis.js"), analysis);
   const revision = hash(analysis);
-  for (const name of ["tool.js", "profile.js"]) {
-    const text = await readFile(asset(name), "utf8");
+  for (const name of ["tool.js", "profile.js", "specialty.js"]) {
+    const text = await readFile(asset(name), "utf8").catch(error=>{
+      if(name==="specialty.js" && error.code==="ENOENT")return null;
+      throw error;
+    });
+    if(text===null)continue;
     await writeFile(asset(name), text.replace('"./analysis.js"', `"./analysis.js?v=${revision}"`));
   }
   const early = await readFile(join(root, "scripts/home-start.js"), "utf8");

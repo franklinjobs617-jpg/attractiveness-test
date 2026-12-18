@@ -2024,3 +2024,6 @@ html[lang=sv] :is(button,th,td,h2,h3,.button) {overflow-wrap:anywhere;hyphens:au
 .play-pair span{display:block;aspect-ratio:1;overflow:hidden;border-radius:10px;margin-bottom:6px}
 .play-pair img{width:100%;height:100%;object-fit:cover}
 #portrait-play .play-pair button:disabled{opacity:1;cursor:default}
+.spacing-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.spacing-fields input{display:block;box-sizing:border-box;width:100%;padding:12px;font:inherit;border:1px solid #727290;border-radius:10px;background:white}
+#eye-spacing output{display:block;margin:16px 0 6px;font-weight:650}

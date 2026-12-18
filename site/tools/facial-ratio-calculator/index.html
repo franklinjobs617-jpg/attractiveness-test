@@ -3,6 +3,18 @@
   <h1>Facial Ratio Calculator</h1>
   <p class="lede">Measure eye spacing, midface ratio, upper-face width-to-height and lower-face proportions. See exactly which spans each calculation uses.</p>
   {{SPECIALTY_TOOL}}
+  <section class="field-section" id="eye-spacing" aria-labelledby="spacing-title">
+    <h2 id="spacing-title">Eye spacing calculator</h2>
+    <p>On a straight-on photo, measure each eye from its inner corner to its outer corner. Then measure the gap between the two inner corners. Use the same image and zoom for all three lengths.</p>
+    <div class="spacing-fields">
+      <label>Left eye width (px)<input type="number" min="0" step="any" inputmode="decimal" value="30"></label>
+      <label>Right eye width (px)<input type="number" min="0" step="any" inputmode="decimal" value="34"></label>
+      <label>Inner gap (px)<input type="number" min="0" step="any" inputmode="decimal" value="40"></label>
+    </div>
+    <output aria-live="polite">Average eye width: 32 px. Gap ÷ average width = 1.25×.</output>
+    <button class="text-button" type="button">Restore example</button>
+    <p>At 1.25×, the gap spans one and a quarter average eye widths in this image. This ratio describes a photo. It cannot tell you the pupil distance in millimeters for glasses.</p>
+  </section>
   <section class="field-section" aria-labelledby="ratio-reading">
     <h2 id="ratio-reading">Four ratios and the spans behind them</h2>
     <table class="field-table">

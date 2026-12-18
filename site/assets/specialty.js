@@ -1,3 +1,21 @@
+import {tr,swedish} from "./locale.js";
+import {enableSpacing} from "./eye-spacing.js";
+enableSpacing(document.getElementById("eye-spacing"));
+const labels={
+  "Sample photo":"Exempelbild","Photo only":"Endast foto","Sample results":"Exempelresultat",
+  "Your results":"Dina resultat","Inspect the same crop without the measurement lines.":"Se samma utsnitt utan mätlinjer.",
+  "Mouth corners":"Mungipor","Nose base":"Näsans bas","Jaw & outline":"Käke och kontur","Brows":"Ögonbryn",
+  "Reading landmarks on this device…":"Mäter punkterna på din enhet…","Result ready.":"Resultatet är klart.",
+  "Photo cleared.":"Bilden har tagits bort.","Choose one image at a time.":"Välj en bild i taget.",
+  "This tool could not finish. Refresh or choose another photo.":"Analysen kunde inte slutföras. Ladda om sidan eller välj en annan bild."
+};
+function local(value){
+  if(!swedish)return value;
+  const match=/^Average reflected mismatch for (\d+) pair/.exec(value);
+  if(match)return "Genomsnittlig avvikelse efter spegling av "+match[1]+" punktpar, i förhållande till avståndet mellan ögonens mittpunkter.";
+  return labels[value]??tr(value);
+}
+const format=(...args)=>swedish?formatPhotoMetric(...args).replace(".",",").replace("%"," %"):formatPhotoMetric(...args);
 import { readPhoto, analyze } from "./analysis.js";
 import { PhotoIssue } from "./scoring.js";
 import { extraPhotoMetrics, formatPhotoMetric } from "./photo-metrics.js";
@@ -32,7 +50,7 @@ function track(event, detail = {}) {
 }
 
 function notice(message, error = false) {
-  status.textContent = message;
+  status.textContent = local(message);
   status.classList.toggle("error", error);
 }
 
@@ -53,7 +71,7 @@ function drawMeasurement(canvas, assessment, metric, label) {
   view.setAttribute(
     "aria-label",
     metric
-      ? label + " with " + metric.label.toLowerCase() + " overlay"
+      ? swedish ? label+" med markeringar för "+local(metric.label).toLowerCase() : label + " with " + metric.label.toLowerCase() + " overlay"
       : label,
   );
   preview.replaceChildren(view);
@@ -130,14 +148,14 @@ function downloadableView(canvas, flipped, active) {
 }
 
 function display(canvas, assessment, kind, active) {
-  const label = mode === "mirror" ? (kind === "sample" ? "Sample image" : "Your image") : (kind === "sample" ? "Sample photo" : "Your photo");
+  const label = local(mode === "mirror" ? (kind === "sample" ? "Sample image" : "Your image") : (kind === "sample" ? "Sample photo" : "Your photo"));
   const options = assessment
     ? [
         ...assessment.metrics.filter(({ id }) => mode === "symmetry" ? id === "symmetry" : id !== "symmetry"),
         ...extraPhotoMetrics(mode, assessment, canvas),
       ].map((metric) => ({
         title: metric.label,
-        value: formatPhotoMetric(mode, metric),
+        value: format(mode, metric),
         metric,
         description: metric.text,
       }))
@@ -163,9 +181,13 @@ function display(canvas, assessment, kind, active) {
       title: "Photo only",
       description: "Inspect the same crop without the measurement lines.",
     });
-  result.textContent = kind === "sample" ? "Sample results" : "Your results";
+  for(const item of options){
+    item.title=local(item.title);
+    item.description=local(item.description);
+  }
+  result.textContent = local(kind === "sample" ? "Sample results" : "Your results");
   quality.textContent = assessment
-    ? assessment.quality.label + ". " + assessment.quality.text
+    ? local(assessment.quality.label) + ". " + local(assessment.quality.text)
     : "";
   quality.hidden = !assessment;
   action.hidden = !assessment;
@@ -178,7 +200,11 @@ function display(canvas, assessment, kind, active) {
     const showShift = cropGap(largestShift) >= 0.005;
     const region = showShift ? largestShift : largestOffset;
     priorityIndex = options.indexOf(region);
-    action.textContent = assessment.quality.caution
+    if (swedish) {
+      const part=({mouth:"mungiporna",nose:"näsans bas",brows:"ögonbrynen",outline:"käklinjen"})[region.metric.id];
+      action.textContent=assessment.quality.caution ? "Ta först ett nytt foto. "+local(assessment.quality.text)+" Titta på området vid "+part+"."
+        : "Börja med området vid "+part+". "+(showShift?"Här skiljer sig utsnitten mest åt.":"Här är avvikelsen störst i det första utsnittet.");
+    } else action.textContent = assessment.quality.caution
       ? `Retake first. ${assessment.quality.text} On this photo, review ${region.title.toLowerCase()}.`
       : `Start with ${region.title.toLowerCase()}. ${showShift ? "Its reading moved most between crops." : "It has the largest first-crop offset."}`;
   } else if (assessment) {
@@ -214,8 +240,9 @@ function display(canvas, assessment, kind, active) {
     const { metric, overview } = options[index];
     crops.hidden = !metric || !!overview;
     crops.textContent = metric && !overview
-      ? `Crop 1: ${formatPhotoMetric(mode, metric)} · Crop 2: ${formatPhotoMetric(mode, metric, metric.alternateValue)}`
+      ? `Crop 1: ${format(mode, metric)} · Crop 2: ${format(mode, metric, metric.alternateValue)}`
       : "";
+    if(swedish)crops.textContent=crops.textContent.replaceAll("Crop","Utsnitt");
     caption.textContent = `${label} · ${options[index].title}`;
     if (mirrorPanels) {
       mirrorPanels.forEach((panel, i) => panel.classList.toggle("is-current", i === index));
@@ -249,7 +276,7 @@ function display(canvas, assessment, kind, active) {
     const jump = document.createElement("button");
     jump.className = "text-button";
     jump.type = "button";
-    jump.textContent = "Show " + options[priorityIndex].title.toLowerCase();
+    jump.textContent = (swedish ? "Visa " : "Show ") + options[priorityIndex].title.toLowerCase();
     jump.addEventListener("click", () => {
       buttons[priorityIndex].focus({ preventScroll: true });
       selectView(priorityIndex);

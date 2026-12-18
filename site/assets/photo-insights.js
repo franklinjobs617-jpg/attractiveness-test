@@ -1,3 +1,4 @@
+import { flags,retakePlan } from "./retake-plan.js";
 import { displayDecimal, tr } from "./locale.js";
 import { cropRisk, effectiveGoal, nextShot } from "./photo-checks.js";
 
@@ -141,6 +142,7 @@ function goalTip(goal) {
 }
 
 export function setupPhotoInsights() {
+  const plan=retakePlan();
   const use = select("report-use");
   const goal = select("report-goal");
   const visibility = select("report-visibility");
@@ -167,6 +169,8 @@ export function setupPhotoInsights() {
       : issue === "ready" ? tr("Compare another photo") : tr("Retake and compare");
     // The existing comparison always retains the latest photo, not a selected older reference.
     action.hidden = photos[0].kind === "photo" && active !== photos.length - 1;
+    const rows=photos.map(({canvas,data})=>flags(data.checks,cropRisk(canvas,data.landmarks,priority==="framing")));
+    plan.paint(rows,active,photos[0].kind==="photo",issue);
   }
 
   function paintQuality(index) {
@@ -199,6 +203,7 @@ export function setupPhotoInsights() {
   }
 
   function clear() {
+    plan.clear();
     photos = [];
     answers = [];
     select("visibility-note").textContent = "";

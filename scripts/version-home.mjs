@@ -6,7 +6,7 @@ import {join} from "node:path";
 // including modules fetched only when the profile picker opens.
 export async function versionHome(dist,paths){
   const modules=["tool.js","profile.js","locale.js","locale/sv.js","locale/it.js",
-    "share.js","demo.js","photo-insights.js","report-controls.js","report-events.js","insights-mode.js","camera.js",
+    "share.js","demo.js","photo-insights.js","retake-plan.js","report-controls.js","report-events.js","insights-mode.js","camera.js",
     "profile-lab/lab.js","profile-lab/personal.js","profile-lab/cloud.js",
     "profile-lab/how/guide.js","analytics-choice.js","studio.css"];
   const sources=new Map();

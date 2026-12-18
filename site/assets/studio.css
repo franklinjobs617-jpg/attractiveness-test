@@ -2007,3 +2007,9 @@ html[lang=sv] :is(button,th,td,h2,h3,.button) {overflow-wrap:anywhere;hyphens:au
 #report.no-score :is(.measurement-details dl > div:nth-child(n+3),.metric-panel-heading + p,.photo-note,option[value="score_meaning"]){display:none!important}
 .rest-note {background:#f1f8f4;color:#244538;padding:14px;border-radius:12px;line-height:1.55;margin-block:12px}
 .insights-toggle,.rest-note button {min-height:44px}
+.retake-delta {background:#f6f7ff;padding:clamp(12px,2vw,22px);border-radius:16px;max-width:44rem;margin:14px 0;color:#22263d}
+.retake-delta h3 {margin:0 0 6px}
+.retake-delta div {display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;border-top:1px solid #dce0eb;padding:7px 0;font-size:15px}
+.retake-delta strong {display:block;margin-bottom:12px}
+.retake-delta .resolved {color:#146042;font-weight:650}
+.retake-delta .review {color:#82450a;font-weight:650}

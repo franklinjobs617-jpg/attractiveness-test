@@ -719,6 +719,20 @@ for (const [pkg, files] of [
 }
 const publicPaths = releaseRoutes.map(([route]) => route).filter((route) => route !== "/404");
 if (!pslOnly) publicPaths.push(...italianPages.map(({ route }) => route));
+if (!pslOnly) {
+  publicPaths.push("/sv/");
+  for (const route of ["/","/it/"]) {
+    const file = join(dist,route,"index.html");
+    const alternate = production ? languageAlternates(route,base).replaceAll("xhtml:link","link") : "";
+    let html = (await readFile(file,"utf8")).replace("</head>",alternate+"</head>");
+    if (route !== "/sv/") {
+      html = html
+        .replace(/(<\/nav>\s*<\/div>\s*<\/footer>)/,'<a href="/sv/" lang="sv" hreflang="sv">Svenska</a>$1');
+      if (route === "/") html = html.replace("</h1>",'</h1><a href="/sv/" lang="sv" id="sv-entry" hidden>Öppna testet på svenska →</a><script>if(navigator.language.startsWith("sv")) document.getElementById("sv-entry").hidden=false;</script>');
+    }
+    await writeFile(file,html);
+  }
+}
 const alternateNamespace = pslOnly ? "" : ' xmlns:xhtml="http://www.w3.org/1999/xhtml"';
 const siteMap = publicPaths
   .map((route) => "<url><loc>" + base + route + "</loc>" +
@@ -745,7 +759,7 @@ await writeFile(
 );
 console.log(
   "Built " +
-    (releaseRoutes.length + (pslOnly ? 0 : italianPages.length)) +
+    (releaseRoutes.length + (pslOnly ? 0 : italianPages.length + 1)) +
     " routes for " +
     (production ? base : "private preview (noindex)"),
 );
@@ -759,3 +773,5 @@ if (photoFeatures) {
   await installLab(dist, { inviteQA, cloud });
   if (production) await bundlePhotoWorker(dist);
 }
+
+if (!pslOnly) await (await import("./swedish.mjs")).swedish(dist,base);

@@ -1976,3 +1976,31 @@ body {
     border-radius: 12px;
   }
 }
+
+.photo-respect { font: 14px/1.4 "DM Sans",sans-serif; color:var(--muted); margin: 6px 0 12px }
+.photo-respect label { display:flex; gap:8px; align-items:center; cursor:pointer; font-weight:650; min-height:36px }
+.photo-respect input { width:19px; height:19px; accent-color:#624583 }
+.photo-respect p { margin:3px 0 }
+#report.no-score :is(.score-summary,.score-math,#compare-ranges,#compare-portraits figcaption span,.compare-interpretation,#compare-next-step){ display:none!important }
+#share-panel {display:grid;grid-template-columns:minmax(0,1fr) clamp(72px,22%,128px);gap:12px;align-items:center;margin:20px 0;padding:clamp(14px,2vw,22px);border:1px solid #b9b8f5;border-top:4px solid #4941cb;background:linear-gradient(115deg,#f7f7ff,#eceaff);color:#23204c;border-radius:18px;font:16px/1.45 "DM Sans",sans-serif;text-align:left;overflow-wrap:anywhere}
+#share-panel h3{font:750 clamp(20px,2vw,25px)/1.12 "DM Sans",sans-serif;letter-spacing:-.035em;color:#292399;margin:0}
+#share-panel h3 span{display:inline-block}
+#share-panel p{font-size:14px;line-height:1.4;margin:5px 0;color:#484569}
+#share-panel canvas{width:100%;height:auto;border-radius:10px;box-shadow:0 5px 12px #30264224;transform:rotate(3deg)}
+#share-panel select{font:inherit;min-height:44px;max-width:100%;padding:0 10px;border-radius:10px;color:#272158;border:1px solid #a6a3d8;background:white;margin:6px 0}
+#share-panel blockquote{white-space:pre-line;margin:4px 0;user-select:all;font-size:16px}
+#share-panel .invite-actions,#share-panel>p{grid-column:1/-1}
+#share-panel .invite-actions{display:flex;gap:8px;flex-wrap:wrap}
+#share-panel button{min-height:44px;font-size:15px;padding:10px 14px}
+#share-panel [hidden],#share-panel [role=status]:empty{display:none}
+#share-panel .invite-care{margin:0}
+@media(max-width:540px){#share-panel button{flex:1 1 auto}#share-panel button.primary{flex-basis:100%}}
+@media(prefers-reduced-motion:no-preference){
+  #share-panel.noticed h3 span{animation:invite-tip .85s ease-in-out 2}
+  #share-panel.noticed{animation:invite-ring 1.4s ease-out}
+}
+@keyframes invite-tip{50%{transform:translate(3px,-3px)}}
+@keyframes invite-ring{30%{box-shadow:0 0 0 5px #6860fa30}}
+.sv-note {font-size:14px;padding-block:10px}
+html[lang=sv] .hero h1 {font-size:clamp(3rem,6vw,6rem);overflow-wrap:anywhere}
+html[lang=sv] :is(button,th,td,h2,h3,.button) {overflow-wrap:anywhere;hyphens:auto}

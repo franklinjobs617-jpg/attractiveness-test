@@ -1,4 +1,5 @@
-import { displayDecimal, italiano, tr } from "./locale.js";
+import { setupChallenge, challengeComplete, sharePanel, clearShare } from "./share.js";
+import { displayDecimal, italiano, swedish, tr } from "./locale.js";
 import { setupCamera } from "./camera.js";
 import { portrait } from "./portrait.js";
 import { readPhoto, inspectPhoto, prepareAnalysis, analysisReady } from "./analysis.js";
@@ -65,6 +66,7 @@ function countWhenVisible(heading, generationAtStart, kind, started, count) {
     )
       return;
     stopWatching();
+    if (kind === "photo") challengeComplete();
     for (let index = 0; index < count; index++) {
       event(kind === "sample" ? "sample_complete" : "test_complete", {
         duration_ms: Math.round(performance.now() - started),
@@ -85,7 +87,7 @@ function showMessage(element, text, error = false) {
   element.classList.toggle("error", error);
 }
 
-const measureLabel = (id, value) => describeValue(id, value).replace(".", italiano ? "," : ".");
+const measureLabel = (id, value) => describeValue(id, value).replace(".", italiano || swedish ? "," : ".");
 
 const rangeLabel = ({ low, high }) =>
   low === high ? displayDecimal(low, 1) : displayDecimal(low, 1) + "–" + displayDecimal(high, 1);
@@ -223,7 +225,7 @@ function comparison(before, after) {
       row.append(cell);
     }
     const change = document.createElement("td");
-    change.textContent = state === "changed" ? tr("Changed") : state === "close" ? tr("Close") : "—";
+    change.textContent = state === "changed" ? tr("Changed") : state === "close" ? swedish ? "Liknande" : tr("Close") : "—";
     change.classList.toggle("reading-changed", state === "changed");
     row.append(change);
     rows.append(row);
@@ -260,6 +262,7 @@ function render(preferences) {
     results.length === 2 ? "#compare-heading" : "#result-heading";
   viewScorecard.hidden = false;
   select("band").textContent = rangeLabel(data);
+  sharePanel(document.querySelector(".report-primary-actions"));
   select("score-first-crop").textContent = displayDecimal(data.scores[0], 2) + " / 10";
   select("score-second-crop").textContent = displayDecimal(data.scores[1], 2) + " / 10";
   select("result-landmarks").textContent = data.landmarks.length + tr(" landmarks");
@@ -481,11 +484,11 @@ async function start(entries, kind, route = "initial") {
         const canvas = await readPhoto(await entry.file());
         if (run !== generation) return null;
         if (!analysisReady()) {
-          showMessage(status, italiano ? "Caricamento del modello locale…" : "Loading the on-device model…");
+          showMessage(status, swedish ? "Laddar modellen på enheten…" : italiano ? "Caricamento del modello locale…" : "Loading the on-device model…");
           await prepareAnalysis();
           if (run !== generation) return null;
         }
-        showMessage(status, italiano ? "Misurazione dei tratti del viso…" : "Measuring facial features…");
+        showMessage(status, swedish ? "Mäter ansiktets detaljer…" : italiano ? "Misurazione dei tratti del viso…" : "Measuring facial features…");
         prepared.push({
           canvas,
           inspection: await inspectPhoto(canvas),
@@ -657,6 +660,7 @@ marks.addEventListener("click", () => {
   drawResult?.();
 });
 function resetResultView() {
+  clearShare();
   clearProfile();
   photoInsights.clear();
   reportControls.clear();
@@ -703,3 +707,4 @@ if (waiting) {
   if (waiting === input) useSelection();
   else if (waiting.matches("button[data-sample]")) useSample(waiting);
 }
+setupChallenge();

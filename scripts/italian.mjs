@@ -51,6 +51,9 @@ export function italianAlternate(route) {
 }
 
 export function languageAlternates(route, origin) {
+  if (["/","/it/","/sv/"].includes(route))
+    return [["en-US","/"],["it","/it/"],["sv","/sv/"],["x-default","/"]].map(([lang,path]) =>
+      `<xhtml:link rel="alternate" hreflang="${lang}" href="${origin}${path}"/>`).join("");
   const pair = italianPages.find((page) => [page.equivalent, page.route].includes(route));
   if (!pair) return "";
   return [["en-US", pair.equivalent], ["it", pair.route]].map(([lang, path]) =>

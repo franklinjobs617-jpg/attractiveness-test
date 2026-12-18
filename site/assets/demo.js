@@ -1,7 +1,7 @@
-import { italiano, tr } from "./locale.js";
+import { italiano, swedish, tr } from "./locale.js";
 import { describeValue, measureFace } from "./scoring.js";
 
-const decimal = (value) => italiano ? value.replaceAll(".", ",") : value;
+const decimal = (value) => italiano || swedish ? value.replaceAll(".", ",") : value;
 const measure = (id, v) => decimal(describeValue(id, v));
 
 function enableSlider(slider, surface, label) {

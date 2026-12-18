@@ -1,7 +1,8 @@
 import { pairs, observed } from "./pairs.js";
 import { assess } from "./rules.js";
-const it = document.documentElement.lang === "it";
-const t = (en, italian) => it ? italian : en;
+
+import {tr,swedish} from "../locale.js";
+const t=(en,it)=>swedish?tr(en):document.documentElement.lang==="it"?it:en;
 const names={
   combined:t("Smile & head angle","Sorriso e angolazione"),
   smile:t("Smile only","Solo sorriso"), pose:t("Head angle only","Solo angolazione"),
@@ -94,7 +95,7 @@ export function setupLab({dialog,use,goal,canLoad,ready,load,swap}) {
     const {decision,reason,differences}=assess(facts,use.value,goal.value);
     const head=decision==="insufficient"?t("No clear portrait to compare","Nessun ritratto da confrontare"):
       decision==="tie"?t("No clear pick for this goal","Nessuna preferenza netta per questo obiettivo"):
-      t("For this goal, try "+decision,"Per questo obiettivo, prova "+decision);
+      swedish ? "För detta mål, prova "+decision : t("For this goal, try "+decision,"Per questo obiettivo, prova "+decision);
     output.replaceChildren(el("strong",head));
     if(decision==="insufficient"){
       output.append(el("p",t("Choose two clear portraits or retake at eye level. You can keep neither.","Scegli due ritratti nitidi o scatta all’altezza degli occhi. Puoi scartarli entrambi.")));
@@ -113,7 +114,7 @@ export function setupLab({dialog,use,goal,canLoad,ready,load,swap}) {
     if(differences.length){
       for(const [i,fact] of facts.entries()){
         const desc=differences.map(k=>k==="crop"?
-          t("face span "+Math.round(100*fact.span)+"% of frame width (local)","larghezza del viso pari al "+Math.round(100*fact.span)+"% della foto (in locale)"):cues[fact[k]]);
+          swedish ? "ansiktsbredd "+Math.round(100*fact.span)+" % av bildbredden (lokalt)" : t("face span "+Math.round(100*fact.span)+"% of frame width (local)","larghezza del viso pari al "+Math.round(100*fact.span)+"% della foto (in locale)"):cues[fact[k]]);
         output.append(el("p",(i?"B":"A")+" · "+desc.join(" · ")));
       }
     } else output.append(el("p",t("No reliable difference in the visible cues. Keep either or retake.","Nessuna differenza affidabile nei dettagli visibili. Scegli una foto o scatta di nuovo.")));

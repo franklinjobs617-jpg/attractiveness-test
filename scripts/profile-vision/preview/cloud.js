@@ -1,5 +1,6 @@
 import { effectiveGoal } from "../photo-checks.js";
-const t=(en,it)=>document.documentElement.lang==="it"?it:en;
+import {tr,swedish} from "../locale.js";
+const t=(en,it)=>swedish?tr(en):document.documentElement.lang==="it"?it:en;
 const path="/api/photo-review";
 const consent={"X-Review-Consent":"portrait-v2"};
 let loader;
@@ -57,7 +58,13 @@ function reason(chosen,axis,pick,a,b){
   const shared=axis!==lead && labels[a[lead]] && a[lead]===b[lead];
   const first=shared ? t("Both photos show ","Entrambe le foto mostrano ")+labels[a[lead]]+". " : "";
   const other=pick==="A"?"B":"A";
-  const why={
+  const why=swedish ? {
+    direction:`I ${pick} är ansiktet mer vänt mot kameran än i ${other}. Det kan hjälpa i miniatyr.`,
+    expression:`Leendet syns tydligare i ${pick} än i ${other}.`,
+    framing:`Både ögon och haka syns i ${pick}. Bild ${other} är tätare beskuren.`,
+    light:`Ansiktet är jämnare belyst i ${pick} än i ${other}.`,
+    backdrop:`Den lugnare bakgrunden i ${pick} låter ansiktet synas bättre.`,
+  } : {
     direction:t(pick+" faces the camera more directly than "+other+", which can help at small sizes.",
       "In "+pick+" il viso è più frontale che in "+other+" e si distingue meglio in miniatura."),
     expression:t("The smile is easier to see in "+pick+" than in "+other+".",

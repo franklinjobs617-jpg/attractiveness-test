@@ -1,3 +1,4 @@
+import { restricted } from "../analytics-regions.mjs";
 import { ensure, reserve, consume, settle } from "./quota.mjs";
 import { parsePair, maxLength } from "./pair.mjs";
 import { observe } from "./review-worker.mjs";
@@ -77,6 +78,11 @@ async function empty(request){
 }
 export async function handle(request,env,{send=fetch,gate=null}={}){
   const url=new URL(request.url);
+  if(url.pathname==="/api/analytics-choice"){
+    if(request.method!=="GET")return json(405);
+    const country=request.cf?.country;
+    return json(200,{ask:!country || ["XX","T1"].includes(country) || restricted.includes(country)});
+  }
   if(url.pathname!==endpoint)return env.ASSETS.fetch(request);
   if(url.origin!==origin||url.search||env.FSC_VISION_DISABLED==="1")return json(404);
   const get=request.method==="GET",h=request.headers;

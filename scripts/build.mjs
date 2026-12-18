@@ -1,3 +1,4 @@
+import { restricted } from "./analytics-regions.mjs";
 import { buildVision } from "./vision.mjs";
 import { application, articleData, dataset, jsonLd } from "./structured-data.mjs";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -39,9 +40,15 @@ gtag('consent', 'default', {
 });
 gtag('consent', 'default', {
   analytics_storage: 'denied',
-  region: ['AT','BE','BG','CH','CY','CZ','DE','DK','EE','ES','FI','FR','GB','GR',
-    'HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK']
+  region: ${JSON.stringify(restricted)}
 });
+try {
+  const saved = JSON.parse(localStorage.getItem('fsc-analytics-v1'));
+  if (saved && saved.until > Date.now() && ['granted','denied'].includes(saved.value)) {
+    gtag('consent','update',{analytics_storage:saved.value});
+    window.fscAnalyticsChoice = saved.value;
+  }
+} catch {}
 gtag('js', new Date());
 dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
 </script>
@@ -573,6 +580,7 @@ for (const [route, file, title, description] of releaseRoutes) {
       tagManager,
     );
   else head.push('<meta name="robots" content="noindex, nofollow">');
+  if (!pslOnly && route !== "/404") head.push('<script type="module" src="/assets/analytics-choice.js"></script>');
   if (indexable && home)
     head.push(`<meta name="google-adsense-account" content="${adSensePublisher}">`);
   if (indexable && adSenseScriptEnabled && hasAdSenseContent)

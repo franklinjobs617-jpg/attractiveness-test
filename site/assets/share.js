@@ -62,16 +62,25 @@ function draw(canvas,task) {
   w[angle?6:5].split(". ").forEach((s,i)=>c.fillText(s+(i===2?"":"."),80,983+i*56,920));
   c.fillStyle="#ffdab2";c.font="bold 44px sans-serif";c.fillText(w[13]+"  →  facescorecard.com"+path(lang),80,1240,925);
 }
-export function sharePanel(anchor) {
+let observer;
+export function clearShare(){
+  observer?.disconnect();
   document.getElementById("share-panel")?.remove();
-  const panel=document.createElement("details");
+}
+export function sharePanel(anchor) {
+  clearShare();
+  const panel=document.createElement("section");
   panel.id="share-panel";
-  panel.innerHTML=`<summary>${w[0]}</summary><p>${w[12]}</p>
+  panel.setAttribute("aria-labelledby","invite-title");
+  panel.innerHTML=`<div class="invite-copy">
+    <h3 id="invite-title"><span aria-hidden="true">↗</span> ${w[0]}</h3>
+    <p>${w[12]}</p>
     <select aria-label="${w[0]}"><option value="light">${w[1]}</option><option value="angle">${w[2]}</option></select>
-    <canvas width="1080" height="1350" role="img"></canvas><blockquote></blockquote>
-    <button type="button" class="button primary">${w[7]}</button>
+    <blockquote></blockquote></div>
+    <canvas width="1080" height="1350" role="img"></canvas>
+    <div class="invite-actions"><button type="button" class="button primary">${w[7]}</button>
     <button type="button" class="button secondary">${w[8]}</button>
-    <button type="button" class="button secondary">${w[9]}</button>
+    <button type="button" class="button secondary">${w[9]}</button></div>
     <p role="status"></p>`;
   let task="light";
   const select=panel.querySelector("select"),canvas=panel.querySelector("canvas");
@@ -80,13 +89,14 @@ export function sharePanel(anchor) {
   function update(){
     task=select.value;
     status.textContent="";
-    message.textContent=invitation(lang,task);
+    message.textContent=w[task==="angle"?6:5];
     canvas.setAttribute("aria-label",w[task==="angle"?6:5]);
     draw(canvas,task);
   }
   select.onchange=update;
-  panel.ontoggle=()=>{ if(panel.open){ update(); measure("challenge_open",task); } };
+  update();
   native.hidden=!navigator.share;
+  if(native.hidden) copy.className="button primary";
   native.onclick=async()=>{
     const selected=task;
     measure("challenge_share_start",selected);
@@ -96,7 +106,7 @@ export function sharePanel(anchor) {
   copy.onclick=async()=>{
     const selected=task;
     try{ await navigator.clipboard.writeText(invitation(lang,selected)); status.textContent=w[10];measure("challenge_copy",selected); }
-    catch{ status.textContent=w[11]; }
+    catch{ message.textContent=invitation(lang,selected); status.textContent=w[11]; }
   };
   save.onclick=()=>{
     const a=document.createElement("a");
@@ -105,8 +115,15 @@ export function sharePanel(anchor) {
     a.click();measure("challenge_save",task);
   };
   const note=document.createElement("p");
+  note.className="invite-care";
   note.textContent=w[16];
-  panel.prepend(note);
-  panel.prepend(panel.querySelector("summary"));
+  panel.append(note);
   anchor.after(panel);
+  observer=new IntersectionObserver(([entry],self)=>{
+    if(!entry.isIntersecting || !panel.isConnected) return;
+    panel.classList.add("noticed");
+    if(document.visibilityState==="visible") measure("challenge_view",task);
+    self.disconnect();
+  },{threshold:0.35});
+  observer.observe(panel);
 }

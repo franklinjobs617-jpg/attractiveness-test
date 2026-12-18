@@ -1,4 +1,4 @@
-import { setupChallenge, challengeComplete, sharePanel } from "./share.js";
+import { setupChallenge, challengeComplete, sharePanel, clearShare } from "./share.js";
 import { displayDecimal, italiano, swedish, tr } from "./locale.js";
 import { setupCamera } from "./camera.js";
 import { portrait } from "./portrait.js";
@@ -660,7 +660,7 @@ marks.addEventListener("click", () => {
   drawResult?.();
 });
 function resetResultView() {
-  document.getElementById("share-panel")?.remove();
+  clearShare();
   clearProfile();
   photoInsights.clear();
   reportControls.clear();

@@ -45,7 +45,7 @@ export function setupReportControls() {
     const groups = [
       {
         name: "report_summary_view",
-        targets: compared
+        targets: select("report").classList.contains("no-score") ? [select(compared ? "compare-heading" : "result-heading")] : compared
           ? [select("compare-heading"), select("compare-ranges")]
           : [select("result-heading"), select("band")],
       },

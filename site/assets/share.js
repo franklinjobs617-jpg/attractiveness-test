@@ -1,3 +1,4 @@
+import { setupInsights } from "./insights-mode.js";
 // A fixed, anonymous campaign per task. No score, image, recipient ID or current URL.
 const words = {
   en: ["Share a photo challenge","Two lights","Two angles","Same face. Different light.","Same face. New angle.","Take two portraits. Change only the light. What do you notice?","Take two portraits. Change only the camera angle. What do you notice?","Share invitation","Copy invitation","Save card","Copied","Select the invitation to copy it.","No photo, name or score is shared.","Try the challenge","Hide scores in my report","Use only your own photos or ones you have permission to use. Never rate or tease someone else.","Your photo, your choice. Take a break if the numbers feel unhelpful.","Your friend invited you to try this with your own photos."],
@@ -29,7 +30,7 @@ export function setupChallenge(){
   safety.innerHTML=`<label><input type="checkbox"> ${w[14]}</label><p>${w[15]}</p>`;
   entry.prepend(safety);
   const check=safety.querySelector("input");
-  check.onchange=()=>document.getElementById("report").classList.toggle("no-score",check.checked);
+  setupInsights(check);
   const query=new URLSearchParams(location.search);
   if(query.get("utm_campaign")!==campaign || query.get("utm_source")!=="share") return;
   inbound=query.get("utm_content")==="angle"?"angle":"light";

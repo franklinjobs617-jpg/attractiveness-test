@@ -1,5 +1,5 @@
 import { tr } from "./locale.js";
-import { reportEvent } from "./report-events.js";
+import { reportEvent, feedbackText } from "./report-events.js";
 
 const select = (id) => document.getElementById(id);
 
@@ -100,13 +100,13 @@ export function setupReportControls() {
     const answer = form.elements.answer.value;
     if (!["yes", "partly", "no"].includes(answer)) return;
     const value = form.elements.reason.value;
-    const detail = ["score_meaning", "next_step", "comparison", "haircut", "other"].includes(value)
+    const detail = ["score_meaning", "next_step", "comparison", "haircut", "accuracy", "privacy", "other"].includes(value)
       ? { reason: value }
       : {};
-    reportEvent("report_feedback", result, { area: "report", answer, ...detail });
+    const queued = reportEvent("report_feedback", result, { area: "report", answer, ...detail });
     answered = true;
     form.hidden = true;
-    message.textContent = tr("Thanks for your feedback.");
+    message.textContent = feedbackText(queued);
   });
   return { open, clear, action, details };
 }

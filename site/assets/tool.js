@@ -1,3 +1,4 @@
+import { reportEvent } from "./report-events.js";
 import { setupChallenge, challengeComplete, sharePanel, clearShare } from "./share.js";
 import { displayDecimal, italiano, swedish, tr } from "./locale.js";
 import { setupCamera } from "./camera.js";
@@ -41,6 +42,7 @@ function prepareOnIntent() {
 }
 
 function event(name, extra = {}) {
+  if (["test_retry","photo_check_retake_offered","photo_check_score_requested","test_clear","sample_clear"].includes(name)) return reportEvent(name);
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({
     event: name,
@@ -262,7 +264,7 @@ function render(preferences) {
     results.length === 2 ? "#compare-heading" : "#result-heading";
   viewScorecard.hidden = false;
   select("band").textContent = rangeLabel(data);
-  sharePanel(document.querySelector(".report-primary-actions"));
+  sharePanel(document.querySelector(".report-primary-actions"), isSample ? "sample" : "photo");
   select("score-first-crop").textContent = displayDecimal(data.scores[0], 2) + " / 10";
   select("score-second-crop").textContent = displayDecimal(data.scores[1], 2) + " / 10";
   select("result-landmarks").textContent = data.landmarks.length + tr(" landmarks");

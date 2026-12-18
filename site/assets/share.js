@@ -13,9 +13,10 @@ export function invitation(locale,task) {
   return words[locale][angle?6:5]+"\nhttps://facescorecard.com"+path(locale)+
     "?utm_source=share&utm_medium=referral&utm_campaign="+campaign+"&utm_content="+(angle?"angle":"light");
 }
+let panelSource;
 function measure(event,task) {
   if (!window.fscAnalyticsAllowed) return;
-  window.gtag?.("event",event,{send_to:"G-98LJG0BNMW",content_group:task,language:lang});
+  window.gtag?.("event",event,{send_to:"G-98LJG0BNMW",content_group:task,language:lang,...(panelSource && !["challenge_landing","challenge_complete"].includes(event) ? {report_source:panelSource} : {})});
 }
 let inbound, completed=false;
 export function challengeComplete() {
@@ -67,7 +68,8 @@ export function clearShare(){
   stopWatching?.();
   document.getElementById("share-panel")?.remove();
 }
-export function sharePanel(anchor) {
+export function sharePanel(anchor, source) {
+  panelSource = source;
   clearShare();
   const panel=document.createElement("section");
   panel.id="share-panel";

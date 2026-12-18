@@ -2,7 +2,7 @@ import { effectiveGoal } from "./photo-checks.js";
 import { tr } from "./locale.js";
 import { readPhoto } from "./analysis.js";
 import { PhotoIssue } from "./scoring.js";
-import { reportEvent } from "./report-events.js";
+import { reportEvent, feedbackText } from "./report-events.js";
 
 const select = (id) => document.getElementById(id);
 
@@ -264,9 +264,9 @@ export function setupProfileCompare(getPhotos, loadSample, report) {
     button.addEventListener("click", () => {
       if (helpRecorded) return;
       helpRecorded = true;
-      reportEvent("report_feedback", context(), { area: "profile", answer: button.dataset.profileHelp });
+      const queued = reportEvent("report_feedback", context(), { area: "profile", answer: button.dataset.profileHelp });
       help.open = false;
-      confirmed.textContent = tr("Thanks for your feedback.");
+      confirmed.textContent = feedbackText(queued);
     });
   const tiny = document.createElement("button");
   tiny.type = "button";

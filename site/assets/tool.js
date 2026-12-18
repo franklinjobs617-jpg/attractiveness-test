@@ -1,3 +1,4 @@
+import {setupPlay} from "./portrait-play.js";
 import { updateInsights } from "./insights-mode.js";
 import { reportEvent } from "./report-events.js";
 import { setupChallenge, challengeComplete, sharePanel, clearShare } from "./share.js";
@@ -376,6 +377,7 @@ async function croppedSample() {
 const samplePairs = {
   pair: ["studio", "sidelight"],
   "hero-pair": ["atlas", "atlas-shadow"],
+  "play-pair": ["atlas-shadow","atlas"],
 };
 const sampleLabels = {
   atlas: tr("Arun in even light"),
@@ -712,3 +714,4 @@ if (waiting) {
   else if (waiting.matches("button[data-sample]")) useSample(waiting);
 }
 setupChallenge();
+setupPlay(useSample);

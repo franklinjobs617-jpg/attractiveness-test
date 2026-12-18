@@ -162,6 +162,7 @@ export const messages = {
   "There is too little detail around the eyes. Tap to focus, hold the camera steady and try again.": "La zona degli occhi è poco nitida. Tocca per mettere a fuoco, tieni ferma la fotocamera e riprova.",
   "Face the camera straight on. Keep both eyes visible and hold the phone upright.": "Guarda dritto nell’obiettivo. Lascia visibili entrambi gli occhi e tieni il telefono dritto.",
   "We couldn’t measure the eyes, lips and chin consistently. Try a clearer, straight-on portrait.": "Non è stato possibile misurare con coerenza occhi, labbra e mento. Prova un ritratto frontale più nitido.",
+  "This image is too large to process safely. Export a smaller JPG and try again.": "La foto è troppo grande per questo dispositivo. Esporta una copia JPG più piccola e riprova.",
   "This file is over 10 MB. Export a smaller copy and choose it again.": "Il file supera 10 MB. Esporta una copia più piccola e selezionala di nuovo.",
   "Choose a JPG, PNG or WebP image, or a HEIC photo in a compatible browser.": "Scegli un’immagine JPG, PNG o WebP, oppure una foto HEIC in un browser compatibile.",
   "This browser couldn’t open the HEIC photo. Choose a JPEG copy or use the camera.": "Il browser non è riuscito ad aprire la foto HEIC. Scegli una copia JPEG o usa la fotocamera.",

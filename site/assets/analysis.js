@@ -12,14 +12,14 @@ import {
 export const LIMIT = 10 * 1024 * 1024;
 const MODEL_PATH = "/vendor/models";
 const heicBrands = new Set(["heic", "heix", "heim", "heis", "hevc", "hevx", "hevm", "hevs"]);
-let runtimePromise, enginePromise;
+let runtimePromise, enginePromise, attempts=0;
 function runtime() {
   if (!runtimePromise)
     runtimePromise = (async () => {
       const url = "/vendor/vision.js";
       // Browsers can memoize a failed module fetch. Give a transient error
       // one fresh URL, without reloading the page or losing the selection.
-      const api = await import(url).catch(() => import(url + (url.includes("?") ? "&" : "?") + "retry=1"));
+      const api = await import(url).catch(() => import(url + (url.includes("?") ? "&" : "?") + "retry=" + (++attempts)));
       let accelerated = false;
       if (typeof WebAssembly !== "undefined") {
         try {
@@ -49,7 +49,7 @@ const networks = [
 async function compressedWeights(name) {
   if (typeof DecompressionStream === "undefined" || !globalThis.crypto?.subtle) return null;
   try {
-    const reply = await fetch(MODEL_PATH + "/" + name + ".bin.gz", { priority: "low" });
+    const reply = await fetch(MODEL_PATH + "/" + name + ".bin.gz", { priority: "low", signal: globalThis.AbortSignal?.timeout?.(12000) });
     if (!reply.ok) return null;
     const stream = reply.body.pipeThrough(new DecompressionStream("gzip"));
     const bytes = await new Response(stream).arrayBuffer();
@@ -92,6 +92,41 @@ export function prepareAnalysis() {
   return enginePromise;
 }
 
+// Bound the common compressed formats before the browser allocates a full bitmap.
+export function imageSize(bytes) {
+  if (bytes.length < 24) return;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+  if (bytes[0] === 137) return [view.getUint32(16), view.getUint32(20)];
+  if (bytes[0] === 82 && bytes.length >= 30) {
+    if (bytes[15] === 88) return [24,27].map(i=>1+view.getUint16(i,true)+bytes[i+2]*65536);
+    if (bytes[15] === 76) {
+      const bits = view.getUint32(21,true);
+      return [1+(bits&16383),1+((bits>>>14)&16383)];
+    }
+    if (bytes[15] === 32) return [26,28].map(i=>view.getUint16(i,true)&16383);
+  }
+  if (bytes[0] !== 255) return;
+  for (let i=2; i+8<bytes.length && bytes[i]===255;) {
+    const marker = bytes[i+1];
+    if (marker===255) { i++; continue; }
+    if (marker===218 || marker===217) break;
+    if (marker>=192 && marker<=207 && ![196,200,204].includes(marker))
+      return [view.getUint16(i+7),view.getUint16(i+5)];
+    const length = view.getUint16(i+2);
+    if (length<2) break;
+    i+=length+2;
+  }
+}
+
+export function limitDimensions(size, preserve) {
+  if (!size) return;
+  const [w,h] = size;
+  if (preserve && w*h>16_000_000)
+    throw new PhotoIssue("image_dimensions", "This image is over 16 megapixels. Choose a smaller copy.");
+  if (w*h>32_000_000 || Math.max(w,h)>16384)
+    throw new PhotoIssue("image_dimensions","This image is too large to process safely. Export a smaller JPG and try again.");
+}
+
 export async function readPhoto(file, { preserveImage = false } = {}) {
   if (file.size > LIMIT)
     throw new PhotoIssue(
@@ -116,12 +151,16 @@ export async function readPhoto(file, { preserveImage = false } = {}) {
       "Choose a JPG, PNG or WebP image, or a HEIC photo in a compatible browser.",
     );
   }
+  if (!heic) {
+    const prefix = bytes[0] === 255 ? new Uint8Array(await file.slice(0,262144).arrayBuffer()) : bytes;
+    limitDimensions(imageSize(prefix),preserveImage);
+  }
   const image = heic && !/^image\/hei[cf]$/i.test(file.type)
     ? new Blob([file], { type: "image/heic" })
     : file;
   const url = URL.createObjectURL(image);
+  const img = new Image();
   try {
-    const img = new Image();
     img.src = url;
     try {
       await img.decode();
@@ -141,8 +180,7 @@ export async function readPhoto(file, { preserveImage = false } = {}) {
         "small_image",
         "This image is too small. Choose an original photo at least 160 pixels on each side.",
       );
-    if (preserveImage && img.naturalWidth * img.naturalHeight > 16_000_000)
-      throw new PhotoIssue("image_dimensions", "This image is over 16 megapixels. Choose a smaller copy.");
+    limitDimensions([img.naturalWidth,img.naturalHeight],preserveImage);
     const ratio = preserveImage ? 1 : Math.min(
       1,
       960 / Math.max(img.naturalWidth, img.naturalHeight),
@@ -158,6 +196,7 @@ export async function readPhoto(file, { preserveImage = false } = {}) {
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     return canvas;
   } finally {
+    img.removeAttribute("src");
     URL.revokeObjectURL(url);
   }
 }

@@ -37,9 +37,14 @@ function show() {
   box.hidden = false;
 }
 opener.onclick = () => { show(); buttons[0].focus(); };
+function allowMeasurement(ok) {
+  window.fscAnalyticsAllowed = ok;
+  if (ok) window.dispatchEvent(new Event("fsc-measure-ready"));
+}
 function apply(value) {
   current = value;
   window.gtag?.("consent","update",{analytics_storage:value});
+  allowMeasurement(value === "granted");
   if (value === "denied") {
     try {
       for (const pair of document.cookie.split(";")) {
@@ -69,10 +74,11 @@ window.addEventListener("storage",event=>{
   if (!next) show();
 });
 if (current) {
+  if (current === window.fscAnalyticsChoice && current === "granted") allowMeasurement(true);
   if (current !== window.fscAnalyticsChoice || current === "denied") apply(current);
 } else if (!window.gtag) show();
 else {
   fetch("/api/analytics-choice",{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.timeout?.(3500)})
-    .then(response=>response.json()).then(data=>{ if (!current && data.ask !== false) show(); })
+    .then(response=>response.json()).then(data=>{ if (!current) { if (data.ask !== false) show(); else allowMeasurement(true); } })
     .catch(()=>{ if (!current) show(); });
 }

@@ -1,6 +1,7 @@
 import { analyze } from "../analysis.js";
 
-const t=(en,it)=>document.documentElement.lang==="it"?it:en;
+import {tr,swedish} from "../locale.js";
+const t=(en,it)=>swedish?tr(en):document.documentElement.lang==="it"?it:en;
 const make=(tag,text="",cls="")=>{
   const node=document.createElement(tag);
   node.textContent=text;

@@ -721,13 +721,7 @@ const publicPaths = releaseRoutes.map(([route]) => route).filter((route) => rout
 if (!pslOnly) publicPaths.push(...italianPages.map(({ route }) => route));
 if (!pslOnly) {
   publicPaths.push("/sv/");
-  const sv = await read("site/sv/index.html");
-  await mkdir(join(dist,"sv"),{recursive:true});
-  const index = production
-    ? `<link rel="canonical" href="${base}/sv/"><meta property="og:url" content="${base}/sv/">${tagManager}`
-    : '<meta name="robots" content="noindex, nofollow">';
-  await writeFile(join(dist,"sv/index.html"),sv.replace("{{INDEX}}",index));
-  for (const route of ["/","/it/","/sv/"]) {
+  for (const route of ["/","/it/"]) {
     const file = join(dist,route,"index.html");
     const alternate = production ? languageAlternates(route,base).replaceAll("xhtml:link","link") : "";
     let html = (await readFile(file,"utf8")).replace("</head>",alternate+"</head>");
@@ -779,3 +773,5 @@ if (photoFeatures) {
   await installLab(dist, { inviteQA, cloud });
   if (production) await bundlePhotoWorker(dist);
 }
+
+if (!pslOnly) await (await import("./swedish.mjs")).swedish(dist,base);

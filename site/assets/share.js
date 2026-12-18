@@ -1,48 +1,112 @@
-// Only these fixed invitation strings and an optional rounded range may leave the page.
-const copy = {
-  en: ["Share without a photo", "Same person, different light. Try two portraits on Face Scorecard and see what changes.", "Include this photo’s geometry score", "Share", "Copy invitation", "Copied", "Select the text above to copy it.", "No photo, name or private report link."],
-  it: ["Condividi senza foto", "Stessa persona, luce diversa. Prova due ritratti su Face Scorecard e scopri cosa cambia.", "Includi il punteggio geometrico della foto", "Condividi", "Copia invito", "Copiato", "Seleziona il testo sopra per copiarlo.", "Nessuna foto, nome o link al risultato privato."],
-  sv: ["Dela utan bild", "Samma person, annat ljus. Testa två porträtt på Face Scorecard och se vad som ändras.", "Ta med bildens geometripoäng", "Dela", "Kopiera inbjudan", "Kopierat", "Markera texten ovan för att kopiera den.", "Varken foto, namn eller länk till din privata rapport följer med."],
+// A fixed, anonymous campaign per task. No score, image, recipient ID or current URL.
+const words = {
+  en: ["Share a photo challenge","Two lights","Two angles","Same face. Different light.","Same face. New angle.","Take two portraits. Change only the light. What do you notice?","Take two portraits. Change only the camera angle. What do you notice?","Share invitation","Copy invitation","Save card","Copied","Select the invitation to copy it.","No photo, name or score is shared.","Try the challenge","Hide scores in my report","Use only your own photos or ones you have permission to use. Never rate or tease someone else.","Your photo, your choice. Take a break if the numbers feel unhelpful.","Your friend invited you to try this with your own photos."],
+  sv: ["Dela en fotoutmaning","Byt ljus","Byt vinkel","Samma ansikte. Annat ljus.","Samma ansikte. Ny vinkel.","Ta två porträtt. Ändra bara ljuset. Vad märker du?","Ta två porträtt. Ändra bara kameravinkeln. Vad märker du?","Dela inbjudan","Kopiera inbjudan","Spara kort","Kopierat","Markera inbjudan för att kopiera den.","Varken bild, namn eller poäng följer med.","Prova själv","Dölj poängen i min rapport","Använd bara egna bilder eller bilder du har tillstånd att använda. Betygsätt inte andra och använd aldrig testet för att reta någon.","Det är din bild och ditt val. Ta en paus om siffrorna inte hjälper dig.","Du är inbjuden att prova med egna foton."],
+  it: ["Condividi una sfida fotografica","Cambia luce","Cambia angolo","Stesso viso. Luce diversa.","Stesso viso. Nuova angolazione.","Scatta due ritratti. Cambia solo la luce. Cosa noti?","Scatta due ritratti. Cambia solo l’angolazione. Cosa noti?","Condividi invito","Copia invito","Salva scheda","Copiato","Seleziona il testo per copiarlo.","Nessuna foto, nome o punteggio condiviso.","Prova la sfida","Nascondi i voti nel mio report","Usa solo foto tue o autorizzate. Non usare il test per giudicare o deridere altre persone.","La scelta è tua. Se i numeri non aiutano, prenditi una pausa.","Hai ricevuto un invito a provare con le tue foto."],
 };
-export function invitation(lang, low, high, include) {
-  const path = lang === "sv" ? "/sv/" : lang === "it" ? "/it/" : "/";
-  const url = "https://facescorecard.com"+path+"?utm_source=share&utm_medium=referral&utm_campaign=portrait_challenge";
-  const format = n=>n.toFixed(1).replace(".",lang==="en"?".":",");
-  const valid = [low,high].every(n=>Number.isFinite(n) && n>=1 && n<=10) && low<=high;
-  const range = include && valid ? " "+format(low)+(high===low?"":"–"+format(high))+" / 10" : "";
-  return copy[lang][1]+range+"\n"+url;
+const lang = globalThis.document?.documentElement.lang.slice(0,2) || "en";
+const w=words[lang];
+const campaign = "portrait_challenge";
+const path = locale=>locale==="sv"?"/sv/":locale==="it"?"/it/":"/";
+export function invitation(locale,task) {
+  const angle = task==="angle";
+  return words[locale][angle?6:5]+"\nhttps://facescorecard.com"+path(locale)+
+    "?utm_source=share&utm_medium=referral&utm_campaign="+campaign+"&utm_content="+(angle?"angle":"light");
 }
-export function sharePanel(anchor, {low,high}, sample) {
-  document.getElementById("share-panel")?.remove();
-  const lang = document.documentElement.lang.slice(0,2);
-  const [title,,option,share,copyText,done,manual,notice] = copy[lang];
-  const panel = document.createElement("details");
-  panel.id = "share-panel";
-  panel.style.cssText = "margin:16px 0;padding:14px;background:#f4eef8;color:#302642;border-radius:14px;overflow-wrap:anywhere;font:16px/1.5 system-ui";
-  panel.innerHTML = `<summary style="cursor:pointer;font-weight:650">${title}</summary>
-    <p>${notice}</p><label ${sample?"hidden":""}><input type="checkbox"> ${option}</label>
-    <blockquote style="white-space:pre-line;margin:12px 0;user-select:all"></blockquote>
-    <button type="button" class="button primary">${share}</button>
-    <button type="button" class="button secondary">${copyText}</button> <span role="status"></span>`;
-  const check = panel.querySelector("input");
-  const message = panel.querySelector("blockquote");
-  const status = panel.querySelector("span");
-  const [native,clipboard] = panel.querySelectorAll("button");
-  function update(){
-    status.textContent = "";
-    message.textContent = invitation(lang,low,high,!sample && check.checked);
+function measure(event,task) {
+  if (!window.fscAnalyticsAllowed) return;
+  window.gtag?.("event",event,{send_to:"G-98LJG0BNMW",content_group:task,language:lang});
+}
+let inbound, completed=false;
+export function challengeComplete() {
+  if (inbound && !completed) { completed=true; measure("challenge_complete",inbound); }
+}
+export function setupChallenge(){
+  const entry=document.querySelector("#upload");
+  const safety=document.createElement("div");
+  safety.className="photo-respect";
+  safety.innerHTML=`<label><input type="checkbox"> ${w[14]}</label><p>${w[15]}</p>`;
+  entry.prepend(safety);
+  const check=safety.querySelector("input");
+  check.onchange=()=>document.getElementById("report").classList.toggle("no-score",check.checked);
+  const query=new URLSearchParams(location.search);
+  if(query.get("utm_campaign")!==campaign || query.get("utm_source")!=="share") return;
+  inbound=query.get("utm_content")==="angle"?"angle":"light";
+  const note=document.createElement("p");
+  note.textContent=w[17]+" "+w[inbound==="angle"?6:5];
+  safety.prepend(note);
+  if(window.fscAnalyticsAllowed) measure("challenge_landing",inbound);
+  else window.addEventListener("fsc-measure-ready",()=>measure("challenge_landing",inbound),{once:true});
+}
+function draw(canvas,task) {
+  const c=canvas.getContext("2d");
+  const angle=task==="angle";
+  const grad=c.createLinearGradient(0,0,900,1100);
+  grad.addColorStop(0,"#261937");grad.addColorStop(1,"#563968");
+  c.fillStyle=grad;c.fillRect(0,0,1080,1350);
+  c.fillStyle="#ffe9cf";c.font="bold 44px sans-serif";c.fillText("Face Scorecard",80,115);
+  c.font="84px Georgia";
+  w[angle?4:3].split(". ").forEach((line,i)=>c.fillText(line+(i?"":"."),80,275+i*102,930));
+  for(let i=0;i<2;i++){
+    c.save();c.translate(297+i*486,680);
+    c.fillStyle=i?"#e3d1fb":"#ffdab2";c.beginPath();c.roundRect(-216,-206,432,412,60);c.fill();
+    c.fillStyle="#422d53";c.beginPath();c.arc(0,203,140,Math.PI,2*Math.PI);c.fill();
+    c.beginPath();c.ellipse(0,-22,106,131,0,0,Math.PI*2);c.fill();
+    if(i&&!angle){c.fillStyle="#8a678d";c.beginPath();c.ellipse(0,-22,106,131,0,-Math.PI/2,Math.PI/2);c.fill();}
+    c.fillStyle="#fff1dc";
+    for(const x of [-42,42]){c.beginPath();c.arc(x+(i&&angle?35:0),-40,9,0,2*Math.PI);c.fill();}
+    c.strokeStyle=c.fillStyle;c.lineWidth=6;c.beginPath();c.arc(i&&angle?35:0,2,40,.25*Math.PI,.75*Math.PI);c.stroke();
+    c.restore();
   }
-  update();
-  check.onchange = update;
-  panel.ontoggle = ()=>{ if (!panel.open) { check.checked = false; update(); } };
-  native.hidden = !navigator.share;
-  native.onclick = async ()=>{
-    try { await navigator.share({text:message.textContent}); }
-    catch(e) { if (e.name !== "AbortError") status.textContent = manual; }
+  c.fillStyle="#fff";c.font="40px sans-serif";
+  w[angle?6:5].split(". ").forEach((s,i)=>c.fillText(s+(i===2?"":"."),80,983+i*56,920));
+  c.fillStyle="#ffdab2";c.font="bold 44px sans-serif";c.fillText(w[13]+"  →  facescorecard.com"+path(lang),80,1240,925);
+}
+export function sharePanel(anchor) {
+  document.getElementById("share-panel")?.remove();
+  const panel=document.createElement("details");
+  panel.id="share-panel";
+  panel.innerHTML=`<summary>${w[0]}</summary><p>${w[12]}</p>
+    <select aria-label="${w[0]}"><option value="light">${w[1]}</option><option value="angle">${w[2]}</option></select>
+    <canvas width="1080" height="1350" role="img"></canvas><blockquote></blockquote>
+    <button type="button" class="button primary">${w[7]}</button>
+    <button type="button" class="button secondary">${w[8]}</button>
+    <button type="button" class="button secondary">${w[9]}</button>
+    <p role="status"></p>`;
+  let task="light";
+  const select=panel.querySelector("select"),canvas=panel.querySelector("canvas");
+  const message=panel.querySelector("blockquote"),status=panel.querySelector("[role=status]");
+  const [native,copy,save]=panel.querySelectorAll("button");
+  function update(){
+    task=select.value;
+    status.textContent="";
+    message.textContent=invitation(lang,task);
+    canvas.setAttribute("aria-label",w[task==="angle"?6:5]);
+    draw(canvas,task);
+  }
+  select.onchange=update;
+  panel.ontoggle=()=>{ if(panel.open){ update(); measure("challenge_open",task); } };
+  native.hidden=!navigator.share;
+  native.onclick=async()=>{
+    const selected=task;
+    measure("challenge_share_start",selected);
+    try { await navigator.share({text:invitation(lang,selected)}); measure("challenge_handoff",selected); }
+    catch(e) { if(e.name==="AbortError") measure("challenge_cancel",selected); else status.textContent=w[11]; }
   };
-  clipboard.onclick = async ()=>{
-    try { await navigator.clipboard.writeText(message.textContent); status.textContent = done; }
-    catch { status.textContent = manual; }
+  copy.onclick=async()=>{
+    const selected=task;
+    try{ await navigator.clipboard.writeText(invitation(lang,selected)); status.textContent=w[10];measure("challenge_copy",selected); }
+    catch{ status.textContent=w[11]; }
   };
+  save.onclick=()=>{
+    const a=document.createElement("a");
+    a.href=canvas.toDataURL("image/png");
+    a.download="face-scorecard-"+lang+"-"+task+".png";
+    a.click();measure("challenge_save",task);
+  };
+  const note=document.createElement("p");
+  note.textContent=w[16];
+  panel.prepend(note);
+  panel.prepend(panel.querySelector("summary"));
   anchor.after(panel);
 }

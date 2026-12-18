@@ -3,6 +3,7 @@
 (() => {
   const controller = new AbortController();
   const options = { signal: controller.signal };
+  const sv = document.documentElement.lang === "sv";
   const it = document.documentElement.lang === "it";
   const photo = () => document.getElementById("photo");
   let pending, timer, failed = false;
@@ -16,7 +17,7 @@
     clearTimeout(timer);
     pending = null;
     if (photo()) photo().value = "";
-    message(it ? "Ricarica la pagina e riprova." : "Reload the page and try again.");
+    message(sv ? "Ladda om sidan och försök igen." : it ? "Ricarica la pagina e riprova." : "Reload the page and try again.");
   }
 
   let hinted = false;
@@ -39,7 +40,7 @@
     if (control !== photo()) photo().value = "";
     pending = control;
     prepare();
-    message(it ? "Avvio del test…" : "Starting the test…");
+    message(sv ? "Startar testet…" : it ? "Avvio del test…" : "Starting the test…");
     clearTimeout(timer);
     timer = setTimeout(retry, 30000);
   }

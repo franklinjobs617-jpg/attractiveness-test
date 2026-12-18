@@ -3,6 +3,7 @@ const player=tour.querySelector("video");
 const steps=Array.from(tour.querySelectorAll("button[data-sec]"));
 const cover=tour.querySelector(".tour-play");
 const status=tour.querySelector(".tour-state");
+const sv=document.documentElement.lang==="sv";
 const it=document.documentElement.lang==="it";
 const current=()=>{
   const step=steps.filter(x=>Number(x.dataset.sec)<=player.currentTime+.03).at(-1);
@@ -32,7 +33,7 @@ async function prepare(){
 async function start(seconds,focus){
   const id=++pending;
   if(!loading){
-    status.textContent=it?"Caricamento del video…":"Loading video…";
+    status.textContent=sv?"Laddar video…":it?"Caricamento del video…":"Loading video…";
     loading=prepare().catch(()=>{loading=null;}); // Native sources remain available.
   }
   await loading;
@@ -45,7 +46,7 @@ async function start(seconds,focus){
   if(player.readyState>=1)seek();
   else player.addEventListener("loadedmetadata",seek,{once:true});
   try{await player.play();}
-  catch{if(pending===id)status.textContent=it?
+  catch{if(pending===id)status.textContent=sv?"Starta videon eller läs stegen nedan.":it?
     "Avvia il video dal lettore o leggi i passaggi qui sotto.":"Press play on the video or read the steps below.";}
 }
 for(const step of steps)step.addEventListener("click",()=>{

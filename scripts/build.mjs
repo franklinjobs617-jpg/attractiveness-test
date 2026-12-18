@@ -775,3 +775,4 @@ if (photoFeatures) {
 }
 
 if (!pslOnly) await (await import("./swedish.mjs")).swedish(dist,base);
+if (!pslOnly) await (await import("./version-home.mjs")).versionHome(dist,publicPaths);

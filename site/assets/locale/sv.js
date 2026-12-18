@@ -158,6 +158,8 @@ export const messages = {
   "No": "Nej",
   "What was missing?": "Vad saknade du?",
   "Choose if you’d like": "Välj om du vill",
+  "Result seems inaccurate": "Resultatet verkar inte stämma",
+  "Privacy concerns": "Frågor om integritet",
   "Score meaning": "Vad poängen betyder",
   "What to do next": "Nästa steg",
   "Comparing photos": "Jämföra foton",

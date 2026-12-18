@@ -1,3 +1,4 @@
+import { sharePanel } from "./share.js";
 import { displayDecimal, italiano, tr } from "./locale.js";
 import { setupCamera } from "./camera.js";
 import { portrait } from "./portrait.js";
@@ -260,6 +261,7 @@ function render(preferences) {
     results.length === 2 ? "#compare-heading" : "#result-heading";
   viewScorecard.hidden = false;
   select("band").textContent = rangeLabel(data);
+  sharePanel(document.querySelector(".report-primary-actions"), data, isSample);
   select("score-first-crop").textContent = displayDecimal(data.scores[0], 2) + " / 10";
   select("score-second-crop").textContent = displayDecimal(data.scores[1], 2) + " / 10";
   select("result-landmarks").textContent = data.landmarks.length + tr(" landmarks");
@@ -657,6 +659,7 @@ marks.addEventListener("click", () => {
   drawResult?.();
 });
 function resetResultView() {
+  document.getElementById("share-panel")?.remove();
   clearProfile();
   photoInsights.clear();
   reportControls.clear();

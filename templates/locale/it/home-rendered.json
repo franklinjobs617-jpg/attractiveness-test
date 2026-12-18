@@ -2,7 +2,7 @@
   "Attractiveness": "Test bellezza",
   "Test": "viso",
   "Get a 1–10 face geometry score range from a selfie. See which measurements shaped it and compare a retake if the light or angle gets in the way.": "Analizza un selfie e leggi un intervallo da 1 a 10 basato sulla geometria del viso. Scopri quali misure incidono sul risultato e confronta un altro scatto se la luce o l’angolo danno problemi.",
-  "One face, straight on, in even light.": "Un solo viso, di fronte, con luce uniforme.",
+  "One face, even light. This test runs locally and never trains AI on your photo.": "Un viso, luce uniforme. Il test è locale e la foto non viene usata per addestrare modelli di IA.",
   "Choose a photo": "Scegli una foto",
   "Use camera": "Usa la fotocamera",
   "Drag a portrait here ·": "Trascina qui un ritratto ·",

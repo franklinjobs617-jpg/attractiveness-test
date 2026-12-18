@@ -553,6 +553,7 @@ export const messages = {
   "There is too little detail around the eyes. Tap to focus, hold the camera steady and try again.": "För få detaljer syns runt ögonen. Tryck för att fokusera och håll kameran stadigt.",
   "Face the camera straight on. Keep both eyes visible and hold the phone upright.": "Titta rakt mot kameran. Låt båda ögonen synas och håll mobilen upprätt.",
   "We couldn’t measure the eyes, lips and chin consistently. Try a clearer, straight-on portrait.": "Ögon, läppar och haka gick inte att mäta tillförlitligt. Prova en tydligare bild framifrån.",
+  "This image is too large to process safely. Export a smaller JPG and try again.": "Bilden är för stor för att bearbetas säkert. Spara en mindre JPG-bild och försök igen.",
   "This file is over 10 MB. Export a smaller copy and choose it again.": "Filen är större än 10 MB. Spara en mindre kopia och välj den.",
   "Choose a JPG, PNG or WebP image, or a HEIC photo in a compatible browser.": "Välj JPG, PNG eller WebP. HEIC fungerar i vissa webbläsare.",
   "This browser couldn’t open the HEIC photo. Choose a JPEG copy or use the camera.": "Webbläsaren kan inte öppna HEIC. Välj en JPEG-kopia eller använd kameran.",

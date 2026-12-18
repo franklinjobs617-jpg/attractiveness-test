@@ -15,5 +15,5 @@ test("public photo release excludes all diagnostics, rehearsal capabilities and 
   assert.match(src,/X-Review-Ticket/);
   assert.match(src,/FSC_VISION_DISABLED/);
   assert.deepEqual(JSON.parse(await readFile(join(dir,"_routes.json"),"utf8")),
-    {version:1,include:["/api/photo-review"],exclude:[]});
+    {version:1,include:["/api/photo-review","/api/analytics-choice"],exclude:[]});
 });

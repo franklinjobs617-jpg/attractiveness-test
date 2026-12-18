@@ -31,3 +31,13 @@
 | challenge_complete | 受邀页面首次看见自选照片的结果。排除示例，按页面去重 |
 
 发布后用 DebugView 与实时报告复验，确认事件没有重复并核对撤回。GA4 探索按同会话看报告完成到分享曝光、复制或系统交接。按活动 portrait_challenge 查看受邀落地到完成。两端无法按个人配对，下载图片后手动输入域名会丢失来源。记录上线日后取完整 D14、D28，按国家、语言路径、设备分组对比。排除发布当天与测试流量，品牌、非品牌及未披露查询分开。若点击增加而完成率降低，先复查本地文案与移动端错误。没有配置定时任务或发布社交帖子。
+
+## 2026-12-18 · V3.1.1 邀请归因更新
+
+以下口径替代上面的按页面去重。邀请带固定的 share / referral 及活动名。内容分组 content_group 为 guess、style、light、angle，老版游戏邀请归入 play。仅获分析授权时使用标签页 sessionStorage，保存固定类型、过期时间和完成标志。30 分钟内同类回流刷新不重复计，撤回时清除。禁用存储时仅在当前页面有效。
+
+- 发起端按参与用户观察 portrait_guess_start → portrait_guess_complete 或 portrait_style_start → portrait_style_complete → portrait_invite_copy。另看 portrait_style_save 和 portrait_style_compare。报告端观察 challenge_view → challenge_copy 或 challenge_handoff。
+- portrait_play 回流按顺序观察 portrait_game_landing → portrait_return_start → portrait_return_complete。独立观察 portrait_game_landing → portrait_test_start → portrait_test_complete。允许跳过游戏直接测图。
+- portrait_challenge 回流按顺序观察 challenge_landing → challenge_test_start → challenge_complete。两类邀请均只在自选照片报告进入视口时计完成。样片和失败不计。
+- portrait_reinvite 和 challenge_reinvite 按入站活动记录首次成功复制或原生交接。可以在测试之前发生，分析先完成后再邀请需用有序步骤。
+- GA4 探索分别建立发起端和回流端漏斗，用事件名和内容组分组。比较相同日期、渠道的落地量与复制或交接量，回流测试完成量除以落地量。两端不做个人配对，不能认定为唯一好友或精确 K 值。排除 page_location 包含 fsc_qa 的事件。测试、重复打开、跨标签页、未授权及无参数手输网址均影响口径。

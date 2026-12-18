@@ -1,7 +1,8 @@
+import { setupFlow, stage } from "./invite-flow.js";
 import {setupPlay} from "./portrait-play.js";
 import { updateInsights } from "./insights-mode.js";
 import { reportEvent } from "./report-events.js";
-import { setupChallenge, challengeComplete, sharePanel, clearShare } from "./share.js";
+import { setupChallenge, sharePanel, clearShare } from "./share.js";
 import { displayDecimal, italiano, swedish, tr } from "./locale.js";
 import { setupCamera } from "./camera.js";
 import { portrait } from "./portrait.js";
@@ -70,7 +71,7 @@ function countWhenVisible(heading, generationAtStart, kind, started, count) {
     )
       return;
     stopWatching();
-    if (kind === "photo") challengeComplete();
+    if (kind === "photo") stage("complete");
     for (let index = 0; index < count; index++) {
       event(kind === "sample" ? "sample_complete" : "test_complete", {
         duration_ms: Math.round(performance.now() - started),
@@ -472,6 +473,7 @@ async function start(entries, kind, route = "initial") {
   for (const element of [feedback, compareFeedback, retakeFeedback])
     showMessage(element, "");
   if (route === "sample-rejection") recoverSample.hidden = true;
+  if (kind === "photo") stage("start");
   if (photoFailed && kind === "photo") event("test_retry");
   for (const entry of entries)
     event(kind === "sample" ? "sample_start" : "test_start");
@@ -704,6 +706,7 @@ for (const id of ["replace", "compare-next"]) {
   });
 }
 
+setupFlow();
 // Stop the early listeners before consuming the last choice. Do not
 // synthesize another click or change event (including analytics listeners).
 document.dispatchEvent(new Event("scorecard-ready"));

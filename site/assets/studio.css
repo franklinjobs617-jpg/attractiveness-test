@@ -2004,3 +2004,6 @@ body {
 .sv-note {font-size:14px;padding-block:10px}
 html[lang=sv] .hero h1 {font-size:clamp(3rem,6vw,6rem);overflow-wrap:anywhere}
 html[lang=sv] :is(button,th,td,h2,h3,.button) {overflow-wrap:anywhere;hyphens:auto}
+#report.no-score :is(.measurement-details dl > div:nth-child(n+3),.metric-panel-heading + p,.photo-note,option[value="score_meaning"]){display:none!important}
+.rest-note {background:#f1f8f4;color:#244538;padding:14px;border-radius:12px;line-height:1.55;margin-block:12px}
+.insights-toggle,.rest-note button {min-height:44px}

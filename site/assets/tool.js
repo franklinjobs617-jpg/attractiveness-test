@@ -1,3 +1,4 @@
+import { updateInsights } from "./insights-mode.js";
 import { reportEvent } from "./report-events.js";
 import { setupChallenge, challengeComplete, sharePanel, clearShare } from "./share.js";
 import { displayDecimal, italiano, swedish, tr } from "./locale.js";
@@ -431,6 +432,7 @@ function finish(measured, kind, run, started, status, baseline, preferences) {
   clearPhotoCheck();
   if (kind === "photo") photoFailed = false;
   render(combine && !baseline && count === 1 ? preferences : undefined);
+  updateInsights(kind);
   reportControls.open(kind, results.length === 2);
   showMessage(status, tr("Scorecard ready."));
   const heading = select(

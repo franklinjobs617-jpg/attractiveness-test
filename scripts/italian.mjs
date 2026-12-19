@@ -1,9 +1,11 @@
+import {longFace, renderLongFace} from "./long-face.mjs";
 import { application, jsonLd } from "./structured-data.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { localizeTemplate } from "./localize-template.mjs";
 
 export const italianPages = [
+  longFace,
   {
     route: "/it/", equivalent: "/", dictionary: "home",
     title: "Test bellezza viso da foto | Face Scorecard",
@@ -63,7 +65,7 @@ export function languageAlternates(route, origin) {
     return [["en-US","/"],["it","/it/"],["sv","/sv/"],["x-default","/"]].map(([lang,path]) =>
       `<xhtml:link rel="alternate" hreflang="${lang}" href="${origin}${path}"/>`).join("");
   const pair = italianPages.find((page) => [page.equivalent, page.route].includes(route));
-  if (!pair) return "";
+  if (!pair?.equivalent) return "";
   return [["en-US", pair.equivalent], ["it", pair.route]].map(([lang, path]) =>
     `<xhtml:link rel="alternate" hreflang="${lang}" href="${origin}${path}"/>`,
   ).join("");
@@ -110,11 +112,12 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
   const dictionary = async (name) => JSON.parse(await readFile(join(sourceDir, "../templates/locale/it", name + "-rendered.json"), "utf8"));
   const chrome = await dictionary("chrome");
   for (const page of italianPages) {
-    const source = renderedPages.get(page.equivalent);
+    const special = page === longFace;
+    const source = renderedPages.get(page.source || page.equivalent);
     if (!source) throw new Error("Missing shared page for " + page.route);
 
-    const copy = await dictionary(page.dictionary);
-    let main = localizeTemplate(source.body, copy, page.route);
+    const copy = special ? null : await dictionary(page.dictionary);
+    let main = special ? "" : localizeTemplate(source.body, copy, page.route);
     if (page.dictionary === "psl") {
       main = main.replace(
         'type="number" id="psl-number" min="1" max="8" step="0.1"',
@@ -123,29 +126,41 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
     }
     const header = localizeTemplate(source.header, chrome, "header", { allowUnused: true });
     const footer = localizeTemplate(source.footer, chrome, "footer", { allowUnused: true });
-    const nav = header.replace("</nav>", languageLink(page.equivalent) + "</nav>")
+    const nav = special ? header : header.replace("</nav>", languageLink(page.equivalent) + "</nav>")
       .replace(/(<nav aria-label="Navigazione per dispositivi mobili">[\s\S]*?)(<\/nav>)/, `$1${languageLink(page.equivalent)}$2`);
-    const footerWithLanguage = footer.replace(/<\/nav>(\s*<\/div>\s*<\/footer>)/, languageLink(page.equivalent) + "</nav>$1");
+    const footerWithLanguage = special ? footer : footer.replace(/<\/nav>(\s*<\/div>\s*<\/footer>)/, languageLink(page.equivalent) + "</nav>$1");
 
     const indexTags = production
       ? `<link rel="canonical" href="${origin}${page.route}"><meta property="og:url" content="${origin}${page.route}">`
       : '<meta name="robots" content="noindex, nofollow">';
-    const sharedHead = source.head.filter((line) =>
+    const sharedHead = source.head.filter(line => !special || !/hair-guide\.js|pagead2|og:image/.test(line)).filter((line) =>
       /^<link rel="(?:stylesheet|preload)"|^<script data-home-start>|^<script type="module"|^<meta property="og:image"|googletagmanager\.com\/gtm\.js|pagead2\.googlesyndication\.com/.test(line),
     ).join("\n");
-    const structuredData = production && page.equivalent.startsWith("/tools/")
+    const structuredData = special ? (production ? jsonLd({
+      "@context":"https://schema.org", "@type":"WebPage", inLanguage:"it",
+      name:page.title, description:page.description, url:origin+page.route,
+      isPartOf:{"@type":"WebSite",name:"Face Scorecard",url:origin+"/"},
+    }) : "") : production && page.equivalent.startsWith("/tools/")
       ? jsonLd(application(origin, page.route, page.title.split(" | ")[0], "it"))
       : homeStructuredData(source.structuredData, copy, origin + page.route);
     let body = localLinks(nav + main + footerWithLanguage);
     let finderAssets = "";
-    if (page.dictionary === "hair") {
+    if (page.dictionary === "hair" || special) {
       const template = await readFile(join(sourceDir, "../templates/locale/it/cut-finder.html"), "utf8");
-      const profiles = body.match(/<select id="hair-brief-shape">([\s\S]+?)<\/select>/)?.[1];
-      const anchor = '<nav class="wrap hair-jumps"';
-      if (!profiles || !body.includes(anchor)) throw new Error("Missing haircut guide controls");
-      body = body.replace(anchor, template.replace("{{profiles}}", profiles) + anchor);
-      finderAssets = '<link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=34"></script>';
+      if (special) {
+        body = localLinks(nav) + await renderLongFace(sourceDir, template) + localLinks(footerWithLanguage);
+      } else {
+        const profiles = body.match(/<select id="hair-brief-shape">([\s\S]+?)<\/select>/)?.[1];
+        const anchor = '<nav class="wrap hair-jumps"';
+        if (!profiles || !body.includes(anchor)) throw new Error("Missing haircut guide controls");
+        body = body.replace(anchor, template.replace("{{profiles}}", profiles) + anchor);
+        const entry = '<h2>Tagli per il viso allungato</h2>';
+        if (!body.includes(entry)) throw Error("Missing long face section");
+        body = body.replace(entry, entry + '<p><a href="' + longFace.route + '">Tagli per viso lungo e magro: confronta corto, medio e lungo →</a></p>');
+      }
+      finderAssets = '<link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=35"></script>';
     }
+    if (special) finderAssets += '<link rel="stylesheet" href="/assets/long-face.css?v=35">';
     const output = join(dist, page.route.slice(1), "index.html");
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(page.title)}</title>

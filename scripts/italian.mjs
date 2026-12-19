@@ -136,12 +136,21 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
     const structuredData = production && page.equivalent.startsWith("/tools/")
       ? jsonLd(application(origin, page.route, page.title.split(" | ")[0], "it"))
       : homeStructuredData(source.structuredData, copy, origin + page.route);
-    const body = localLinks(nav + main + footerWithLanguage);
+    let body = localLinks(nav + main + footerWithLanguage);
+    let finderAssets = "";
+    if (page.dictionary === "hair") {
+      const template = await readFile(join(sourceDir, "../templates/locale/it/cut-finder.html"), "utf8");
+      const profiles = body.match(/<select id="hair-brief-shape">([\s\S]+?)<\/select>/)?.[1];
+      const anchor = '<nav class="wrap hair-jumps"';
+      if (!profiles || !body.includes(anchor)) throw new Error("Missing haircut guide controls");
+      body = body.replace(anchor, template.replace("{{profiles}}", profiles) + anchor);
+      finderAssets = '<link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=34"></script>';
+    }
     const output = join(dist, page.route.slice(1), "index.html");
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(page.title)}</title>
 <meta name="description" content="${escape(page.description)}"><meta name="theme-color" content="#faf8f2"><link rel="icon" href="/assets/icon.png" type="image/png">
 <meta property="og:locale" content="it_IT"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:type" content="${page.dictionary === "hair" ? "article" : "website"}">
-${indexTags}${sharedHead}${structuredData}<link rel="stylesheet" href="/assets/locale/it.css"></head><body class="it-site">${body}</body></html>\n`);
+${indexTags}${sharedHead}${structuredData}<link rel="stylesheet" href="/assets/locale/it.css">${finderAssets}</head><body class="it-site">${body}</body></html>\n`);
   }
 }

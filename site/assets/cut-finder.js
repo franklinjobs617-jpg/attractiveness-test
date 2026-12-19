@@ -1,0 +1,171 @@
+// The three columns explore perimeter, movement and parting at the chosen length.
+const cuts = {
+  short: ["Corto pieno", "Pixie scalato", "Corto con riga laterale"],
+  medium: ["Caschetto pieno", "Taglio scalato alle spalle", "Lob con riga laterale"],
+  long: ["Lungo pari", "Lungo a strati", "Lungo con riga laterale"],
+};
+const profiles = {
+  oval: ["un bordo netto incornicia il viso", "ciocche mobili alle tempie danno ampiezza", "una riga decentrata mette in risalto uno zigomo"],
+  round: ["un contorno pulito lascia visibile la mandibola", "il movimento in alto crea una linea verticale", "la diagonale rompe la simmetria ai lati delle guance"],
+  square: ["una linea definita riprende gli angoli della mandibola", "le punte mosse creano un contrasto morbido con la mandibola", "il volume su un lato porta lo sguardo verso gli occhi"],
+  oblong: ["il peso ai lati dà ampiezza al profilo", "il movimento vicino alle guance distribuisce il volume in orizzontale", "una riga bassa sposta il volume dalla sommità alle tempie"],
+  heart: ["la pienezza verso la nuca dà peso alla parte bassa del taglio", "ciocche leggere alle tempie lasciano spazio agli zigomi", "una riga morbida disegna una diagonale sulla fronte"],
+  diamond: ["un contorno pieno vicino alle orecchie accompagna gli zigomi", "il movimento alle tempie aggiunge ampiezza sopra gli zigomi", "la riga laterale lascia scoperto uno zigomo"],
+};
+const textures = {
+  straight: ["Verifica il bordo sui capelli asciutti: sui lisci si vede ogni gradino.", "Mantieni piene le punte quando scali.", "Segui la direzione naturale delle radici per la riga."],
+  wavy: ["Lascia che l’ultima onda si chiuda prima del bordo.", "Fai partire gli strati dove l’onda si piega.", "Prova la riga da entrambi i lati senza spazzolare le onde."],
+  curly: ["Controlla la lunghezza a riccio asciutto.", "Distribuisci il volume per gruppi di ricci, senza stirarli.", "Lascia cadere i ricci lungo la loro separazione naturale."],
+  coily: ["Definisci il perimetro senza tendere le spirali.", "Valuta il ritiro di ogni sezione prima di scalarla.", "Segna la riga sui capelli asciutti e controlla il volume laterale."],
+};
+const routines = {
+  air: "Vorrei che il taglio tenesse la forma senza phon. Proviamo come cade senza spazzola.",
+  quick: "Ho al massimo cinque minuti per la piega. Mi mostri un solo gesto per sistemarlo?",
+  styled: "Posso dedicare almeno dieci minuti alla piega. Mi mostri come dirigere il phon?",
+};
+const fringes = {
+  yes: "Vorrei una frangia: decidiamo la lunghezza da asciutta.",
+  no: "Niente frangia: lasciamo la fronte libera.",
+  maybe: "Prima di tagliare la frangia, simuliamola con una ciocca.",
+};
+const finishes = {
+  any: ["Scegliamo insieme la linea sulla nuca.", "Lasciamo movimento intorno al viso.", "Proviamo il lato della riga prima di tagliare."],
+  man: ["Vorrei un perimetro definito e la nuca naturale.", "Vorrei una scalatura laterale a forbice.", "Vorrei una riga morbida senza rasatura."],
+  woman: ["Preferisco un contorno morbido sulle orecchie.", "Vorrei ciocche leggere davanti.", "Preferisco una riga poco marcata."],
+};
+export function ideas({profile, size, texture, routine, fringe, style}) {
+  // Prefer a finish the visitor can maintain. Shape is an aesthetic cue, not a rating.
+  const rank = routine === "air" ? [3,0,1] : routine === "styled" ? [0,3,1] : [1,0,2];
+  if (texture === "curly" || texture === "coily" || texture === "wavy") rank[1] += 2;
+  else rank[0] += 1;
+  if (fringe === "no") rank[2] += 2;
+  if (profile === "round" || profile === "square") rank[2] += 1;
+  if (profile === "oblong" || profile === "heart") rank[0] += 1;
+  const order = [0,1,2].sort((a,b) => rank[b] - rank[a]);
+  return order.map(i => ({
+    title: cuts[size][i],
+    why: profiles[profile][i],
+    advice: textures[texture][i],
+    finish: finishes[style][i],
+    note: [fringes[fringe], routines[routine]].join(" "),
+  }));
+}
+
+function track(action) {
+  if (window.fscAnalyticsAllowed !== true || document.querySelector('meta[name="robots"][content*="noindex"]')) return false;
+  try {
+    if (typeof window.gtag !== "function") return false;
+    window.gtag("event", "hairstyle_" + action, {send_to:"G-98LJG0BNMW", tool_id:"hairstyle_finder", content_group:"it_hair"});
+    return true;
+  } catch { return false; }
+}
+
+function initFinder() {
+  const get = id => document.getElementById("cut-" + id);
+  const form = get("options");
+  const shape = form.elements.profile;
+  const result = get("result");
+  const cta = document.querySelector('.hair-hero a[href="#hair-shapes"]');
+  cta.href = "#cut-finder";
+  cta.textContent = "Trova il tuo taglio";
+  get("finder").hidden = false;
+  const applyShape = key => {
+    if (!Object.hasOwn(profiles, key)) return;
+    shape.value = key;
+    result.hidden = true;
+  };
+  // Preserve the existing links from the photo tool and the guide’s named anchors.
+  for (const section of document.querySelectorAll(".hair-shape")) {
+    const entry = document.createElement("a");
+    entry.href = "#cut-finder";
+    entry.className = "button primary cut-entry";
+    entry.textContent = "Personalizza tre tagli per questo viso";
+    entry.addEventListener("click", () => applyShape(section.id));
+    section.querySelector(".hair-start-brief").before(entry, document.createElement("br"));
+  }
+  applyShape(location.hash.slice(1));
+  window.addEventListener("hashchange", () => applyShape(location.hash.slice(1)));
+  const query = new URLSearchParams(location.search);
+  if (query.get("utm_source") === "share" && query.get("utm_medium") === "referral" && query.get("utm_campaign") === "haircut_it") {
+    if (!track("return")) window.addEventListener("fsc-measure-ready", () => track("return"), {once:true});
+  }
+  let started = false;
+  function start() {
+    if (!started) started = track("finder_start");
+  }
+  form.addEventListener("change", () => { start(); result.hidden = true; });
+  let file;
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    start();
+    const values = Object.fromEntries(new FormData(form));
+    const label = key => form.elements[key].selectedOptions[0].text;
+    const list = get("list");
+    list.replaceChildren();
+    get("title").textContent = "Tre idee per un viso " + label("profile").toLowerCase();
+    get("tip").textContent = "Capelli " + label("texture").toLowerCase() + " · " + label("fringe") + " · " + label("routine") + ". Scegli una proposta per aggiornare la scheda.";
+    get("pair").replaceChildren(document.getElementById(values.profile).querySelector(".hair-pair").cloneNode(true));
+    get("compare").open = false;
+    function select(button, cut) {
+      for (const card of list.children) {
+        const active = card === button;
+        card.setAttribute("aria-pressed", String(active));
+        card.lastElementChild.textContent = active ? "✓ Nella scheda" : "Scegli questo taglio";
+      }
+      const text = "Vorrei provare un taglio di questo tipo: " + cut.title + ". Mi interessa perché " + cut.why +
+        ". Ho i capelli " + label("texture").toLowerCase() + ". " + cut.advice + " " + cut.finish + " " + cut.note;
+      get("text").textContent = text;
+      get("status").textContent = "";
+      if (file) URL.revokeObjectURL(file);
+      file = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
+      get("download").href = file;
+    }
+    const choices = ideas(values);
+    for (const cut of choices) {
+      const button = document.createElement("button");
+      button.type = "button";
+      for (const [tag, text] of [["strong",cut.title],["span","Perché funziona: " + cut.why + "."],["span",cut.advice + " " + cut.finish],["strong",""]]) {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        button.append(node);
+      }
+      button.addEventListener("click", () => { select(button, cut); track("style_select"); });
+      list.append(button);
+    }
+    select(list.firstElementChild, choices[0]);
+    result.hidden = false;
+    get("title").focus();
+    track("finder_complete");
+  });
+  get("compare").addEventListener("toggle", e => { if (e.target.open) track("compare"); });
+  get("download").addEventListener("click", () => track("save"));
+  const invite = "Che taglio sceglieresti? Trova tre idee su Face Scorecard. https://facescorecard.com/it/tagli-capelli-forma-del-viso/?utm_source=share&utm_medium=referral&utm_campaign=haircut_it#cut-finder";
+  async function copy(isInvite) {
+    const status = get(isInvite ? "sent" : "status");
+    const text = isInvite ? invite : get("text").textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = isInvite ? "Invito copiato." : "Scheda copiata.";
+      track(isInvite ? "invite" : "copy");
+    } catch {
+      if (isInvite) {
+        const box = get("message");
+        box.value = invite;
+        box.hidden = false;
+        box.focus();
+        box.select();
+      } else {
+        window.getSelection().selectAllChildren(get("text"));
+      }
+      status.textContent = "Testo selezionato. Usa il comando Copia del dispositivo.";
+    }
+  }
+  get("invite").onclick = () => copy(true);
+  get("copy").onclick = () => copy(false);
+  get("vote").onclick = () => {
+    const ok = track("tryon_interest");
+    get("voted").textContent = ok ? "Grazie! Risposta in coda per le statistiche." : "Risposta non inviata. Analisi disattivata o non disponibile.";
+    get("vote").disabled = ok;
+  };
+}
+if (typeof document !== "undefined" && document.getElementById("cut-finder")) initFinder();

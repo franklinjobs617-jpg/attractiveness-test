@@ -1,0 +1,19 @@
+#cut-finder {margin-block:1.5rem;background:#f1f4e9;border:1px solid #c8d2bb;border-radius:1.25rem;padding:clamp(1rem,3vw,2.5rem);overflow-wrap:anywhere}
+#cut-finder h2 {font-size:clamp(1.65rem,4vw,2.6rem);line-height:1.09;letter-spacing:-.035em}
+#cut-finder h3 {margin:1rem 0 .45rem;font-size:1.3rem}
+#cut-finder p {margin:.6rem 0;line-height:1.5}
+#cut-finder :is(select,textarea){display:block;width:100%;background:white;padding:.58rem;color:#202e20;font:inherit;font-weight:400;border:1px solid #87937d;border-radius:.55rem;margin-top:.25rem;min-height:46px}
+#cut-finder [hidden],#cut-finder[hidden]{display:none}
+.cut-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.9rem;margin-block:1rem}
+.cut-grid label {font-weight:650;min-width:0}
+#cut-list button {display:block;background:white;border-radius:1rem;padding:1rem;border:2px solid #b3bea8;text-align:left;font:inherit;color:inherit;cursor:pointer}
+#cut-list strong,#cut-list span {display:block;margin:.35rem 0}
+#cut-list span {font-size:.92rem;line-height:1.45}
+#cut-list button[aria-pressed=true]{background:#233b2c;color:white;border-color:#233b2c}
+#cut-finder .button,.cut-entry {cursor:pointer;min-height:46px;white-space:normal;margin:.25rem 0;max-width:100%}
+#cut-finder summary {font-weight:700;cursor:pointer;padding:.8rem 0}
+#cut-pair {max-width:42rem;margin:auto}
+#cut-finder,#cut-title {scroll-margin-top:6rem}
+.cut-note {background:#fff;padding:1rem;border-radius:1rem;margin:1rem 0}
+.cut-note h3:first-child {margin:0!important}
+@media(min-width:900px){.cut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -1,0 +1,40 @@
+<section id="cut-finder" class="wrap" aria-labelledby="cut-question" hidden>
+  <h2 id="cut-question">Che taglio di capelli mi sta bene?</h2>
+  <p>Parti da come porti i capelli ogni giorno. Ti proponiamo tre idee da confrontare, senza dare voti al tuo aspetto.</p>
+  <p>Non conosci la forma? <a href="/it/forma-del-viso/">Scoprila con una foto</a> e segui il link ai tagli nel risultato. La foto resta sul dispositivo.</p>
+  <form id="cut-options">
+    <div class="cut-grid">
+      <label>Forma del viso<select name="profile" required><option value="">Scegli la forma</option>{{profiles}}</select></label>
+      <label>Stile<select name="style"><option value="any">Senza preferenze</option><option value="man">Uomo</option><option value="woman">Donna</option></select></label>
+      <label>Lunghezza desiderata<select name="size"><option value="medium">Media</option><option value="short">Corta</option><option value="long">Lunga</option></select></label>
+      <label>Capelli al naturale<select name="texture"><option value="straight">Lisci</option><option value="wavy">Mossi</option><option value="curly">Ricci</option><option value="coily">Ricci molto stretti</option></select></label>
+      <label>Frangia<select name="fringe"><option value="maybe">Da valutare</option><option value="yes">Con frangia</option><option value="no">Senza frangia</option></select></label>
+      <label>Tempo per la piega<select name="routine"><option value="quick">Fino a 5 minuti</option><option value="air">Asciugatura all’aria</option><option value="styled">10 minuti o più</option></select></label>
+    </div>
+    <button class="button primary">Mostrami tre tagli</button>
+  </form>
+  <div id="cut-result" hidden>
+    <h3 tabindex="-1" id="cut-title"></h3>
+    <p id="cut-tip"></p>
+    <div id="cut-list" class="cut-grid"></div>
+    <details id="cut-compare"><summary>Confronta corto e lungo sullo stesso viso</summary>
+      <p>Due esempi illustrati per questa forma del viso. Non sono simulazioni dei tre tagli sulla tua foto.</p>
+      <div id="cut-pair"></div>
+    </details>
+    <div class="cut-note">
+      <h3>Da mostrare al parrucchiere</h3>
+      <p id="cut-text" aria-live="polite"></p>
+      <a class="button primary" id="cut-download" download="il-mio-taglio.txt">Salva la scheda (.txt)</a>
+      <button class="button" type="button" id="cut-copy">Copia la scheda</button>
+      <p id="cut-status" role="status"></p>
+    </div>
+    <h3>Invita un amico a scegliere il suo taglio</h3>
+    <p>Condividi solo il link al test, senza foto, preferenze o risultati.</p>
+    <button class="button" type="button" id="cut-invite">Copia l’invito</button>
+    <textarea readonly hidden aria-label="Invito da copiare" id="cut-message"></textarea>
+    <p role="status" id="cut-sent"></p>
+    <p>Ti piacerebbe provare i tagli sulla tua foto con l’IA? È solo un sondaggio. La prova virtuale non è ancora disponibile.</p>
+    <button class="button" type="button" id="cut-vote">Sì, mi interesserebbe</button>
+    <p role="status" id="cut-voted"></p>
+  </div>
+</section>

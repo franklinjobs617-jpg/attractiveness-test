@@ -13,3 +13,12 @@ test("the Swedish symmetry tool has one equivalent",()=>{
  assert.match(tags,/hreflang="sv" href="\/sv\/ansiktssymmetri\//);
  assert.doesNotMatch(tags,/hreflang="it"/);
 });
+
+test("face shape pages share reciprocal alternatives, separate from the homepage",()=>{
+ const tags=languageAlternates("/sv/ansiktsform/","");
+ for (const path of ["/tools/face-shape-detector/","/it/forma-del-viso/","/sv/ansiktsform/"]) {
+   assert.equal(tags,languageAlternates(path,""));
+   assert.ok(tags.includes('href="'+path+'"'));
+ }
+ assert.equal(languageAlternates("/sv/unknown/",""),"");
+});

@@ -51,6 +51,10 @@ export function italianAlternate(route) {
 }
 
 export function languageAlternates(route, origin) {
+  const detector="/tools/face-shape-detector/";
+  const shapes=[["en-US",detector],["it","/it/forma-del-viso/"],["sv","/sv/ansiktsform/"],["x-default",detector]];
+  if (shapes.some(([,path]) => path===route))
+    return shapes.map(([lang,path]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${origin}${path}"/>`).join("");
   const symmetry="/tools/facial-symmetry-test/", test="/sv/ansiktssymmetri/";
   if ([symmetry,test].includes(route))
     return [["en-US",symmetry],["sv",test],["x-default",symmetry]].map(([lang,path]) =>

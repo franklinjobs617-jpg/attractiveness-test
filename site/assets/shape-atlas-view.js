@@ -1,4 +1,4 @@
-import { italiano, tr } from "./locale.js";
+import { italiano, swedish, tr } from "./locale.js";
 import { comparisons, profiles } from "./shape-atlas.js";
 
 const stage = document.getElementById("shape-preview");
@@ -19,7 +19,7 @@ function showPreview(key) {
   shape.textContent = tr(profile.label);
   cue.textContent = tr(profile.cue);
   atlasLink.href = "#shape-" + key;
-  atlasLink.textContent = italiano ? tr(profile.label + " profile") : "Read the " + profile.label.toLowerCase() + " profile";
+  atlasLink.textContent = swedish ? "Läs mer · " + tr(profile.label) : italiano ? tr(profile.label + " profile") : "Read the " + profile.label.toLowerCase() + " profile";
   picture.dataset.shape = key;
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     for (const animation of image.getAnimations()) animation.cancel();

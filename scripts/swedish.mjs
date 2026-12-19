@@ -109,3 +109,47 @@ export async function shapePage(dist,base,alternates) {
     await writeFile(file,html);
   }
 }
+
+export async function hairPage(dist,base,alternates) {
+  const en="/guides/hairstyles-for-your-face-shape/", sv="/sv/frisyr-efter-ansiktsform/", it="/it/tagli-capelli-forma-del-viso/";
+  const read = file => readFile(new URL("../templates/locale/"+file,import.meta.url),"utf8");
+  const routeFile = path => join(dist,path,"index.html");
+  const tags=base?alternates(en,base).replaceAll("xhtml:link","link"):"";
+  const [head,body]=(await readFile(routeFile(en),"utf8")).split("</head>");
+  const title="Vilken frisyr passar mig? Välj efter ansiktsform | Face Scorecard";
+  const desc="Hitta en frisyr som passar din ansiktsform och hårtyp. Jämför kort och långt hår på samma person, få tre förslag och spara en text till frisören.";
+  const top=head.replace('lang="en-US"','lang="sv"')
+    .replace(/<title>.*?<\/title>/,'<title>'+title+'</title>')
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]+/g,"$1"+desc)
+    .replace(/(<meta property="og:title" content=")[^"]+/,"$1"+title)
+    .replaceAll("https://facescorecard.com"+en,"https://facescorecard.com"+sv);
+  const data=base?jsonLd({"@context":"https://schema.org","@type":"WebPage",inLanguage:"sv",name:title,url:base+sv,description:desc}):"";
+  const dict={...messages,...JSON.parse(await read("sv-shape.json")),...JSON.parse(await read("sv-hair.json"))};
+  let page=localizeTemplate(body,dict,"sv hair",{allowUnused:true})
+    .replaceAll('href="/tools/face-shape-detector/','href="/sv/ansiktsform/')
+    .replaceAll('href="/tools/facial-symmetry-test/"','href="/sv/ansiktssymmetri/"')
+    .replaceAll('href="/"','href="/sv/"').replaceAll('href="/#','href="/sv/#')
+    .replaceAll('href="'+en,'href="'+sv)
+    .replace(/<a ([^>]*href="\/(?!sv\/|it\/)[^"]+"[^>]*)>/g,'<a $1 hreflang="en-US">')
+    .replace("</h1>",'</h1><small><a href="'+en+'" lang="en" hreflang="en-US">English</a> · Vissa guider är på engelska.</small>');
+  const profiles=page.match(/<select id="hair-brief-shape">([\s\S]+?)<\/select>/)?.[1];
+  const anchor='<nav class="wrap hair-jumps"';
+  if(!profiles||!page.includes(anchor)) throw Error("Missing Swedish hair guide controls");
+  const finder=localizeTemplate(await read("it/cut-finder.html"),JSON.parse(await read("sv-finder.json")),"sv finder")
+    .replace("{{profiles}}",profiles).replace("/it/forma-del-viso/","/sv/ansiktsform/").replace("il-mio-taglio.txt","min-frisyr.txt");
+  // Reserve the full form from the first paint. Keep submission disabled until JS is ready.
+  const initial=finder.replace('aria-labelledby="cut-question" hidden','aria-labelledby="cut-question"')
+    .replace('<button class="button primary">','<button class="button primary" disabled>');
+  page=page.replace(anchor,initial+anchor);
+  const noScript='<noscript><style>#cut-finder{display:none}</style></noscript>';
+  await mkdir(join(dist,sv),{recursive:true});
+  await writeFile(routeFile(sv),top+tags+data+noScript+'<meta property="og:locale" content="sv_SE"><link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=36"></script></head>'+page);
+  for (const path of [en,it,"/sv/","/sv/ansiktsform/","/sv/ansiktssymmetri/"]) {
+    let html=await readFile(routeFile(path),"utf8");
+    if(path===en||path===it) html=html.replace("</head>",tags+"</head>")
+      .replace("</h1>",'</h1><a href="'+sv+'" lang="sv" hreflang="sv">Svenska</a>');
+    else html=html.replace(/<a [^>]*href="\/guides\/hairstyles-for-your-face-shape\/[^"]*"[^>]*>/g,
+      link=>link.replace(en,sv).replace(' hreflang="en-US"',''));
+    await writeFile(routeFile(path),html);
+  }
+}

@@ -77,8 +77,9 @@ function setShapeLink(link, shape, englishPath, alternate = false) {
   }
   link.href = englishPath + shape;
   if (swedish) {
-    link.hreflang = "en-US";
-    link.textContent = (alternate ? "Jämför frisyrer" : "Frisyrtips") + " · " + tr(shapeNames[shape]) + " (engelska)";
+    link.href = "/sv/frisyr-efter-ansiktsform/#" + shape;
+    link.hreflang = "sv";
+    link.textContent = (alternate ? "Jämför frisyrer" : "Frisyrtips") + " · " + tr(shapeNames[shape]);
     return;
   }
   link.textContent = alternate ? "Compare " + shapeNames[shape].toLowerCase() + " styles" : shapeNames[shape] + " haircut ideas";

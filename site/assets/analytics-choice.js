@@ -13,11 +13,15 @@ function read() {
   } catch {}
 }
 let current = read();
+// Disclosure pages and previews can store/withdraw a choice but cannot start tags.
+const canMeasure = typeof window.fscStartAnalytics === "function";
+const privacy = language === "it" ? "/it/privacy/" : "/privacy/";
 const opener = document.createElement("button");
 opener.className = "text-button";
 opener.type = "button";
 opener.textContent = label;
-(document.querySelector("footer nav") || document.querySelector("footer") || document.body).append(opener);
+opener.style.color = "inherit";
+(document.querySelector("footer nav:last-of-type") || document.querySelector("footer") || document.body).append(opener);
 const box = document.createElement("aside");
 box.setAttribute("aria-label",label);
 box.hidden = true;
@@ -27,14 +31,26 @@ box.innerHTML = `<style>
 #fsc-choice div{display:flex;gap:10px;margin-top:9px}
 #fsc-choice button{background:#edeaff;color:#342785;border:1px solid #988cd7;min-height:44px;flex:1;border-radius:10px;font:600 15px system-ui;cursor:pointer}
 #fsc-choice button[aria-pressed=true]{outline:2px solid #342785}
-</style>${message} <a href="/privacy/">${details}</a><div><button type="button">${yes}</button><button type="button">${no}</button></div>`;
+</style>${message} <a href="${privacy}">${details}</a><div><button type="button">${yes}</button><button type="button">${no}</button></div>`;
 box.id = "fsc-choice";
-document.body.append(box);
+// Include the actual banner height in the scrollable area, including translated
+// labels, zoom, and rotation. A visitor can reach every footer link without choosing.
+const space = document.createElement("div");
+space.setAttribute("aria-hidden","true");
+document.body.append(space, box);
+function fit() {
+  const height = box.hidden ? 0 : box.offsetHeight + 24;
+  space.style.height = height + "px";
+  document.documentElement.style.scrollPaddingBottom = height ? height+"px" : "";
+}
+if (typeof ResizeObserver === "function") new ResizeObserver(fit).observe(box);
+else window.addEventListener("resize", fit);
 const buttons = box.querySelectorAll("button");
 const values = ["granted","denied"];
 function show() {
   buttons.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(values[i]===current)));
   box.hidden = false;
+  fit();
 }
 opener.onclick = () => { show(); buttons[0].focus(); };
 function allowMeasurement(ok) {
@@ -45,22 +61,35 @@ function allowMeasurement(ok) {
     window.dispatchEvent(new Event("fsc-measure-off"));
   }
 }
+function clearCookies() {
+  try {
+    for (const pair of document.cookie.split(";")) {
+      const name = pair.trim().split("=")[0];
+      if (/^_ga(?:_[A-Za-z0-9_-]+)?$/.test(name)) {
+        for (const domain of ["","; Domain=facescorecard.com"])
+          document.cookie = name+"=; Max-Age=0; Path=/"+domain;
+      }
+    }
+  } catch {}
+}
+window.addEventListener("fsc-late-tag", clearCookies);
+
+function measure(value) {
+  if (canMeasure) {
+    window.gtag("consent","update",{analytics_storage:value});
+    if (value === "granted") window.fscStartAnalytics();
+    allowMeasurement(value === "granted");
+  }
+  if (value === "denied") {
+    if (!canMeasure) allowMeasurement(false);
+    clearCookies();
+  }
+}
 function apply(value) {
   current = value;
-  window.gtag?.("consent","update",{analytics_storage:value});
-  allowMeasurement(value === "granted");
-  if (value === "denied") {
-    try {
-      for (const pair of document.cookie.split(";")) {
-        const name = pair.trim().split("=")[0];
-        if (/^_ga(?:_[A-Za-z0-9_-]+)?$/.test(name)) {
-          for (const domain of ["","; Domain=facescorecard.com"])
-            document.cookie = name+"=; Path=/; Max-Age=0"+domain;
-        }
-      }
-    } catch {}
-  }
+  measure(value);
   box.hidden = true;
+  fit();
 }
 buttons.forEach((button,i)=>button.onclick = () => {
   apply(values[i]);
@@ -75,14 +104,27 @@ window.addEventListener("storage",event=>{
   if (event.key !== key && event.key !== null) return;
   const next = read();
   apply(next || "denied");
-  if (!next) show();
+  if (!next && canMeasure) show();
+});
+window.addEventListener("pageshow",event=>{
+  if (!event.persisted) return;
+  const saved = read();
+  if (saved !== current) {
+    apply(saved || "denied");
+    if (!saved && canMeasure) show();
+  }
 });
 if (current) {
-  if (current === window.fscAnalyticsChoice && current === "granted") allowMeasurement(true);
-  if (current !== window.fscAnalyticsChoice || current === "denied") apply(current);
-} else if (!window.gtag) show();
-else {
+  apply(current);
+} else if (canMeasure) {
+  // Only a successful, explicit non-prompt response can enable the existing
+  // regional default. Never let a late response override a visitor's choice.
   fetch("/api/analytics-choice",{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.timeout?.(3500)})
-    .then(response=>response.json()).then(data=>{ if (!current) { if (data.ask !== false) show(); else allowMeasurement(true); } })
+    .then(response => response.ok ? response.json() : null)
+    .then(data => {
+      if (current || !box.hidden) return;
+      if (data?.ask === false) measure("granted");
+      else show();
+    })
     .catch(()=>{ if (!current) show(); });
 }

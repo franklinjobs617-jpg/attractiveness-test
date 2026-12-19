@@ -1,4 +1,3 @@
-import { restricted } from "./analytics-regions.mjs";
 import { buildVision } from "./vision.mjs";
 import { application, articleData, dataset, jsonLd } from "./structured-data.mjs";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -32,27 +31,29 @@ const adSenseContentRoutes = new Set([
   "/guides/hairstyles-for-your-face-shape/",
   "/blog/what-an-attractiveness-test-measures/",
 ]);
+// Set defaults before ads or tools run. Only eligible content pages have this
+// bootstrap. The preference control decides when it may load the container.
 const tagManager = `<script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('consent', 'default', {
-  ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'
+  analytics_storage: 'denied', ad_storage: 'denied',
+  ad_user_data: 'denied', ad_personalization: 'denied'
 });
-gtag('consent', 'default', {
-  analytics_storage: 'denied',
-  region: ${JSON.stringify(restricted)}
-});
-try {
-  const saved = JSON.parse(localStorage.getItem('fsc-analytics-v1'));
-  if (saved && saved.until > Date.now() && ['granted','denied'].includes(saved.value)) {
-    gtag('consent','update',{analytics_storage:saved.value});
-    window.fscAnalyticsChoice = saved.value;
-  }
-} catch {}
-gtag('js', new Date());
-dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
-</script>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P7DX9TS2"></script>`;
+window.fscStartAnalytics = function () {
+  if (document.getElementById('fsc-gtm')) return;
+  gtag('js', new Date());
+  dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+  const tag = document.createElement('script');
+  tag.id = 'fsc-gtm';
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-P7DX9TS2';
+  tag.addEventListener('load', () => {
+    if (!window.fscAnalyticsAllowed) window.dispatchEvent(new Event('fsc-late-tag'));
+  });
+  document.head.append(tag);
+};
+</script>`;
 const photoEventPrivacy = "Tool events omit photos, file names, facial landmarks and scores.";
 const analyticsPrivacy = "Google Tag Manager loads Google Analytics to measure visits and usage, such as starting or completing a tool.";
 const googlePrivacy = '<a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites that use its services</a>.';
@@ -577,7 +578,7 @@ for (const [route, file, title, description] of releaseRoutes) {
     head.push(
       '<link rel="canonical" href="' + base + route + '">',
       '<meta property="og:url" content="' + base + route + '">',
-      tagManager,
+      ...(route === "/privacy/" ? [] : [tagManager]),
     );
   else head.push('<meta name="robots" content="noindex, nofollow">');
   if (!pslOnly && route !== "/404") head.push('<script type="module" src="/assets/analytics-choice.js"></script>');
@@ -755,7 +756,11 @@ await writeFile(
 await writeFile(
   join(dist, "_headers"),
   "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(self), microphone=(), geolocation=()\n" +
-    (production ? "" : "  X-Robots-Tag: noindex, nofollow\n"),
+    (production ? "" : "  X-Robots-Tag: noindex, nofollow\n") +
+    ["/privacy/", "/it/privacy/"].map(path =>
+      path + "\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n" +
+      "  Content-Security-Policy: script-src 'self'; connect-src 'self'\n"
+    ).join(""),
 );
 console.log(
   "Built " +

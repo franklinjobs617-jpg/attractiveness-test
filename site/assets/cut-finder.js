@@ -33,7 +33,19 @@ const finishes = {
   man: ["Vorrei un perimetro definito e la nuca naturale.", "Vorrei una scalatura laterale a forbice.", "Vorrei una riga morbida senza rasatura."],
   woman: ["Preferisco un contorno morbido sulle orecchie.", "Vorrei ciocche leggere davanti.", "Preferisco una riga poco marcata."],
 };
-export function ideas({profile, size, texture, routine, fringe, style}) {
+const goals = {
+  width: {
+    short: ["Mantieni piene le tempie.", "Apri gli strati sopra le orecchie.", "Dirigi il ciuffo verso una tempia."],
+    medium: ["Prova il bordo al mento.", "Porta la prima curva agli zigomi.", "Fai aprire il lato più pieno vicino alla guancia."],
+    long: ["Lascia le punte piene e piega i lati verso l’esterno.", "Fai partire il movimento dagli zigomi.", "Porta un’onda verso la guancia sul lato più folto."],
+  },
+  line: {
+    short: ["Scopri le orecchie con un contorno netto.", "Concentra gli strati sulla sommità.", "Pettina il ciuffo in diagonale verso l’alto."],
+    medium: ["Porta il bordo alle clavicole.", "Inizia a scalare sotto il mento.", "Lascia cadere la ciocca laterale oltre la mandibola."],
+    long: ["Segui una linea continua sotto le spalle.", "Inizia a scalare sotto la mandibola.", "Segui la linea del collo con la ciocca più lunga."],
+  },
+};
+export function ideas({profile, size, texture, routine, fringe, style, goal}) {
   // Prefer a finish the visitor can maintain. Shape is an aesthetic cue, not a rating.
   const rank = routine === "air" ? [3,0,1] : routine === "styled" ? [0,3,1] : [1,0,2];
   if (texture === "curly" || texture === "coily" || texture === "wavy") rank[1] += 2;
@@ -41,11 +53,12 @@ export function ideas({profile, size, texture, routine, fringe, style}) {
   if (fringe === "no") rank[2] += 2;
   if (profile === "round" || profile === "square") rank[2] += 1;
   if (profile === "oblong" || profile === "heart") rank[0] += 1;
+  if (goal === "line") rank[size === "short" ? 1 : 0] += 3;
   const order = [0,1,2].sort((a,b) => rank[b] - rank[a]);
   return order.map(i => ({
     title: cuts[size][i],
-    why: profiles[profile][i],
-    advice: textures[texture][i],
+    why: goal === "line" ? ["il bordo continuo sottolinea la linea del taglio", "il movimento segue la direzione verticale", "la diagonale accompagna il profilo"][i] : profiles[profile][i],
+    advice: (goal ? goals[goal][size][i] + " " : "") + textures[texture][i],
     finish: finishes[style][i],
     note: [fringes[fringe], routines[routine]].join(" "),
   }));
@@ -66,11 +79,21 @@ function initFinder() {
   const shape = form.elements.profile;
   const result = get("result");
   const cta = document.querySelector('.hair-hero a[href="#hair-shapes"]');
-  cta.href = "#cut-finder";
-  cta.textContent = "Trova il tuo taglio";
+  if (cta) {
+    cta.href = "#cut-finder";
+    cta.textContent = "Trova il tuo taglio";
+  }
+  for (const link of document.querySelectorAll("[data-length]")) {
+    link.hidden = false;
+    link.addEventListener("click", () => {
+      form.elements.size.value = link.dataset.length;
+      form.elements.size.dispatchEvent(new Event("change", {bubbles:true}));
+      track("length_pick");
+    });
+  }
   get("finder").hidden = false;
   const applyShape = key => {
-    if (!Object.hasOwn(profiles, key)) return;
+    if (form.elements.goal || !Object.hasOwn(profiles, key)) return;
     shape.value = key;
     result.hidden = true;
   };
@@ -103,7 +126,7 @@ function initFinder() {
     const list = get("list");
     list.replaceChildren();
     get("title").textContent = "Tre idee per un viso " + label("profile").toLowerCase();
-    get("tip").textContent = "Capelli " + label("texture").toLowerCase() + " · " + label("fringe") + " · " + label("routine") + ". Scegli una proposta per aggiornare la scheda.";
+    get("tip").textContent = (values.goal ? label("goal") + " · " : "") + "Capelli " + label("texture").toLowerCase() + " · " + label("fringe") + " · " + label("routine") + ". Scegli una proposta per aggiornare la scheda.";
     get("pair").replaceChildren(document.getElementById(values.profile).querySelector(".hair-pair").cloneNode(true));
     get("compare").open = false;
     function select(button, cut) {

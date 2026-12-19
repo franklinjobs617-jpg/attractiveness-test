@@ -1,4 +1,4 @@
-import { displayDecimal, italiano, tr } from "./locale.js";
+import { displayDecimal, italiano, swedish, tr } from "./locale.js";
 import { readPhoto, analyze } from "./analysis.js";
 import { PhotoIssue } from "./scoring.js";
 import { portrait } from "./portrait.js";
@@ -76,6 +76,11 @@ function setShapeLink(link, shape, englishPath, alternate = false) {
     return;
   }
   link.href = englishPath + shape;
+  if (swedish) {
+    link.hreflang = "en-US";
+    link.textContent = (alternate ? "Jämför frisyrer" : "Frisyrtips") + " · " + tr(shapeNames[shape]) + " (engelska)";
+    return;
+  }
   link.textContent = alternate ? "Compare " + shapeNames[shape].toLowerCase() + " styles" : shapeNames[shape] + " haircut ideas";
 }
 

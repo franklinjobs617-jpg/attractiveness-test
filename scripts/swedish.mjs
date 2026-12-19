@@ -77,3 +77,35 @@ export async function symmetryPage(dist,base,alternates) {
   await mkdir(join(dist,sv),{recursive:true});
   await writeFile(join(dist,sv,"index.html"),top+tags+'<meta property="og:locale" content="sv_SE"></head>'+page);
 }
+
+export async function shapePage(dist,base,alternates) {
+  const en="/tools/face-shape-detector/", sv="/sv/ansiktsform/", it="/it/forma-del-viso/";
+  const tags=base?alternates(en,base).replaceAll("xhtml:link","link"):"";
+  const [head,body]=(await readFile(join(dist,en,"index.html"),"utf8")).split("</head>");
+  const title="Vilken ansiktsform har jag? Gratis test med foto | Face Scorecard";
+  const desc="Testa din ansiktsform med ett foto eller mät själv. Jämför sex ansiktsformer och få frisyrtips. Gratis utan konto. Bilden stannar på din enhet.";
+  const top=head.replace('lang="en-US"','lang="sv"')
+    .replace(/<title>.*?<\/title>/,'<title>'+title+'</title>')
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]+/g,"$1"+desc)
+    .replace(/(<meta property="og:title" content=")[^"]+/,"$1"+title)
+    .replaceAll("https://facescorecard.com"+en,"https://facescorecard.com"+sv)
+    .replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(_,raw)=>
+      jsonLd({...JSON.parse(raw),inLanguage:"sv",name:"Vilken ansiktsform har jag?"}));
+  const dict=JSON.parse(await readFile(new URL("../templates/locale/sv-shape.json",import.meta.url),"utf8"));
+  const page=localizeTemplate(body,{...messages,...dict},"sv shape",{allowUnused:true})
+    .replaceAll('href="'+en+'"','href="'+sv+'"')
+    .replaceAll('href="/tools/facial-symmetry-test/"','href="/sv/ansiktssymmetri/"')
+    .replaceAll('href="/"','href="/sv/"').replaceAll('href="/#','href="/sv/#')
+    .replace(/<a ([^>]*href="\/(?!sv\/|it\/)[^"]+"[^>]*)>/g,'<a $1 hreflang="en-US">')
+    .replace("</h1>",'</h1><small><a href="'+en+'" lang="en" hreflang="en-US">English</a> · Vissa guider är på engelska.</small>');
+  await mkdir(join(dist,sv),{recursive:true});
+  await writeFile(join(dist,sv,"index.html"),top+tags+'<meta property="og:locale" content="sv_SE"></head>'+page);
+  for (const path of [en,it,"/sv/","/sv/ansiktssymmetri/"]) {
+    const file=join(dist,path,"index.html");
+    let html=await readFile(file,"utf8");
+    if(path===en||path===it) html=html.replace("</head>",tags+"</head>")
+      .replace("</h1>",'</h1><a href="'+sv+'" lang="sv" hreflang="sv">Svenska</a>');
+    else html=html.replaceAll('href="'+en+'" hreflang="en-US"','href="'+sv+'"');
+    await writeFile(file,html);
+  }
+}

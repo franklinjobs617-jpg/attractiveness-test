@@ -5,7 +5,7 @@ import {join} from "node:path";
 // A change to any shared UI dependency must invalidate every importer,
 // including modules fetched only when the profile picker opens.
 export async function versionHome(dist,paths){
-  const modules=["invite-flow.js","specialty.js","eye-spacing.js","tool.js","profile.js","locale.js","locale/sv.js","locale/it.js",
+  const modules=["failure.js","invite-flow.js","specialty.js","eye-spacing.js","tool.js","profile.js","locale.js","locale/sv.js","locale/it.js",
     "share.js","demo.js","photo-insights.js","retake-plan.js","portrait-play.js","report-controls.js","report-events.js","insights-mode.js","camera.js",
     "profile-lab/lab.js","profile-lab/personal.js","profile-lab/cloud.js",
     "profile-lab/how/guide.js","analytics-choice.js","studio.css"];

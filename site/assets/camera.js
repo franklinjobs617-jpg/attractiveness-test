@@ -1,6 +1,6 @@
 import { tr } from "./locale.js";
 
-export function setupCamera(onPhoto, retakeOpener, onChooseFile) {
+export function setupCamera(onPhoto, retakeOpener, onChooseFile, issue=()=>{}) {
   const opener = document.getElementById("open-camera");
   const dialog = document.getElementById("camera-dialog");
   const video = document.getElementById("camera-video");
@@ -38,7 +38,8 @@ export function setupCamera(onPhoto, retakeOpener, onChooseFile) {
     const attempt = ++request;
     status.textContent = tr("Starting your camera…");
     video.hidden = false;
-    chooseFile.hidden = true;
+    // Keep the file picker reachable while a WebView permission prompt is pending.
+    chooseFile.hidden = false;
     capture.hidden = false;
     dialog.showModal();
     try {
@@ -55,8 +56,9 @@ export function setupCamera(onPhoto, retakeOpener, onChooseFile) {
       await video.play();
       if (!dialog.open || attempt !== request) return;
       enableCapture();
-    } catch {
+    } catch (error) {
       if (!dialog.open || attempt !== request) return;
+      issue(error?.name==="NotAllowedError"?"camera_denied":"camera_unavailable",isRetake);
       release();
       video.hidden = true;
       capture.hidden = true;
@@ -92,6 +94,7 @@ export function setupCamera(onPhoto, retakeOpener, onChooseFile) {
         .getContext("2d")
         .drawImage(video, 0, 0, output.width, output.height);
     } catch {
+      issue("camera_capture",isRetake);
       capture.disabled = false;
       status.textContent =
         tr("This frame could not be read. Try again or choose a photo.");
@@ -102,6 +105,7 @@ export function setupCamera(onPhoto, retakeOpener, onChooseFile) {
       (photo) => {
         if (!dialog.open || attempt !== request) return;
         if (!photo) {
+          issue("camera_capture",isRetake);
           capture.disabled = false;
           status.textContent =
             tr("This frame could not be saved. Take the photo again or choose a file.");

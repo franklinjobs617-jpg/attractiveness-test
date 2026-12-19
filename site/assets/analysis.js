@@ -163,8 +163,14 @@ export async function readPhoto(file, { preserveImage = false } = {}) {
   try {
     img.src = url;
     try {
-      await img.decode();
-    } catch {
+      let timer;
+      try {
+        await Promise.race([img.decode(),new Promise((_,reject)=>{
+          timer=setTimeout(()=>reject(new PhotoIssue("decode_timeout","This image could not be opened. Export a fresh JPG or PNG and try again.")),15000);
+        })]);
+      } finally { clearTimeout(timer); }
+    } catch (error) {
+      if(error instanceof PhotoIssue)throw error;
       if (heic)
         throw new PhotoIssue(
           "heic_decode",
@@ -189,6 +195,7 @@ export async function readPhoto(file, { preserveImage = false } = {}) {
     canvas.width = Math.round(img.naturalWidth * ratio);
     canvas.height = Math.round(img.naturalHeight * ratio);
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if(!ctx)throw new PhotoIssue("canvas_unavailable","This image could not be opened. Export a fresh JPG or PNG and try again.");
     if (!preserveImage) {
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);

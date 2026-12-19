@@ -1,3 +1,4 @@
+import { diagnose, beforeDeadline } from "./failure.js";
 import { setupFlow, stage } from "./invite-flow.js";
 import {setupPlay} from "./portrait-play.js";
 import { updateInsights } from "./insights-mode.js";
@@ -32,7 +33,27 @@ const retakeFeedback = select("retake-feedback");
 const viewScorecard = select("view-scorecard");
 const sampleRejection = select("sample-rejection");
 const recoverSample = select("recover-sample");
-let photoFailed = false;
+let photoFailed = false, lastFailure;
+function rememberFailure(reason,route){
+  photoFailed=true;
+  lastFailure=diagnose(reason,route)?{reason,route}:null;
+}
+window.addEventListener("fsc-measure-off",()=>{lastFailure=null});
+function restoreReport(){
+  if(!results.length)return;
+  report.hidden=false;
+  viewScorecard.hidden=false;
+}
+function failureText(reason) {
+  const copy={
+    model_timeout:["The model took too long to load. Check your connection and try again. If it persists, reload this page.","Modellen tog för lång tid att ladda. Kontrollera anslutningen och försök igen. Ladda om sidan om problemet kvarstår.","Il modello impiega troppo tempo. Controlla la connessione e riprova. Se necessario, ricarica la pagina."],
+    canvas_unavailable:["This device could not prepare the image. Close unused tabs and try a smaller copy.","Enheten kunde inte bearbeta bilden. Stäng oanvända flikar och prova en mindre bild.","Il dispositivo non riesce a elaborare la foto. Chiudi le schede inutilizzate e prova una copia più piccola."],
+    decode_timeout:["The photo took too long to open. Try a smaller JPEG.","Det tog för lång tid att öppna bilden. Prova en mindre JPEG-bild.","La foto impiega troppo tempo ad aprirsi. Prova un JPEG più piccolo."],
+    analysis:["The image could not be measured. Try a different photo or reload the page.","Bilden kunde inte mätas. Prova ett annat foto eller ladda om sidan.","Non è stato possibile misurare la foto. Prova un’altra foto o ricarica la pagina."],
+    file_read:["Could not read that file. Choose a local copy or use the camera.","Kunde inte läsa filen. Välj en lokal kopia eller använd kameran.","File illeggibile. Scegli una copia locale o usa la fotocamera."]
+  };
+  return copy[reason]?.[swedish?1:italiano?2:0];
+}
 let pickerRoute = "initial";
 let pendingPhoto;
 const reportControls = setupReportControls();
@@ -71,7 +92,11 @@ function countWhenVisible(heading, generationAtStart, kind, started, count) {
     )
       return;
     stopWatching();
-    if (kind === "photo") stage("complete");
+    if (kind === "photo") {
+      stage("complete");
+      if(lastFailure)diagnose(lastFailure.reason,lastFailure.route,true);
+      lastFailure=null;
+    }
     for (let index = 0; index < count; index++) {
       event(kind === "sample" ? "sample_complete" : "test_complete", {
         duration_ms: Math.round(performance.now() - started),
@@ -391,6 +416,7 @@ setupCamera(
     start([{ file: () => photo }], "photo", retake ? "retake" : "initial"),
   select("retake-camera"),
   (retake) => chooseFrom(retake ? "retake" : "initial"),
+  (reason,retake)=>diagnose(reason,retake?"retake":"initial"),
 );
 function clearPhotoCheck() {
   pendingPhoto = undefined;
@@ -433,6 +459,7 @@ function finish(measured, kind, run, started, status, baseline, preferences) {
       ? measured
       : [...(combine ? [previous] : []), ...measured];
   clearPhotoCheck();
+  resetResultView();
   if (kind === "photo") photoFailed = false;
   render(combine && !baseline && count === 1 ? preferences : undefined);
   updateInsights(kind);
@@ -468,7 +495,9 @@ async function start(entries, kind, route = "initial") {
   const baseline = route === "retake" ? pendingPhoto : undefined;
   const preferences = route === "compare" ? photoInsights.selection() : undefined;
   stopWatching();
-  resetResultView();
+  // Retain the last usable report until the replacement is validated.
+  report.hidden=true;
+  let phase="file_read";
   if (route !== "retake") clearPhotoCheck();
   for (const element of [feedback, compareFeedback, retakeFeedback])
     showMessage(element, "");
@@ -493,10 +522,12 @@ async function start(entries, kind, route = "initial") {
         if (run !== generation) return null;
         if (!analysisReady()) {
           showMessage(status, swedish ? "Laddar modellen på enheten…" : italiano ? "Caricamento del modello locale…" : "Loading the on-device model…");
-          await prepareAnalysis();
+          phase="model_load";
+          await beforeDeadline(prepareAnalysis(),25000,new PhotoIssue("model_timeout",failureText("model_timeout")));
           if (run !== generation) return null;
         }
         showMessage(status, swedish ? "Mäter ansiktets detaljer…" : italiano ? "Misurazione dei tratti del viso…" : "Measuring facial features…");
+        phase="analysis";
         prepared.push({
           canvas,
           inspection: await inspectPhoto(canvas),
@@ -518,6 +549,7 @@ async function start(entries, kind, route = "initial") {
     ) {
       photoFailed = false;
       showMessage(status, "");
+      restoreReport();
       showPhotoCheck({ ...prepared[0], started });
       event("photo_check_retake_offered");
       return;
@@ -526,8 +558,10 @@ async function start(entries, kind, route = "initial") {
       event("photo_retake_compared", {
         cleared_warning: !prepared[0].inspection.quality.caution,
       });
+    const measured=prepared.map(scored);
+    phase="render";
     finish(
-      prepared.map(scored),
+      measured,
       kind,
       run,
       started,
@@ -537,16 +571,18 @@ async function start(entries, kind, route = "initial") {
     );
   } catch (error) {
     if (run !== generation) return;
-    results = [];
+    if(phase==="render"){results=[];resetResultView()}
+    else restoreReport();
     const known = error instanceof PhotoIssue;
-    if (kind === "photo") photoFailed = true;
+    const reason=known?error.code:phase;
+    if (kind === "photo") rememberFailure(reason,route);
     if (route === "sample-rejection" && known) recoverSample.hidden = false;
     showMessage(
       status,
-      known
+      failureText(reason) || (known
         ? (route === "sample-rejection" ? tr("No score for this crop. ") : "") +
           tr(error.message)
-        : tr("The analysis could not finish on this device. Check your connection to load the tool, then try again."),
+        : tr("The analysis could not finish on this device. Check your connection to load the tool, then try again.")),
       true,
     );
     event(kind === "sample" ? "sample_error" : "test_error", {
@@ -565,9 +601,8 @@ function chooseFiles(files, route = "initial") {
     ++generation;
     stopWatching();
     setBusy(false);
-    results = [];
-    resetResultView();
-    photoFailed = true;
+    restoreReport();
+    rememberFailure("multiple_files",route);
     showMessage(
       statusFor(route),
       tr("Choose one photo at a time. Choose the next one after the scorecard appears."),
@@ -693,6 +728,7 @@ select("remove").addEventListener("click", () => {
   event(results.at(-1)?.kind === "sample" ? "sample_clear" : "test_clear");
   results = [];
   photoFailed = false;
+  lastFailure=null;
   resetResultView();
   showMessage(feedback, tr("Results cleared. You can choose another photo."));
   input.focus({ preventScroll: true });

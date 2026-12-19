@@ -53,6 +53,9 @@ export function italianAlternate(route) {
 }
 
 export function languageAlternates(route, origin) {
+  const hair=[["en-US","/guides/hairstyles-for-your-face-shape/"],["it","/it/tagli-capelli-forma-del-viso/"],["sv","/sv/frisyr-efter-ansiktsform/"]];
+  if (hair.some(([,path]) => path===route))
+    return [...hair,["x-default",hair[0][1]]].map(([lang,path]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${origin}${path}"/>`).join("");
   const detector="/tools/face-shape-detector/";
   const shapes=[["en-US",detector],["it","/it/forma-del-viso/"],["sv","/sv/ansiktsform/"],["x-default",detector]];
   if (shapes.some(([,path]) => path===route))
@@ -158,7 +161,7 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
         if (!body.includes(entry)) throw Error("Missing long face section");
         body = body.replace(entry, entry + '<p><a href="' + longFace.route + '">Tagli per viso lungo e magro: confronta corto, medio e lungo →</a></p>');
       }
-      finderAssets = '<link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=35"></script>';
+      finderAssets = '<link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=36"></script>';
     }
     if (special) finderAssets += '<link rel="stylesheet" href="/assets/long-face.css?v=35">';
     const output = join(dist, page.route.slice(1), "index.html");

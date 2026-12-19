@@ -1,3 +1,5 @@
+const sv = globalThis.document?.documentElement?.lang === "sv";
+const localCopy = sv ? (await import("./locale/sv-hair.js?v=36")).svHair : null;
 // The three columns explore perimeter, movement and parting at the chosen length.
 const cuts = {
   short: ["Corto pieno", "Pixie scalato", "Corto con riga laterale"],
@@ -45,7 +47,9 @@ const goals = {
     long: ["Segui una linea continua sotto le spalle.", "Inizia a scalare sotto la mandibola.", "Segui la linea del collo con la ciocca più lunga."],
   },
 };
-export function ideas({profile, size, texture, routine, fringe, style, goal}) {
+const italianCopy = {cuts, profiles, textures, finishes, fringes, routines};
+export function ideas({profile, size, texture, routine, fringe, style, goal}, copy = localCopy || italianCopy) {
+  const {cuts, profiles, textures, finishes, fringes, routines} = copy;
   // Prefer a finish the visitor can maintain. Shape is an aesthetic cue, not a rating.
   const rank = routine === "air" ? [3,0,1] : routine === "styled" ? [0,3,1] : [1,0,2];
   if (texture === "curly" || texture === "coily" || texture === "wavy") rank[1] += 2;
@@ -68,7 +72,7 @@ function track(action) {
   if (window.fscAnalyticsAllowed !== true || document.querySelector('meta[name="robots"][content*="noindex"]')) return false;
   try {
     if (typeof window.gtag !== "function") return false;
-    window.gtag("event", "hairstyle_" + action, {send_to:"G-98LJG0BNMW", tool_id:"hairstyle_finder", content_group:"it_hair"});
+    window.gtag("event", "hairstyle_" + action, {send_to:"G-98LJG0BNMW", tool_id:"hairstyle_finder", content_group:sv ? "sv_hair" : "it_hair"});
     return true;
   } catch { return false; }
 }
@@ -81,7 +85,7 @@ function initFinder() {
   const cta = document.querySelector('.hair-hero a[href="#hair-shapes"]');
   if (cta) {
     cta.href = "#cut-finder";
-    cta.textContent = "Trova il tuo taglio";
+    cta.textContent = sv ? "Hitta din frisyr" : "Trova il tuo taglio";
   }
   for (const link of document.querySelectorAll("[data-length]")) {
     link.hidden = false;
@@ -92,6 +96,7 @@ function initFinder() {
     });
   }
   get("finder").hidden = false;
+  form.querySelector("button").disabled = false;
   const applyShape = key => {
     if (form.elements.goal || !Object.hasOwn(profiles, key)) return;
     shape.value = key;
@@ -102,14 +107,14 @@ function initFinder() {
     const entry = document.createElement("a");
     entry.href = "#cut-finder";
     entry.className = "button primary cut-entry";
-    entry.textContent = "Personalizza tre tagli per questo viso";
+    entry.textContent = sv ? "Få tre frisyrförslag" : "Personalizza tre tagli per questo viso";
     entry.addEventListener("click", () => applyShape(section.id));
     section.querySelector(".hair-start-brief").before(entry, document.createElement("br"));
   }
   applyShape(location.hash.slice(1));
   window.addEventListener("hashchange", () => applyShape(location.hash.slice(1)));
   const query = new URLSearchParams(location.search);
-  if (query.get("utm_source") === "share" && query.get("utm_medium") === "referral" && query.get("utm_campaign") === "haircut_it") {
+  if (query.get("utm_source") === "share" && query.get("utm_medium") === "referral" && query.get("utm_campaign") === (sv ? "haircut_sv" : "haircut_it")) {
     if (!track("return")) window.addEventListener("fsc-measure-ready", () => track("return"), {once:true});
   }
   let started = false;
@@ -125,17 +130,19 @@ function initFinder() {
     const label = key => form.elements[key].selectedOptions[0].text;
     const list = get("list");
     list.replaceChildren();
-    get("title").textContent = "Tre idee per un viso " + label("profile").toLowerCase();
-    get("tip").textContent = (values.goal ? label("goal") + " · " : "") + "Capelli " + label("texture").toLowerCase() + " · " + label("fringe") + " · " + label("routine") + ". Scegli una proposta per aggiornare la scheda.";
+    get("title").textContent = sv ? "Tre frisyrförslag · " + label("profile") + " ansiktsform" : "Tre idee per un viso " + label("profile").toLowerCase();
+    get("tip").textContent = sv ? label("size") + " hår · " + label("texture") + " · " + label("fringe") + ". Välj ett förslag för att uppdatera texten till frisören." : (values.goal ? label("goal") + " · " : "") + "Capelli " + label("texture").toLowerCase() + " · " + label("fringe") + " · " + label("routine") + ". Scegli una proposta per aggiornare la scheda.";
     get("pair").replaceChildren(document.getElementById(values.profile).querySelector(".hair-pair").cloneNode(true));
     get("compare").open = false;
     function select(button, cut) {
       for (const card of list.children) {
         const active = card === button;
         card.setAttribute("aria-pressed", String(active));
-        card.lastElementChild.textContent = active ? "✓ Nella scheda" : "Scegli questo taglio";
+        card.lastElementChild.textContent = sv ? (active ? "✓ Ditt val" : "Välj frisyren") : active ? "✓ Nella scheda" : "Scegli questo taglio";
       }
-      const text = "Vorrei provare un taglio di questo tipo: " + cut.title + ". Mi interessa perché " + cut.why +
+      const text = sv ? "Jag vill prova ”" + cut.title + "” eftersom " + cut.why + ". Jag har " +
+        label("texture").toLowerCase() + " hår. " + cut.advice + " " + cut.finish + " " + cut.note :
+        "Vorrei provare un taglio di questo tipo: " + cut.title + ". Mi interessa perché " + cut.why +
         ". Ho i capelli " + label("texture").toLowerCase() + ". " + cut.advice + " " + cut.finish + " " + cut.note;
       get("text").textContent = text;
       get("status").textContent = "";
@@ -147,7 +154,7 @@ function initFinder() {
     for (const cut of choices) {
       const button = document.createElement("button");
       button.type = "button";
-      for (const [tag, text] of [["strong",cut.title],["span","Perché funziona: " + cut.why + "."],["span",cut.advice + " " + cut.finish],["strong",""]]) {
+      for (const [tag, text] of [["strong",cut.title],["span",(sv ? "Så påverkas formen: " : "Perché funziona: ") + cut.why + "."],["span",cut.advice + " " + cut.finish],["strong",""]]) {
         const node = document.createElement(tag);
         node.textContent = text;
         button.append(node);
@@ -163,31 +170,32 @@ function initFinder() {
   get("compare").addEventListener("toggle", e => { if (e.target.open) track("compare"); });
   get("download").addEventListener("click", () => track("save"));
   const invite = "Che taglio sceglieresti? Trova tre idee su Face Scorecard. https://facescorecard.com/it/tagli-capelli-forma-del-viso/?utm_source=share&utm_medium=referral&utm_campaign=haircut_it#cut-finder";
+  const swedishInvite = "Vilken frisyr skulle du välja? Få tre egna förslag på Face Scorecard. https://facescorecard.com/sv/frisyr-efter-ansiktsform/?utm_source=share&utm_medium=referral&utm_campaign=haircut_sv#cut-finder";
   async function copy(isInvite) {
     const status = get(isInvite ? "sent" : "status");
-    const text = isInvite ? invite : get("text").textContent;
+    const text = isInvite ? (sv ? swedishInvite : invite) : get("text").textContent;
     try {
       await navigator.clipboard.writeText(text);
-      status.textContent = isInvite ? "Invito copiato." : "Scheda copiata.";
+      status.textContent = sv ? (isInvite ? "Inbjudan kopierad." : "Förslaget kopierat.") : isInvite ? "Invito copiato." : "Scheda copiata.";
       track(isInvite ? "invite" : "copy");
     } catch {
       if (isInvite) {
         const box = get("message");
-        box.value = invite;
+        box.value = text;
         box.hidden = false;
         box.focus();
         box.select();
       } else {
         window.getSelection().selectAllChildren(get("text"));
       }
-      status.textContent = "Testo selezionato. Usa il comando Copia del dispositivo.";
+      status.textContent = sv ? "Texten är markerad. Välj Kopiera på din enhet." : "Testo selezionato. Usa il comando Copia del dispositivo.";
     }
   }
   get("invite").onclick = () => copy(true);
   get("copy").onclick = () => copy(false);
   get("vote").onclick = () => {
     const ok = track("tryon_interest");
-    get("voted").textContent = ok ? "Grazie! Risposta in coda per le statistiche." : "Risposta non inviata. Analisi disattivata o non disponibile.";
+    get("voted").textContent = sv ? (ok ? "Tack! Ditt svar ligger i kö för statistik." : "Svaret skickades inte. Analys är avstängd eller inte tillgänglig.") : ok ? "Grazie! Risposta in coda per le statistiche." : "Risposta non inviata. Analisi disattivata o non disponibile.";
     get("vote").disabled = ok;
   };
 }

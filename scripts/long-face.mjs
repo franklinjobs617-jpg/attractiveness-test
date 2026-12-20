@@ -10,7 +10,7 @@ export const longFace = {
 };
 
 // Same head and shoulders, changing only the hair outline and the length marker.
-function lengthDrawing(size) {
+export function lengthDrawing(size) {
   const [end,back,front] = {
     short: [46, "M33 48Q21 5 60 5T87 48Z","M30 44Q23 8 59 5Q99 4 89 45L79 29L66 36L69 27L45 37L46 29Z"],
     medium:[78,"M26 78Q15 5 60 5T94 78Z","M29 78Q12 9 58 5Q101 3 90 78L80 76Q88 40 65 23Q41 40 40 45L40 77Z"],

@@ -1,3 +1,4 @@
+import {shapeCuts,shapePage} from "./shape-cuts.mjs";
 import {longFace, renderLongFace} from "./long-face.mjs";
 import { application, jsonLd } from "./structured-data.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -5,7 +6,7 @@ import { dirname, join } from "node:path";
 import { localizeTemplate } from "./localize-template.mjs";
 
 export const italianPages = [
-  longFace,
+  longFace, ...shapeCuts,
   {
     route: "/it/", equivalent: "/", dictionary: "home",
     title: "Test bellezza viso da foto | Face Scorecard",
@@ -115,7 +116,7 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
   const dictionary = async (name) => JSON.parse(await readFile(join(sourceDir, "../templates/locale/it", name + "-rendered.json"), "utf8"));
   const chrome = await dictionary("chrome");
   for (const page of italianPages) {
-    const special = page === longFace;
+    const special = page === longFace || shapeCuts.includes(page);
     const source = renderedPages.get(page.source || page.equivalent);
     if (!source) throw new Error("Missing shared page for " + page.route);
 
@@ -151,12 +152,17 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
     if (page.dictionary === "hair" || special) {
       const template = await readFile(join(sourceDir, "../templates/locale/it/cut-finder.html"), "utf8");
       if (special) {
-        body = localLinks(nav) + await renderLongFace(sourceDir, template) + localLinks(footerWithLanguage);
+        body = localLinks(nav) + (page === longFace ? await renderLongFace(sourceDir, template) : shapePage(page,template)) + localLinks(footerWithLanguage);
       } else {
         const profiles = body.match(/<select id="hair-brief-shape">([\s\S]+?)<\/select>/)?.[1];
         const anchor = '<nav class="wrap hair-jumps"';
         if (!profiles || !body.includes(anchor)) throw new Error("Missing haircut guide controls");
         body = body.replace(anchor, template.replace("{{profiles}}", profiles) + anchor);
+        for (const item of shapeCuts) {
+          const h = "<h2>"+item.anchor+"</h2>";
+          if (!body.includes(h)) throw Error("Missing guide section "+item.key);
+          body = body.replace(h,h+'<p><a href="'+item.route+'">Confronta corti, medi e lunghi per il viso '+item.label+' →</a></p>');
+        }
         const entry = '<h2>Tagli per il viso allungato</h2>';
         if (!body.includes(entry)) throw Error("Missing long face section");
         body = body.replace(entry, entry + '<p><a href="' + longFace.route + '">Tagli per viso lungo e magro: confronta corto, medio e lungo →</a></p>');

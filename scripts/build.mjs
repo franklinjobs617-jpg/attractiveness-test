@@ -719,7 +719,7 @@ for (const [pkg, files] of [
   );
 }
 const publicPaths = releaseRoutes.map(([route]) => route).filter((route) => route !== "/404");
-if (!pslOnly) publicPaths.push(...italianPages.map(({ route }) => route));
+if (!pslOnly) publicPaths.push(...frameRoutes,...italianPages.map(({ route }) => route));
 if (!pslOnly) {
   publicPaths.push("/sv/frisyr-efter-ansiktsform/","/sv/ansiktsform/","/sv/","/sv/ansiktssymmetri/");
   for (const route of ["/","/it/"]) {
@@ -737,7 +737,7 @@ if (!pslOnly) {
 const alternateNamespace = pslOnly ? "" : ' xmlns:xhtml="http://www.w3.org/1999/xhtml"';
 const siteMap = publicPaths
   .map((route) => "<url><loc>" + base + route + "</loc>" +
-    (pslOnly ? "" : languageAlternates(route, base)) + "</url>")
+    (pslOnly ? "" : (frameLinks(route, base) || languageAlternates(route, base))) + "</url>")
   .join("");
 if (production)
   await writeFile(
@@ -764,7 +764,7 @@ await writeFile(
 );
 console.log(
   "Built " +
-    (releaseRoutes.length + (pslOnly ? 0 : italianPages.length + 4)) +
+    (releaseRoutes.length + (pslOnly ? 0 : italianPages.length + 4 + frameRoutes.length)) +
     " routes for " +
     (production ? base : "private preview (noindex)"),
 );
@@ -783,4 +783,6 @@ if (!pslOnly) await (await import("./swedish.mjs")).swedish(dist,base);
 if (!pslOnly) await (await import("./swedish.mjs")).symmetryPage(dist,production?base:"",languageAlternates);
 if (!pslOnly) await (await import("./swedish.mjs")).shapePage(dist,production?base:"",languageAlternates);
 if (!pslOnly) await (await import("./swedish.mjs")).hairPage(dist,production?base:"",languageAlternates);
+import {buildFrames,frameRoutes,frameLinks} from "./frames.mjs";
+if (!pslOnly) await buildFrames(dist,production?base:"");
 if (!pslOnly) await (await import("./version-home.mjs")).versionHome(dist,publicPaths);

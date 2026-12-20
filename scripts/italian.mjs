@@ -1,3 +1,4 @@
+import {lengthStudio} from "./length-studio.mjs";
 import {barber,barberPage} from "./barber.mjs";
 import {shapeCuts,shapePage} from "./shape-cuts.mjs";
 import {longFace, renderLongFace} from "./long-face.mjs";
@@ -159,7 +160,7 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
     } else if (page.dictionary === "hair" || special) {
       const template = await readFile(join(sourceDir, "../templates/locale/it/cut-finder.html"), "utf8");
       if (special) {
-        body = localLinks(nav) + (page === longFace ? await renderLongFace(sourceDir, template) : shapePage(page,template)) + localLinks(footerWithLanguage);
+        body = localLinks(nav) + lengthStudio(page === longFace ? await renderLongFace(sourceDir, template) : shapePage(page,template),page.key || "oblong") + localLinks(footerWithLanguage);
       } else {
         const profiles = body.match(/<select id="hair-brief-shape">([\s\S]+?)<\/select>/)?.[1];
         const anchor = '<nav class="wrap hair-jumps"';
@@ -175,9 +176,9 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
         if (!body.includes(entry)) throw Error("Missing long face section");
         body = body.replace(entry, entry + '<p><a href="' + longFace.route + '">Tagli per viso lungo e magro: confronta corto, medio e lungo →</a></p>');
       }
-      finderAssets = '<link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=36"></script>';
+      finderAssets = '<link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=392"></script>';
     }
-    if (special && page !== barber) finderAssets += '<link rel="stylesheet" href="/assets/long-face.css?v=35">';
+    if (special && page !== barber) finderAssets += '<link rel="stylesheet" href="/assets/long-face.css?v=392"><noscript><style>#look-go{display:none}</style></noscript>';
     const output = join(dist, page.route.slice(1), "index.html");
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(page.title)}</title>

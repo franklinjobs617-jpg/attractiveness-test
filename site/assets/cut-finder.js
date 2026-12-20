@@ -48,7 +48,7 @@ const goals = {
   },
 };
 const italianCopy = {cuts, profiles, textures, finishes, fringes, routines};
-export function ideas({profile, size, texture, routine, fringe, style, goal}, copy = localCopy || italianCopy) {
+export function ideas({profile, size, texture, routine, fringe, style, goal, intent}, copy = localCopy || italianCopy) {
   const {cuts, profiles, textures, finishes, fringes, routines} = copy;
   // Prefer a finish the visitor can maintain. Shape is an aesthetic cue, not a rating.
   const rank = routine === "air" ? [3,0,1] : routine === "styled" ? [0,3,1] : [1,0,2];
@@ -58,11 +58,26 @@ export function ideas({profile, size, texture, routine, fringe, style, goal}, co
   if (profile === "round" || profile === "square") rank[2] += 1;
   if (profile === "oblong" || profile === "heart") rank[0] += 1;
   if (goal === "line") rank[size === "short" ? 1 : 0] += 3;
+  const reasons = {
+    round:{
+      echo:["il contorno pieno accompagna la curva delle guance","gli strati creano un punto di volume vicino agli zigomi","la riga laterale porta una ciocca lungo il profilo della guancia"],
+      contrast:["un bordo regolare evita di allargare il taglio agli zigomi","gli strati spostano il volume sopra o sotto le guance","la riga spostata lascia visibile un lato del viso"]
+    },
+    square:{
+      echo:["il bordo definito richiama la linea della mandibola","gli strati portano lo sguardo verso l’angolo della mascella","la riga asimmetrica mette in luce un lato della mandibola"],
+      contrast:["le punte arrotondate fanno da contrappunto alla mandibola","il movimento attraversa la linea della mascella","la diagonale alla tempia spezza il parallelismo con la mandibola"]
+    }
+  };
+  const wishes = {
+    round:{echo:["Lasciamo pienezza davanti alle orecchie.","Proviamo la prima curva allo zigomo.","Seguiamo la curva della guancia con la ciocca laterale."],contrast:["Teniamo il volume più in alto che ai lati.","Spostiamo il volume lontano dalle guance.","Creiamo una diagonale che scopra una guancia."]},
+    square:{echo:["Riprendiamo l’inclinazione della mandibola nel contorno del taglio.","Lasciamo la curva più ampia vicino alla mandibola.","Scopriamo l’angolo della mandibola su un lato."],contrast:["Arrotondiamo le punte intorno al viso.","Evitiamo che l’onda si fermi proprio sull’angolo.","Proviamo una diagonale morbida sulla tempia."]}
+  };
+  if(intent)rank[intent==="echo"?0:1]+=4;
   const order = [0,1,2].sort((a,b) => rank[b] - rank[a]);
   return order.map(i => ({
     title: cuts[size][i],
-    why: goal === "line" ? ["il bordo continuo sottolinea la linea del taglio", "il movimento segue la direzione verticale", "la diagonale accompagna il profilo"][i] : profiles[profile][i],
-    advice: (goal ? goals[goal][size][i] + " " : "") + textures[texture][i],
+    why: intent ? reasons[profile][intent][i] : goal === "line" ? ["il bordo continuo sottolinea la linea del taglio", "il movimento segue la direzione verticale", "la diagonale accompagna il profilo"][i] : profiles[profile][i],
+    advice: (intent ? wishes[profile][intent][i]+" " : "") + (goal ? goals[goal][size][i] + " " : "") + textures[texture][i],
     finish: finishes[style][i],
     note: [fringes[fringe], routines[routine]].join(" "),
   }));
@@ -81,6 +96,33 @@ function initFinder() {
   const get = id => document.getElementById("cut-" + id);
   const form = get("options");
   const shape = form.elements.profile;
+  const looks = [...document.querySelectorAll("[data-look]")];
+  const go=document.getElementById("look-go");
+  function showLook(){
+    for(const link of looks){
+      if(link.dataset.look===form.elements.size.value){
+        link.setAttribute("aria-current","true");
+        document.getElementById("look-advice").textContent=link.dataset.hint;
+        go.textContent="Personalizza · "+link.textContent.trim()+" →";
+      } else link.removeAttribute("aria-current");
+    }
+  }
+  if(looks.length){
+    go.inert=false;
+    looks.forEach(link=>link.addEventListener("click",event=>{
+      event.preventDefault();
+      form.elements.size.value=link.dataset.look;
+      form.elements.size.dispatchEvent(new Event("change",{bubbles:true}));
+      track("length_pick");
+    }));
+    form.elements.size.addEventListener("change",showLook);
+    showLook();
+  }
+  const png=document.createElement("button");
+  png.type="button";png.id="cut-image";png.className="button";
+  png.textContent=sv?"Spara med exempelbild (.png)":"Salva con esempio (.png)";
+  get("download").after(" ",png);
+
   const result = get("result");
   const cta = document.querySelector('.hair-hero a[href="#hair-shapes"]');
   if (cta) {
@@ -98,7 +140,7 @@ function initFinder() {
   get("finder").hidden = false;
   form.querySelector("button").disabled = false;
   const applyShape = key => {
-    if (form.elements.goal || !Object.hasOwn(profiles, key)) return;
+    if (shape.options.length===1 || form.elements.goal || !Object.hasOwn(profiles, key)) return;
     shape.value = key;
     result.hidden = true;
   };
@@ -132,7 +174,7 @@ function initFinder() {
     list.replaceChildren();
     get("title").textContent = sv ? "Tre frisyrförslag · " + label("profile") + " ansiktsform" : "Tre idee per un viso " + label("profile").toLowerCase();
     get("tip").textContent = sv ? label("size") + " hår · " + label("texture") + " · " + label("fringe") + ". Välj ett förslag för att uppdatera texten till frisören." : (values.goal ? label("goal") + " · " : "") + "Capelli " + label("texture").toLowerCase() + " · " + label("fringe") + " · " + label("routine") + ". Scegli una proposta per aggiornare la scheda.";
-    get("pair").replaceChildren(document.getElementById(values.profile).querySelector(".hair-pair").cloneNode(true));
+    get("pair").replaceChildren((looks.length ? document.querySelector(".lf-section .hair-pair") : document.getElementById(values.profile).querySelector(".hair-pair")).cloneNode(true));
     get("compare").open = false;
     function select(button, cut) {
       for (const card of list.children) {
@@ -144,6 +186,17 @@ function initFinder() {
         label("texture").toLowerCase() + " hår. " + cut.advice + " " + cut.finish + " " + cut.note :
         "Vorrei provare un taglio di questo tipo: " + cut.title + ". Mi interessa perché " + cut.why +
         ". Ho i capelli " + label("texture").toLowerCase() + ". " + cut.advice + " " + cut.finish + " " + cut.note;
+      png.onclick=async()=>{
+        const index=looks.findIndex(l=>l.dataset.look===values.size);
+        const image=index>=0?looks[index].querySelector("img"):get("pair").querySelector("img");
+        try{
+          const {saveVisual}=await import("./visual-note.js?v=392");
+          await saveVisual({image,index:Math.max(0,index),columns:index>=0?3:1,heading:cut.title,
+            caption:sv?"AI-bilder som visar två silhuetter. Se texten för ditt val.":index>=0?"Esempio IA di lunghezza. Per i dettagli segui la scheda.":"Due profili illustrativi (IA). Per il taglio segui la scheda.",
+            body:text,name:"face-scorecard"});
+          track("save");
+        }catch{get("status").textContent=sv?"Bilden kunde inte sparas. Spara texten i stället.":"Immagine non disponibile. Salva il testo della scheda."}
+      };
       get("text").textContent = text;
       get("status").textContent = "";
       if (file) URL.revokeObjectURL(file);

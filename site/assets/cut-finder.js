@@ -58,15 +58,25 @@ export function ideas({profile, size, texture, routine, fringe, style, goal, int
   if (profile === "round" || profile === "square") rank[2] += 1;
   if (profile === "oblong" || profile === "heart") rank[0] += 1;
   if (goal === "line") rank[size === "short" ? 1 : 0] += 3;
+  const reasons = {
+    round:{
+      echo:["il contorno pieno accompagna la curva delle guance","gli strati creano un punto di volume vicino agli zigomi","la riga laterale porta una ciocca lungo il profilo della guancia"],
+      contrast:["un bordo regolare evita di allargare il taglio agli zigomi","gli strati spostano il volume sopra o sotto le guance","la riga spostata lascia visibile un lato del viso"]
+    },
+    square:{
+      echo:["il bordo definito richiama la linea della mandibola","gli strati portano lo sguardo verso l’angolo della mascella","la riga asimmetrica mette in luce un lato della mandibola"],
+      contrast:["le punte arrotondate fanno da contrappunto alla mandibola","il movimento attraversa la linea della mascella","la diagonale alla tempia spezza il parallelismo con la mandibola"]
+    }
+  };
   const wishes = {
-    round:{echo:["Lasciamo pienezza davanti alle orecchie.","Proviamo la prima curva allo zigomo.","Seguiamo la curva della guancia con il ciuffo."],contrast:["Teniamo il volume più in alto che ai lati.","Spostiamo il volume lontano dalle guance.","Creiamo una diagonale che scopra una guancia."]},
-    square:{echo:["Seguiamo la linea della mandibola con il bordo.","Lasciamo la curva più ampia vicino alla mandibola.","Scopriamo l’angolo della mandibola su un lato."],contrast:["Arrotondiamo le punte intorno al viso.","Evitiamo che l’onda si fermi proprio sull’angolo.","Proviamo una diagonale morbida sulla tempia."]}
+    round:{echo:["Lasciamo pienezza davanti alle orecchie.","Proviamo la prima curva allo zigomo.","Seguiamo la curva della guancia con la ciocca laterale."],contrast:["Teniamo il volume più in alto che ai lati.","Spostiamo il volume lontano dalle guance.","Creiamo una diagonale che scopra una guancia."]},
+    square:{echo:["Riprendiamo l’inclinazione della mandibola nel contorno del taglio.","Lasciamo la curva più ampia vicino alla mandibola.","Scopriamo l’angolo della mandibola su un lato."],contrast:["Arrotondiamo le punte intorno al viso.","Evitiamo che l’onda si fermi proprio sull’angolo.","Proviamo una diagonale morbida sulla tempia."]}
   };
   if(intent)rank[intent==="echo"?0:1]+=4;
   const order = [0,1,2].sort((a,b) => rank[b] - rank[a]);
   return order.map(i => ({
     title: cuts[size][i],
-    why: intent ? (intent==="echo" ? (profile==="round" ? "il volume laterale incornicia le guance" : "il taglio fa risaltare la mandibola") : (profile==="round"?"la linea lascia più spazio ai lati del viso":"le linee morbide contrastano con la mandibola")) : goal === "line" ? ["il bordo continuo sottolinea la linea del taglio", "il movimento segue la direzione verticale", "la diagonale accompagna il profilo"][i] : profiles[profile][i],
+    why: intent ? reasons[profile][intent][i] : goal === "line" ? ["il bordo continuo sottolinea la linea del taglio", "il movimento segue la direzione verticale", "la diagonale accompagna il profilo"][i] : profiles[profile][i],
     advice: (intent ? wishes[profile][intent][i]+" " : "") + (goal ? goals[goal][size][i] + " " : "") + textures[texture][i],
     finish: finishes[style][i],
     note: [fringes[fringe], routines[routine]].join(" "),

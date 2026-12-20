@@ -28,6 +28,7 @@ test("a change of purpose modifies the recommendation and the instructions",()=>
           for(const fringe of ["yes","no","maybe"]){
             const settings={profile,texture,size,routine,fringe,style:"any"};
             const [a,b]=["echo","contrast"].map(intent=>ideas({...settings,intent}));
+            for(const result of [a,b])assert.equal(new Set(result.map(c=>c.why)).size,3);
             assert.notDeepEqual(a.map(v=>v.title),b.map(v=>v.title));
             for(const cut of a)assert.notEqual(cut.advice,b.find(v=>v.title===cut.title).advice);
           }

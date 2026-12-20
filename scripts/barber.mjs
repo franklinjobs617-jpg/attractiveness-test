@@ -51,6 +51,30 @@ export function barberPage(){
     <div class="bb-actions"><a class="button primary" href="#scheda">Prepara la scheda ↓</a><a href="#confronto">Confronta le sfumature</a></div>
   </div></section>
   <div class="wrap bb-content">
+    <section id="sondaggio" aria-labelledby="vote-title" hidden>
+      <div class="vote-copy">
+        <p class="bb-kicker">A o B? · Solo esempi illustrativi</p>
+        <h2 id="vote-title">Chiedi agli amici</h2>
+        <p id="vote-hint">Invia le due immagini di esempio e scopri quale taglio preferiscono.</p>
+        <p id="vote-pair"></p>
+        <div class="bb-actions"><button class="button primary" id="vote-create">Crea un sondaggio</button>
+          <button class="button primary" id="vote-share" hidden>Condividi</button>
+          <button class="button secondary" id="vote-copy" hidden>Copia il link</button>
+          <button class="button secondary" id="vote-refresh" hidden>Aggiorna voti</button>
+        </div>
+        <input type="text" id="vote-link" aria-label="Link al sondaggio" readonly hidden>
+        <p id="vote-status" role="status"></p>
+        <small>Chi ha il link può votare e vedere i totali per 7 giorni. Nessuna foto personale, scheda o nome. Il browser può ricordare che hai votato. <a href="/it/privacy/#hair-votes">Privacy</a></small>
+      </div>
+      <div id="vote-box" hidden>
+        <div id="vote-picture"></div>
+        <div id="vote-options" class="bb-picks"><button data-vote="a"></button><button data-vote="b"></button></div>
+        <p id="vote-totals" aria-live="polite"></p>
+        <div class="vote-bar" aria-hidden="true"><span></span></div>
+        <small id="vote-expiry"></small>
+        <a href="#main" id="vote-again">Crea un altro sondaggio →</a>
+      </div>
+    </section>
     <section id="scheda"><div>
       <p class="bb-kicker">La tua scelta</p><h2>Cosa dire al barbiere</h2>
       <p id="bb-cue">${examples[0].cue}</p>

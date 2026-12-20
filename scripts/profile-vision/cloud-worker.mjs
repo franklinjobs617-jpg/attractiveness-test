@@ -1,3 +1,4 @@
+import { hairVote } from "./hair-vote.mjs";
 import { restricted } from "../analytics-regions.mjs";
 import { ensure, reserve, consume, settle } from "./quota.mjs";
 import { parsePair, maxLength } from "./pair.mjs";
@@ -78,6 +79,7 @@ async function empty(request){
 }
 export async function handle(request,env,{send=fetch,gate=null}={}){
   const url=new URL(request.url);
+  if(url.pathname==="/api/hair-vote")return hairVote(request,env.FSC_QUOTA,json);
   if(url.pathname==="/api/analytics-choice"){
     if(request.method!=="GET")return json(405);
     const country=request.cf?.country;

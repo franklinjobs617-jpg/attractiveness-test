@@ -1,0 +1,58 @@
+.barber{color:#17271f;line-height:1.55;overflow-wrap:anywhere;background:#faf9f4}
+.bb-intro{background:#eeefe6;border-bottom:1px solid #dadacc;padding:clamp(1.3rem,4vw,3.7rem) 0}
+.bb-layout{display:grid;grid-template-columns: .85fr 1.15fr;column-gap:5%;align-items:center}
+.bb-brief{align-self:end}
+.bb-back,.bb-gallery figcaption,.bb-kicker{font-size:.88rem;color:#465645}
+.barber h1,.barber h2,.barber h3{font-family:var(--display);font-weight:760;letter-spacing:-.045em;line-height:1.06;color:#192a23}
+.barber h1{font-size:clamp(2.6rem,5.2vw,4.65rem);margin:1.4rem 0 .9rem}
+.barber h1 em{color:#436744;white-space:nowrap;font-style:normal}
+.barber h2{font-size:clamp(1.8rem,3vw,2.65rem);margin:0 0 1rem}
+.barber h3{font-size:1.38rem;margin:1.3rem 0 .6rem}
+.bb-brief p,.bb-content{font-size:1.075rem}
+.bb-gallery{grid-column:2;grid-row:1/3;min-width:0;align-self:center}
+.bb-picture{aspect-ratio:2;position:relative;overflow:hidden;border-radius:1.1rem 1.1rem 0 0;background:#d8c5b4}
+.bb-picture img{display:block;width:100%;height:auto;position:absolute;top:0}
+.bb-low img{top:auto;bottom:0}
+.bb-picks,.bb-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:6px}
+.bb-picks button,.bb-switch button{background:#fff;color:#223326;border:1px solid #bfc7b5;border-radius:.6rem;font-weight:650;min-height:46px;transition:background-color .12s}
+.bb-picks button{display:flex;align-items:center;gap:10px;padding:.8rem;text-align:left;line-height:1.2}
+.bb-picks b{background:#f1f2eb;padding:.5rem .72rem;border-radius:50%;color:#2b452c}
+.bb-picks small{display:block;font-weight:450;margin-top:.3rem}
+.bb-gallery figcaption{text-align:center;font-size:.8rem}
+.bb-switch{grid-template-columns:repeat(3,1fr);max-width:22rem;margin-top:1.4rem}
+.bb-switch button[aria-pressed=true],.bb-picks button[aria-pressed=true] b,.barber .primary{background:#234533;color:white;border-color:#234533}
+.bb-picks button[aria-pressed=true]{background:#e1f3bd;border-color:#234533;box-shadow:inset 0 0 0 1px #234533}
+.bb-actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;align-self:start;margin-top:1.1rem;font-weight:650;font-size:.96rem}
+.bb-content section{padding-block:clamp(1.7rem,4vw,3.5rem);border-bottom:1px solid #d5dbd2}
+.bb-content p{max-width:75ch;margin-bottom:.95rem}
+.bb-kicker{font-weight:750;text-transform:uppercase;letter-spacing:.1em;font-size:.77rem}
+#scheda{display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:start}
+.bb-note,.bb-cards article{border:1px solid #d0d8c9;border-radius:1rem;padding:clamp(1rem,2.4vw,2rem);background:#fff}
+.bb-note{background:#edf2e3}
+.bb-note h3{margin:.3rem 0 .8rem;font-size:1.7rem}
+#bb-settings{display:grid;gap:.8rem;grid-template-columns:1fr 1fr;font-weight:650;font-size:.98rem}
+#bb-settings label{min-width:0}
+#bb-settings select{font:inherit;font-weight:450;width:100%;display:block;color:#1e2d24;padding:.5rem .3rem;margin-top:.3rem;border:1px solid #8e9b8d;border-radius:.5rem;background:white;min-height:46px}
+#bb-status{font-size:.88rem;margin:.4rem 0 0}
+.bb-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.bb-cards svg{background:#f7f4ed;display:block;width:100%;border-radius:.8rem}
+.bb-cards p{font-size:1rem;margin:.6rem 0 0}
+@media(max-width:900px){
+ .bb-layout,#scheda{grid-template-columns:1fr;gap:1rem}
+ .bb-gallery{grid-column:1;grid-row:auto}
+ .bb-actions{margin-top:.1rem}
+ .bb-note .bb-actions{margin-top:1rem}
+ .barber h1{font-size:clamp(2.35rem,8vw,3.25rem);margin:.75rem 0}
+ .bb-switch{margin:1rem 0 0;max-width:none}
+ .bb-cards{grid-template-columns:1fr}
+ .bb-cards svg{width:33%;float:left;margin-right:1rem}
+ .bb-cards h3{margin:0 0 .5rem}
+}
+@media(max-width:540px){
+ .bb-picks button{flex-direction:column;align-items:start;gap:3px;font-size:.94rem;padding:.65rem}
+ .bb-picks b{padding:.24rem .45rem;font-size:.8rem}
+ .bb-brief p,.bb-content{font-size:1rem}
+ .bb-actions{gap:.65rem;font-size:.91rem}
+ #bb-settings{grid-template-columns:1fr}
+}
+@media(max-width:420px){.bb-layout>.bb-actions{flex-direction:column;align-items:start}}

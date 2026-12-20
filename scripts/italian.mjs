@@ -1,3 +1,4 @@
+import {barber,barberPage} from "./barber.mjs";
 import {shapeCuts,shapePage} from "./shape-cuts.mjs";
 import {longFace, renderLongFace} from "./long-face.mjs";
 import { application, jsonLd } from "./structured-data.mjs";
@@ -6,7 +7,7 @@ import { dirname, join } from "node:path";
 import { localizeTemplate } from "./localize-template.mjs";
 
 export const italianPages = [
-  longFace, ...shapeCuts,
+  longFace, ...shapeCuts, barber,
   {
     route: "/it/", equivalent: "/", dictionary: "home",
     title: "Test bellezza viso da foto | Face Scorecard",
@@ -116,7 +117,7 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
   const dictionary = async (name) => JSON.parse(await readFile(join(sourceDir, "../templates/locale/it", name + "-rendered.json"), "utf8"));
   const chrome = await dictionary("chrome");
   for (const page of italianPages) {
-    const special = page === longFace || shapeCuts.includes(page);
+    const special = page === barber || page === longFace || shapeCuts.includes(page);
     const source = renderedPages.get(page.source || page.equivalent);
     if (!source) throw new Error("Missing shared page for " + page.route);
 
@@ -149,7 +150,11 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
       : homeStructuredData(source.structuredData, copy, origin + page.route);
     let body = localLinks(nav + main + footerWithLanguage);
     let finderAssets = "";
-    if (page.dictionary === "hair" || special) {
+    if (page === barber) {
+      body=localLinks(nav)+barberPage()+localLinks(footerWithLanguage);
+      finderAssets='<link rel="stylesheet" href="/assets/barber.css?v=39"><script type="module" src="/assets/barber.js?v=39"></script><noscript><style>.bb-switch,#bb-settings,.bb-note .bb-actions{display:none}.bb-gallery figure[hidden]{display:block!important}</style></noscript>';
+      if(production) finderAssets+='<meta property="og:image" content="'+origin+'/assets/haircuts/barber.webp">';
+    } else if (page.dictionary === "hair" || special) {
       const template = await readFile(join(sourceDir, "../templates/locale/it/cut-finder.html"), "utf8");
       if (special) {
         body = localLinks(nav) + (page === longFace ? await renderLongFace(sourceDir, template) : shapePage(page,template)) + localLinks(footerWithLanguage);
@@ -158,6 +163,7 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
         const anchor = '<nav class="wrap hair-jumps"';
         if (!profiles || !body.includes(anchor)) throw new Error("Missing haircut guide controls");
         body = body.replace(anchor, template.replace("{{profiles}}", profiles) + anchor);
+        body=body.replace(anchor,'<p class="wrap"><a href="'+barber.route+'">Tagli da uomo: confronta sei esempi e prepara la scheda per il barbiere →</a></p>'+anchor);
         for (const item of shapeCuts) {
           const h = "<h2>"+item.anchor+"</h2>";
           if (!body.includes(h)) throw Error("Missing guide section "+item.key);
@@ -169,7 +175,7 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
       }
       finderAssets = '<link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=36"></script>';
     }
-    if (special) finderAssets += '<link rel="stylesheet" href="/assets/long-face.css?v=35">';
+    if (special && page !== barber) finderAssets += '<link rel="stylesheet" href="/assets/long-face.css?v=35">';
     const output = join(dist, page.route.slice(1), "index.html");
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(page.title)}</title>

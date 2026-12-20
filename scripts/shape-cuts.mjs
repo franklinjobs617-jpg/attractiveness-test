@@ -9,7 +9,7 @@ export const shapeCuts = [
     compare:"Segui la curva più larga dei ricci. In A è sopra le tempie, in B scende sotto il mento.",
     cuts:[
       ["Pixie riccio","Lascia una ciocca più lunga in cima e controlla che i lati non si gonfino quando si asciugano. Chiedi una prova senza spazzola."],
-      ["Caschetto sotto il mento","Ripiega le punte verso l’interno, poi verso l’esterno. Se vuoi scoprire una guancia, sposta la riga di un dito e guarda come cade il ciuffo."],
+      ["Caschetto al mento","Ripiega le punte verso l’interno, poi verso l’esterno. Se vuoi scoprire una guancia, sposta la riga di un dito e guarda come cade il ciuffo."],
       ["Ricci lunghi","Scegli un riccio vicino al viso e segna dove arriva da asciutto. Una scalatura bassa conserva il peso e lascia il movimento sulle spalle."]
     ],
     test:"Raccogli i capelli ai lati con due mollette. Poi libera una ciocca per lato all’altezza degli zigomi. Quale delle due versioni ti piace di più? Indica quel punto al parrucchiere.",
@@ -43,7 +43,7 @@ export function shapePage(p,template){
   <a class="button primary" href="#lunghezze">Scegli la lunghezza</a><a class="lf-skip" href="/it/forma-del-viso/">Che forma ha il mio viso?</a></div>
   <figure class="hair-pair"><img width="722" height="360" fetchpriority="high" src="/assets/haircuts/${p.key}.webp" alt="Stesso viso con due tagli: ${p.a} e ${p.b}">
   <div class="hair-pair-labels"><span>A · ${p.a}</span><span>B · ${p.b}</span></div><figcaption>${p.compare} Illustrazione generata con IA.</figcaption></figure></div></section>
-  <section class="wrap lf-section" id="lunghezze"><h2>Corti, medi o lunghi?</h2><div class="lf-cards">${p.cuts.map(([title,desc],i)=>`<article>${lengthDrawing(sizes[i])}<h3>${title}</h3><p>${desc}</p><a href="#cut-finder" data-length="${sizes[i]}" hidden>Prova i ${["corti","medi","lunghi"][i]} →</a></article>`).join("")}</div></section>
+  <section class="wrap lf-section" id="lunghezze"><h2>Corti, medi o lunghi?</h2><div class="lf-cards">${p.cuts.map(([title,desc],i)=>`<article>${lengthDrawing(sizes[i],p.key)}<h3>${title}</h3><p>${desc}</p><a href="#cut-finder" data-length="${sizes[i]}" hidden>Prova i ${["corti","medi","lunghi"][i]} →</a></article>`).join("")}</div></section>
   ${form}
   <section class="wrap lf-section"><h2>Una prova allo specchio</h2><p>${p.test}</p>
   ${p.faq.map(([q,a])=>`<h3>${q}</h3><p>${a}</p>`).join("")}

@@ -34,3 +34,16 @@
   .lf-skip {margin-inline:0}
   .lf-grid {gap:.5rem}
 }
+.long-face .lf-intro h1{font-size:clamp(2rem,4.4vw,4.3rem)}
+.long-face .lf-skip{margin:0}
+.studio-options{display:grid;grid-template-columns:repeat(3,1fr);gap:.38rem}
+.studio-options a{font-weight:700;text-align:center;color:#243626;border:2px solid transparent;border-radius:.85rem;overflow:hidden;padding-bottom:.48rem;background:white;text-decoration:none;font-size:clamp(.84rem,1.2vw,1rem)}
+.studio-options a[aria-current],.studio-options a:hover{border-color:#294732;background:#294732;color:white}
+.studio-options a:focus-visible{outline:3px solid #995023;outline-offset:2px}
+.studio-crop{position:relative;overflow:hidden;display:block;aspect-ratio:1;margin-bottom:.5rem}
+.studio-crop img{position:absolute;top:0;max-width:none;width:300%;height:100%}
+.studio small{display:block;color:#4e5346;margin:.65rem 0;font-size:.88rem}
+.studio .button{width:100%;min-height:48px;white-space:normal}
+#look-advice{min-height:4.6em}
+@media(min-width:850px){.lf-intro .lf-grid{grid-template-columns:4fr 6fr}}
+@media(max-width:849px){.lf-intro .lf-skip{display:none}.studio-options a{font-size:.83rem}.lf-intro .lf-grid{grid-template-columns:minmax(0,1fr)}.lf-intro p.outline-breadcrumb{font-size:.82rem;margin-top:0}.lf-intro h1{max-width:100%}}

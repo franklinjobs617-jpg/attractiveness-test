@@ -143,7 +143,7 @@ export async function hairPage(dist,base,alternates) {
   page=page.replace(anchor,initial+anchor);
   const noScript='<noscript><style>#cut-finder{display:none}</style></noscript>';
   await mkdir(join(dist,sv),{recursive:true});
-  await writeFile(routeFile(sv),top+tags+data+noScript+'<meta property="og:locale" content="sv_SE"><link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=36"></script></head>'+page);
+  await writeFile(routeFile(sv),top+tags+data+noScript+'<meta property="og:locale" content="sv_SE"><link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=392"></script></head>'+page);
   for (const path of [en,it,"/sv/","/sv/ansiktsform/","/sv/ansiktssymmetri/"]) {
     let html=await readFile(routeFile(path),"utf8");
     if(path===en||path===it) html=html.replace("</head>",tags+"</head>")

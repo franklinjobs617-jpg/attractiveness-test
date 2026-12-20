@@ -56,3 +56,25 @@
  #bb-settings{grid-template-columns:1fr}
 }
 @media(max-width:420px){.bb-layout>.bb-actions{flex-direction:column;align-items:start}}
+#sondaggio{margin-block:1.5rem 0;background:#e8f0d8;display:grid;grid-template-columns:1fr auto;gap:1.3rem;border-radius:1.1rem;padding:clamp(1rem,3vw,2rem);border:1px solid #bdcaaa;align-items:center}
+#sondaggio [hidden],#sondaggio[hidden]{display:none!important}
+#sondaggio small{display:block;max-width:75ch;color:#3c4d3b;font-size:.88rem;line-height:1.45}
+#sondaggio .bb-kicker,#vote-hint,#vote-pair{margin-bottom:.55rem}
+#vote-pair,#vote-totals,#vote-again{font-weight:700}
+#vote-status{font-size:.94rem;min-height:1.5rem;margin:.42rem 0}
+#vote-box{width:min(420px,38vw);padding:12px;background:#fff;border:1px solid #d4dbd0;border-radius:1rem}
+#vote-options button{justify-content:center;align-items:center;text-align:center}
+#vote-options button:enabled:hover,#vote-options button:enabled:focus{background:#e1f3bd}
+#vote-options button:disabled{opacity:1;color:#325c43;cursor:default}
+#vote-link{width:100%;margin-top:.7rem;min-height:44px;font-size:1rem}
+#vote-totals{margin:.8rem 0 .3rem}
+.vote-bar{height:8px;border-radius:4px;background:#ceb5f2;overflow:hidden;margin-bottom:.65rem}
+.vote-bar span{display:block;height:100%;background:#285638}
+#vote-again{font-size:.94rem;display:inline-block;padding-block:.65rem}
+html[data-voting] #sondaggio{min-height:430px}
+@media(max-width:820px){
+ #sondaggio{grid-template-columns:minmax(0,1fr);gap:.8rem}
+ #vote-box{width:100%;grid-row:1}
+ #sondaggio .bb-actions{margin-top:.85rem}
+ html[data-voting] #sondaggio{min-height:705px}
+}

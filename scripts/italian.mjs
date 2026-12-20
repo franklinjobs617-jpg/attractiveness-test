@@ -138,6 +138,8 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
     const indexTags = production
       ? `<link rel="canonical" href="${origin}${page.route}"><meta property="og:url" content="${origin}${page.route}">`
       : '<meta name="robots" content="noindex, nofollow">';
+    // Strip incoming poll fragments before the analytics bootstrap. Never place the key in query strings.
+    const cleanPoll = page === barber ? `<script>(()=>{if(location.hash.startsWith("#vote-")){const id=location.hash.slice(6);history.replaceState(null,"",location.pathname+location.search);window.fscIncomingPoll=id;document.documentElement.dataset.voting="";}})()</script>` : "";
     const sharedHead = source.head.filter(line => !special || !/hair-guide\.js|pagead2|og:image/.test(line)).filter((line) =>
       /^<link rel="(?:stylesheet|preload)"|^<script data-home-start>|^<script type="module"|^<meta property="og:image"|googletagmanager\.com\/gtm\.js|pagead2\.googlesyndication\.com/.test(line),
     ).join("\n");
@@ -152,7 +154,7 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
     let finderAssets = "";
     if (page === barber) {
       body=localLinks(nav)+barberPage()+localLinks(footerWithLanguage);
-      finderAssets='<link rel="stylesheet" href="/assets/barber.css?v=39"><script type="module" src="/assets/barber.js?v=39"></script><noscript><style>.bb-switch,#bb-settings,.bb-note .bb-actions{display:none}.bb-gallery figure[hidden]{display:block!important}</style></noscript>';
+      finderAssets='<link rel="stylesheet" href="/assets/barber.css?v=391"><script type="module" src="/assets/barber.js?v=391"></script><noscript><style>.bb-switch,#bb-settings,.bb-note .bb-actions{display:none}.bb-gallery figure[hidden]{display:block!important}</style></noscript>';
       if(production) finderAssets+='<meta property="og:image" content="'+origin+'/assets/haircuts/barber.webp">';
     } else if (page.dictionary === "hair" || special) {
       const template = await readFile(join(sourceDir, "../templates/locale/it/cut-finder.html"), "utf8");
@@ -181,6 +183,6 @@ export async function renderItalianPages({ sourceDir, dist, production, origin, 
     await writeFile(output, `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(page.title)}</title>
 <meta name="description" content="${escape(page.description)}"><meta name="theme-color" content="#faf8f2"><link rel="icon" href="/assets/icon.png" type="image/png">
 <meta property="og:locale" content="it_IT"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:type" content="${page.dictionary === "hair" ? "article" : "website"}">
-${indexTags}${sharedHead}${structuredData}<link rel="stylesheet" href="/assets/locale/it.css">${finderAssets}</head><body class="it-site">${body}</body></html>\n`);
+${indexTags}${cleanPoll}${sharedHead}${structuredData}<link rel="stylesheet" href="/assets/locale/it.css">${finderAssets}</head><body class="it-site">${body}</body></html>\n`);
   }
 }

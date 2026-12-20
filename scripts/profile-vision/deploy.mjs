@@ -13,5 +13,5 @@ export async function bundlePhotoWorker(dist,phase=stage){
     format:"esm",platform:"browser",target:"es2022",bundle:true,legalComments:"none",
     treeShaking:true,
   });
-  await writeFile(join(dist,"_routes.json"),JSON.stringify({version:1,include:["/api/photo-review","/api/analytics-choice"],exclude:[]}));
+  await writeFile(join(dist,"_routes.json"),JSON.stringify({version:1,include:["/api/photo-review","/api/analytics-choice",...(phase==="live"?["/api/hair-vote"]:[])],exclude:[]}));
 }

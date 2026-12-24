@@ -214,6 +214,25 @@
   font-weight: 690;
 }
 .tool-evidence-data dt { font-size: .88rem; font-weight: 680; }
+#specialty-proof .symmetry-reading-tip {
+  margin: 0;
+  padding: 0 .85rem .75rem;
+  font-size: .94rem;
+  line-height: 1.45;
+}
+.symmetry-reading-tip a { color: inherit; text-decoration: underline; text-underline-offset: .16em; }
+@media (min-width: 1080px) {
+  #specialty-proof:not([hidden]):has(.symmetry-reading-tip) {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+  }
+  #specialty-proof .symmetry-reading-tip {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    padding: .45rem .85rem .45rem .35rem;
+  }
+}
 .tool-evidence-data dd {
   margin: .1rem 0 0;
   font: 750 clamp(1.42rem, 3vw, 2.3rem)/1.1 var(--display);

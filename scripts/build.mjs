@@ -200,7 +200,8 @@ const releaseRoutes = pslOnly ? routes.filter(([route]) => route === pslPath || 
 const samples = JSON.parse(await read("site/samples.json"));
 const sampleEvidence = {
   symmetry: {
-    result: `<dl class="tool-evidence-data"><div><dt>Left–right difference</dt><dd>${samples.studio.symmetry}</dd></div></dl>`,
+    result: `<dl class="tool-evidence-data"><div><dt>Left–right difference</dt><dd>${samples.studio.symmetry}</dd></div></dl>
+      <p class="symmetry-reading-tip">The average gap is ${samples.studio.symmetry} of the distance between Sofia’s eyes. <a href="#sym-example">See how the seven pairs add up</a></p>`,
     visual: '<img src="/assets/results/symmetry-overlay.webp" width="480" height="600" alt="Actual sample result showing Sofia’s fitted centerline and seven pairs of points">',
     caption: "Sofia sample · Centerline and measured points",
     next: '<a href="/guides/facial-symmetry/">Read the centerline and percentage</a>',

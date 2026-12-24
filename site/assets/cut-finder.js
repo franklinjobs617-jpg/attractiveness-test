@@ -201,7 +201,7 @@ function initFinder() {
     render();
     track("finder_complete");
   });
-  function render(keepTitle) {
+  function render(keepTitle, restored) {
     const values = Object.fromEntries(new FormData(form));
     for (const {change, fringe} of switches) {
       change.hidden = values.profile !== "round" || values.size !== "short" || values.fringe === fringe;
@@ -257,7 +257,7 @@ function initFinder() {
       button.addEventListener("click", () => { select(button, cut); track("style_select"); });
       list.append(button);
     }
-    const index = Math.max(0, choices.findIndex(cut => cut.title === keepTitle));
+    const index = restored ?? Math.max(0, choices.findIndex(cut => cut.title === keepTitle));
     select(list.children[index], choices[index]);
     result.hidden = false;
     get("title").focus();
@@ -265,6 +265,15 @@ function initFinder() {
       get("title").scrollIntoView({block:"start"});
     }
   }
+  const fields=[...form.querySelectorAll("select")];
+  import("./plan-entry.js").then(({offerPlans})=>offerPlans({
+    tool:"hairstyle_finder",anchor:get("status").parentElement,resume:form,fields,extra:[3],
+    valid:slot=>Boolean(shape.options[slot[fields.indexOf(shape)]].value),
+    ready:()=>!result.hidden,
+    choice:()=>[[...get("list").children].findIndex(b=>b.getAttribute("aria-pressed")==="true")],
+    title:(slot,values)=>ideas(Object.fromEntries(fields.map((el,i)=>[el.name,values[i]])))[slot.at(-1)].title,
+    restore:slot=>{if(looks.length)showLook();render(undefined,slot.at(-1))}
+  })).catch(()=>{}); // The existing finder and exports work even if optional assets fail.
   get("compare").addEventListener("toggle", e => { if (e.target.open) track("compare"); });
   get("download").addEventListener("click", () => track("save"));
   const invite = "Che taglio sceglieresti? Trova tre idee su Face Scorecard. https://facescorecard.com/it/tagli-capelli-forma-del-viso/?utm_source=share&utm_medium=referral&utm_campaign=haircut_it#cut-finder";

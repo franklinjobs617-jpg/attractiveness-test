@@ -33,8 +33,16 @@ export function setupPlay(useSample){
     status.role="status";
     button(t[23],async()=>{
       const link=t[27]+" "+gameLink(lang,game);
+      event("invite_copy_start",game);
       try{await navigator.clipboard.writeText(link);status.textContent=t[24];event("invite_copy",game);stage("reshare")}
-      catch{status.textContent=link;}
+      catch{
+        event("invite_copy_error",game);
+        const field=document.createElement("textarea");
+        field.readOnly=true;field.rows=4;field.value=link;
+        field.setAttribute("aria-label",t[23]);field.style.width="100%";
+        field.onclick=()=>field.select();
+        status.replaceChildren(field);field.focus();field.select();
+      }
     });
     area.append(status);
   }
@@ -98,5 +106,16 @@ export function setupPlay(useSample){
       frame.append(img);b.prepend(frame);
     }
   }
+  const practice=button({en:"This week’s photo practice",it:"L’esercizio fotografico della settimana",sv:"Veckans fotoövning"}[lang],async()=>{
+    const current=document.getElementById("weekly-practice");
+    if(current){current.remove();practice.setAttribute("aria-expanded","false");return}
+    practice.disabled=true;
+    try{(await import("./photo-practice.js")).exercise(practice,lang)}
+    catch{practice.textContent=({en:"Retry",it:"Riprova",sv:"Försök igen"})[lang]}
+    finally{practice.disabled=false}
+  },root);
+  practice.id="practice-open";
+  practice.setAttribute("aria-expanded","false");
+  area.before(practice);
   buttons.forEach((b,i)=>b.onclick=()=>{code="";stage("play");event(i?"style_start":"guess_start");round(i===1,0)});
 }

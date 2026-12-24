@@ -61,6 +61,12 @@ id("copy").onclick=async()=>{
 id("save").onclick=()=>track("save");
 draw();
 id("copy").disabled=false;
+import("./plan-entry.js").then(({offerPlans})=>offerPlans({
+  tool:"barber",anchor:id("status").parentElement,fields:[side,time],extra:[tabs.length,2],
+  choice:()=>[group,style],
+  title:([,,pair,cut])=>figures[pair].querySelectorAll("button strong")[cut].textContent,
+  restore:slot=>{group=slot[2];style=slot[3];draw();side.focus()}
+})).catch(()=>{});
 id("settings").inert=false;
 page.querySelector(".bb-switch").inert=false;
 
@@ -90,7 +96,29 @@ function setupPoll(){
    return "https://facescorecard.com/it/tagli-capelli-uomo/?utm_source=share&utm_medium=referral&utm_campaign=barber_vote#vote-"+key;
  }
  function message(text){v("status").textContent=text}
+ // Returning creators can check a shared link without becoming a voter.
+ // Keep the capability out of this page's location, browser storage and analytics.
+ const review=document.createElement("button");
+ review.type="button";review.className="button secondary";review.id="vote-review";
+ review.textContent="Rivedi i voti da un link";
+ v("create").after(review);
+ review.onclick=async()=>{
+   if(busy||guest||poll)return;
+   const raw=window.prompt("Incolla il link del sondaggio di Face Scorecard. Non verrà salvato.");
+   if(!raw)return;
+   let url;
+   try{url=new URL(raw.trim())}catch{}
+   const id=url?.hash.slice(6);
+   if(!url||url.origin!==location.origin||url.pathname!==location.pathname||!url.hash.startsWith("#vote-")||!valid(id)){
+     message("Controlla il link del sondaggio e riprova.");return;
+   }
+   key=id;
+   await request("get",true);
+   if(poll)track("poll_review");
+ };
  function update(){
+   review.hidden=!!poll||guest;
+   review.disabled=busy;
    const locked=busy||voted||!guest||!poll||poll.a+poll.b>=500;
    votes.forEach(el=>el.disabled=locked);
    v("create").hidden=!!poll||guest;

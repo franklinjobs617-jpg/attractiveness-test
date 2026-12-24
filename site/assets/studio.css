@@ -2027,3 +2027,9 @@ html[lang=sv] :is(button,th,td,h2,h3,.button) {overflow-wrap:anywhere;hyphens:au
 .spacing-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
 .spacing-fields input{display:block;box-sizing:border-box;width:100%;padding:12px;font:inherit;border:1px solid #727290;border-radius:10px;background:white}
 #eye-spacing output{display:block;margin:16px 0 6px;font-weight:650}
+#share-panel .invite-copy,#share-panel .invite-link{grid-column:1/-1;min-width:0}
+#share-panel .invite-link{width:100%;font:16px "DM Sans",sans-serif;min-height:44px;padding:8px;border-radius:8px;border:1px solid #7165c3}
+#share-panel canvas{grid-column:1/-1;justify-self:center;width:min(100%,252px);transform:none}
+.guess-invite{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:310px;margin-block:10px}
+.guess-invite button{background:#fff;color:#30235f;font:700 17px "DM Sans",sans-serif;border:1px solid #8277d6;border-radius:15px;padding:6px;cursor:pointer;min-width:0}
+.guess-invite canvas{width:100%;display:block;margin-bottom:4px}

@@ -15,5 +15,13 @@ test("public photo release excludes all diagnostics, rehearsal capabilities and 
   assert.match(src,/X-Review-Ticket/);
   assert.match(src,/FSC_VISION_DISABLED/);
   assert.deepEqual(JSON.parse(await readFile(join(dir,"_routes.json"),"utf8")),
+    {version:1,include:["/api/photo-review","/api/analytics-choice","/api/hair-vote"],exclude:[]});
+});
+
+test("rehearsal bundles do not include voting",async t=>{
+  const dir=await mkdtemp(join(tmpdir(),"photo-routes-"));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  await bundlePhotoWorker(dir,"verify");
+  assert.deepEqual(JSON.parse(await readFile(join(dir,"_routes.json"),"utf8")),
     {version:1,include:["/api/photo-review","/api/analytics-choice"],exclude:[]});
 });

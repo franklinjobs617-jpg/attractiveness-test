@@ -67,6 +67,7 @@ function prepareOnIntent() {
 
 function event(name, extra = {}) {
   if (["test_retry","photo_check_retake_offered","photo_check_score_requested","test_clear","sample_clear"].includes(name)) return reportEvent(name);
+  if (window.fscAnalyticsAllowed !== true) return;
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({
     event: name,

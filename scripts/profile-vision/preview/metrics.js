@@ -13,7 +13,7 @@ export function comparisonMetrics(page = window) {
   const seen = new Set();
   let kind, sampleOpened = false;
   function send(event, source) {
-    if (!allowed.has(event)) return;
+    if (page.fscAnalyticsAllowed !== true || !allowed.has(event)) return;
     try {
       if (!page.document.querySelector('script[src*="googletagmanager.com/gtm.js"]')) return;
       page.dataLayer?.push({

@@ -12,7 +12,7 @@ test("positive symmetry differences below half a percentage point remain distinc
 });
 
 function analyticsPage() {
-  return { document: { querySelector: () => true }, dataLayer: [] };
+  return { fscAnalyticsAllowed: true, document: { querySelector: () => true }, dataLayer: [] };
 }
 
 test("comparison metrics accept only fixed names and tool IDs, with no dimensions about users or images", () => {

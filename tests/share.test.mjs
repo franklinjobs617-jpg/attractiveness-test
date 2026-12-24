@@ -15,3 +15,12 @@ test("challenge invitation is independent of score, report, file and visitor",()
     }
   }
 });
+
+test("only two anonymous challenge fragments are recognised without a campaign",async()=>{
+  const {invitationGroup}=await import("../site/assets/invite-flow.js");
+  for(const task of ["light","angle"]){
+    assert.equal(invitationGroup(new URLSearchParams(),"#try-"+task),task);
+    assert.equal(invitationGroup(new URLSearchParams("utm_source=other"),"#try-"+task),"");
+  }
+  assert.equal(invitationGroup(new URLSearchParams(),"#try-light-123"),"");
+});

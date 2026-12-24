@@ -33,8 +33,16 @@ export function setupPlay(useSample){
     status.role="status";
     button(t[23],async()=>{
       const link=t[27]+" "+gameLink(lang,game);
+      event("invite_copy_start",game);
       try{await navigator.clipboard.writeText(link);status.textContent=t[24];event("invite_copy",game);stage("reshare")}
-      catch{status.textContent=link;}
+      catch{
+        event("invite_copy_error",game);
+        const field=document.createElement("textarea");
+        field.readOnly=true;field.rows=4;field.value=link;
+        field.setAttribute("aria-label",t[23]);field.style.width="100%";
+        field.onclick=()=>field.select();
+        status.replaceChildren(field);field.focus();field.select();
+      }
     });
     area.append(status);
   }

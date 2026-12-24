@@ -1,7 +1,8 @@
 // Fixed campaign groups, never individual invite codes. Storage is tab-local and consent gated.
 const key="fsc-invite-v1";
 const ttl=30*60*1000;
-export function invitationGroup(query){
+export function invitationGroup(query,hash=""){
+  if(!query.toString() && ["#try-light","#try-angle"].includes(hash))return hash.slice(5);
   if(query.get("utm_source")!=="share" || query.get("utm_medium")!=="referral")return "";
   const name=query.get("utm_campaign"),variant=query.get("utm_content");
   if(name==="portrait_play")return variant===null?"play":["guess","style"].includes(variant)?variant:"";
@@ -25,7 +26,7 @@ function send(event,group){
 const isGame=g=>["style","guess","play"].includes(g);
 export function setupFlow(){
   const query=new URLSearchParams(location.search);
-  const group=invitationGroup(query);
+  const group=invitationGroup(query,location.hash);
   window.addEventListener("fsc-measure-off",clear);
   function begin(){
     if(!allowed()||flow)return;

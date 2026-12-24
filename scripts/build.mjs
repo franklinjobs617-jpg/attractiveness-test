@@ -232,9 +232,10 @@ const faqHtml = [
 ].map(([key, label]) => {
   const entries = faq
     .filter(({ group }) => group === key)
-    .map(({ id, question, answer }) =>
-      `<dt id="${escapeText(id)}">${escapeText(question)}</dt><dd>${escapeText(answer)}</dd>`,
-    );
+    .map(({ id, question, answer, sample }) => {
+      const example = sample ? ' <a class="text-link" href="#try-samples-title">Try a sample</a>' : "";
+      return `<dt id="${escapeText(id)}">${escapeText(question)}</dt><dd>${escapeText(answer)}${example}</dd>`;
+    });
   return `<section class="faq-group"><h3>${label}</h3><dl>${entries.join("\n")}</dl></section>`;
 }).join("\n");
 const band = ({ low, high }) => low.toFixed(1) + "–" + high.toFixed(1);

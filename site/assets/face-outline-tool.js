@@ -282,6 +282,23 @@ for (const button of sampleButtons)
     return response.blob();
   }, button));
 if (tool === "face_shape_detector") {
+  const manual = document.createElement("button");
+  manual.className = "button primary";
+  manual.type = "button";
+  manual.id = "manual-open";
+  manual.style.cssText = "margin-top:16px;white-space:normal;height:auto;min-height:44px;max-width:100%";
+  manual.textContent = italiano ? "Confronta le tue misure senza foto" : swedish ? "Jämför dina mått utan foto" : "Compare my measurements without a photo";
+  manual.onclick = async () => {
+    manual.disabled = true;
+    try {
+      const {openManual} = await import("./manual-shape.js");
+      openManual(manual, key => tr(shapeNames[key]), setShapeLink);
+    } catch {
+      manual.disabled = false;
+      manual.textContent = italiano ? "Riprova o usa la guida qui sotto" : swedish ? "Försök igen eller följ guiden nedan" : "Retry or use the guide below";
+    }
+  };
+  document.querySelector("#measure-face-shape .outline-section-lead")?.after(manual);
   const demo = new URLSearchParams(window.location.search).get("demo");
   sampleButtons.find((button) => button.dataset.outlineSample === demo)?.click();
 }

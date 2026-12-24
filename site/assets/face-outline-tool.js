@@ -3,7 +3,7 @@ import { readPhoto, analyze } from "./analysis.js";
 import { PhotoIssue } from "./scoring.js";
 import { portrait } from "./portrait.js";
 import { setupCamera } from "./camera.js";
-import { formatPslReading, lookupPsl, matchOutline, measureOutline, outlineDemos, pslEstimate, shapeNames } from "./face-outline.js";
+import { formatPslReading, lookupPsl, matchOutline, measureOutline, outlineDemos, parsePslInput, pslEstimate, shapeNames } from "./face-outline.js";
 
 const id = (value) => document.getElementById(value);
 const studio = id("outline-studio");
@@ -305,47 +305,88 @@ id("outline-clear").addEventListener("click", () => {
 });
 setupCamera((photo) => run(() => photo), null, () => file.click());
 
+// Separate from the GTM tool events. Never include the entered score, band or photo.
+for (const [selector, eventName] of [
+  [".shape-manual-entry", "shape_manual_open"],
+  ['.psl-lookup-hint a[href="#psl-score-conversion"]', "psl_scale_help_open"],
+]) {
+  studio.querySelector(selector)?.addEventListener("click", () => {
+    if (window.fscAnalyticsAllowed !== true || typeof window.gtag !== "function" ||
+        document.querySelector('meta[name="robots"][content*="noindex"]')) return;
+    try {
+      window.gtag("event", eventName, { send_to: "G-98LJG0BNMW", tool_id: tool });
+    } catch { /* Navigation works without analytics. */ }
+  });
+}
+
 const form = id("psl-lookup");
 if (form) {
   const field = id("psl-number");
   const result = id("psl-lookup-result");
-  const example = id("psl-lookup-example");
+  const examples = id("psl-examples");
+  const presets = [...examples.querySelectorAll("[data-example]")];
+  const chart = id("psl-lookup-chart");
+  let selectedExample = null;
+  let selectedRow = null;
+  function selectExample(button) {
+    selectedExample = button;
+    for (const item of presets) item.setAttribute("aria-pressed", String(item === button));
+  }
   const links = [...document.querySelectorAll("[data-psl-band]")];
   const highlightBand = (min) => {
+    selectedRow?.removeAttribute("aria-current");
+    selectedRow = min ? id("psl-band-" + min) : null;
+    selectedRow?.setAttribute("aria-current", "true");
     for (const link of links) {
       if (link.dataset.pslBand === String(min)) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
     }
   };
+  function invalidScore() {
+    field.setAttribute("aria-invalid", "true");
+    highlightBand();
+    result.textContent = tr("Enter a score from 1 to 8, with up to one decimal place.");
+  }
   field.addEventListener("input", () => {
+    selectExample(null);
+    field.removeAttribute("aria-invalid");
     result.textContent = "";
     highlightBand();
   });
-  field.addEventListener("invalid", () => { result.textContent = tr("Enter a score from 1 to 8, with up to one decimal place."); });
-  example.hidden = false;
+  field.addEventListener("invalid", invalidScore);
+  examples.hidden = false;
 
   function showBand(eventName) {
-    const raw = field.value.trim();
-    const score = italiano
-      ? (/^\d(?:[,.]\d)?$/.test(raw) ? Number(raw.replace(",", ".")) : NaN)
-      : field.valueAsNumber;
+    const score = parsePslInput(field.value, italiano);
     const band = lookupPsl(score);
     if (!band) {
-      result.textContent = tr(italiano ? "Enter a score from 1 to 8, with up to one decimal place." : "Enter a score from 1 to 8.");
+      invalidScore();
       field.focus();
       return;
     }
+    field.removeAttribute("aria-invalid");
     result.textContent = displayDecimal(score, 1) + " · " + tr(band.title) + " (" + (italiano ? band.label.replaceAll(".", ",") : band.label) + "). " + tr(band.text);
     highlightBand(band.min);
     track(eventName);
   }
 
-  example.addEventListener("click", () => {
-    field.value = italiano ? "4,5" : "4.5";
-    showBand("psl_lookup_sample_complete");
+  for (const button of presets) {
+    button.addEventListener("click", () => {
+      field.value = displayDecimal(Number(button.dataset.example), 1);
+      selectExample(button);
+      showBand("psl_lookup_sample_complete");
+    });
+  }
+  chart.addEventListener("click", (event) => {
+    if (!selectedRow || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Keep the selected band out of the URL and any analytics page location.
+    event.preventDefault();
+    selectedRow.tabIndex = -1;
+    selectedRow.focus({preventScroll:true});
+    selectedRow.scrollIntoView({block:"center"});
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    showBand("psl_lookup_complete");
+    showBand(selectedExample ? "psl_lookup_sample_complete" : "psl_lookup_complete");
   });
 }

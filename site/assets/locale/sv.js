@@ -63,6 +63,8 @@ export const messages = {
   "Watch the 1-minute guide": "Se guiden på en minut",
   "Does swapping A and B change the pick?": "Ändras valet om A och B byter plats?",
   "Try a sample": "Prova en exempelbild",
+  "What does a face card test measure?": "Vad säger poängen om mitt foto?",
+  "Face Scorecard checks symmetry, eye spacing and lower-face proportions in one photo. A small turn of the head or a change in lighting can shift the result. The score can’t tell you how other people see you.": "Face Scorecard mäter symmetri, avståndet mellan ögonen och proportionerna i ansiktets nedre del på ett foto. Om du vrider huvudet lite eller ändrar ljuset kan resultatet ändras. Poängen säger inget om hur andra ser dig.",
   "Run a sample scorecard": "Visa en exempelrapport",
   "Sofia": "Sofia",
   "Try Sofia sample": "Testa med Sofia",

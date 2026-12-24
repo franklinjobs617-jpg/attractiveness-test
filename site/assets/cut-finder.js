@@ -1,5 +1,5 @@
 const sv = globalThis.document?.documentElement?.lang === "sv";
-const localCopy = sv ? (await import("./locale/sv-hair.js?v=36")).svHair : null;
+const localCopy = sv ? (await import("./locale/sv-hair.js?v=398")).svHair : null;
 // The three columns explore perimeter, movement and parting at the chosen length.
 const cuts = {
   short: ["Corto pieno", "Pixie scalato", "Corto con riga laterale"],
@@ -50,6 +50,7 @@ const goals = {
 const italianCopy = {cuts, profiles, textures, finishes, fringes, routines};
 export function ideas({profile, size, texture, routine, fringe, style, goal, intent}, copy = localCopy || italianCopy) {
   const {cuts, profiles, textures, finishes, fringes, routines} = copy;
+  const fringeNotes = profile === "round" && size === "short" ? copy.shortRoundFringes?.[fringe] : null;
   // Prefer a finish the visitor can maintain. Shape is an aesthetic cue, not a rating.
   const rank = routine === "air" ? [3,0,1] : routine === "styled" ? [0,3,1] : [1,0,2];
   if (texture === "curly" || texture === "coily" || texture === "wavy") rank[1] += 2;
@@ -79,7 +80,8 @@ export function ideas({profile, size, texture, routine, fringe, style, goal, int
     why: intent ? reasons[profile][intent][i] : goal === "line" ? ["il bordo continuo sottolinea la linea del taglio", "il movimento segue la direzione verticale", "la diagonale accompagna il profilo"][i] : profiles[profile][i],
     advice: (intent ? wishes[profile][intent][i]+" " : "") + (goal ? goals[goal][size][i] + " " : "") + textures[texture][i],
     finish: finishes[style][i],
-    note: [fringes[fringe], routines[routine]].join(" "),
+    ...(fringeNotes && { fringeLine: fringeNotes[i] }),
+    note: [fringeNotes?.[i] ?? fringes[fringe], routines[routine]].join(" "),
   }));
 }
 
@@ -164,11 +166,46 @@ function initFinder() {
     if (!started) started = track("finder_start");
   }
   form.addEventListener("change", () => { start(); result.hidden = true; });
+  const compareFringe = sv && document.querySelector("#round .short-fringe");
+  const switches = [];
+  if (compareFringe) {
+    compareFringe.querySelector(".fringe-hint").hidden = false;
+    for (const button of compareFringe.querySelectorAll("[data-round-fringe]")) {
+      const fringe = button.dataset.roundFringe;
+      button.addEventListener("click", () => {
+        shape.value = "round";
+        form.elements.size.value = "short";
+        form.elements.fringe.value = fringe;
+        track("fringe_open");
+        form.requestSubmit();
+      });
+      button.hidden = false;
+      const change = document.createElement("button");
+      change.type = "button";
+      change.className = "button fringe-switch";
+      change.textContent = fringe === "yes" ? "Jämför med lugg" : "Jämför utan lugg";
+      change.addEventListener("click", () => {
+        const selected = get("list").querySelector('[aria-pressed="true"] strong').textContent;
+        form.elements.fringe.value = fringe;
+        render(selected);
+        track("fringe_compare");
+      });
+      switches.push({ change, fringe });
+      get("list").before(change);
+    }
+  }
   let file;
   form.addEventListener("submit", event => {
     event.preventDefault();
     start();
+    render();
+    track("finder_complete");
+  });
+  function render(keepTitle) {
     const values = Object.fromEntries(new FormData(form));
+    for (const {change, fringe} of switches) {
+      change.hidden = values.profile !== "round" || values.size !== "short" || values.fringe === fringe;
+    }
     const label = key => form.elements[key].selectedOptions[0].text;
     const list = get("list");
     list.replaceChildren();
@@ -212,14 +249,22 @@ function initFinder() {
         node.textContent = text;
         button.append(node);
       }
+      if (cut.fringeLine) {
+        const request = document.createElement("span");
+        request.textContent = "”" + cut.fringeLine + "”";
+        button.lastElementChild.before(request);
+      }
       button.addEventListener("click", () => { select(button, cut); track("style_select"); });
       list.append(button);
     }
-    select(list.firstElementChild, choices[0]);
+    const index = Math.max(0, choices.findIndex(cut => cut.title === keepTitle));
+    select(list.children[index], choices[index]);
     result.hidden = false;
     get("title").focus();
-    track("finder_complete");
-  });
+    if (compareFringe && values.profile === "round" && values.size === "short") {
+      get("title").scrollIntoView({block:"start"});
+    }
+  }
   get("compare").addEventListener("toggle", e => { if (e.target.open) track("compare"); });
   get("download").addEventListener("click", () => track("save"));
   const invite = "Che taglio sceglieresti? Trova tre idee su Face Scorecard. https://facescorecard.com/it/tagli-capelli-forma-del-viso/?utm_source=share&utm_medium=referral&utm_campaign=haircut_it#cut-finder";

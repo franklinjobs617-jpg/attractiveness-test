@@ -28,6 +28,18 @@ export const svHair = {
     no: "Jag vill ha pannan fri, utan lugg.",
     maybe: "Kan vi prova med en hårslinga innan vi bestämmer om jag ska ha lugg?",
   },
+  shortRoundFringes: {
+    yes: [
+      "Jag vill ha lugg med en mjuk kant. Visa var den slutar vid ögonbrynen när håret är torrt.",
+      "Jag vill ha en lätt lugg till min pixie. Visa hur den faller när håret får självtorka.",
+      "Jag vill ha en snedlugg som följer sidbenan. Kan vi prova längden vid tinningen först?",
+    ],
+    no: [
+      "Jag vill ha en kort frisyr utan lugg. Låt den främre slingan nå bakom örat.",
+      "Jag vill ha en pixie utan lugg. Lämna tillräckligt med längd framtill för att lyfta håret från pannan.",
+      "Jag vill ha sidbena utan lugg. Visa hur jag kan styra håret från pannan mot örat.",
+    ],
+  },
   finishes: {
     any: ["Vi kan välja formen i nacken tillsammans.", "Jag vill ha rörelse kring ansiktet.", "Vi kan testa vilken sida benan ska ligga på först."],
     man: ["Jag vill ha en tydlig kant och en naturlig nacklinje.", "Jag vill att sidorna klipps i lager med sax.", "Jag vill ha en mjuk bena utan rakad linje."],

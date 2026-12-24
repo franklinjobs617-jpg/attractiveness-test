@@ -200,7 +200,8 @@ const releaseRoutes = pslOnly ? routes.filter(([route]) => route === pslPath || 
 const samples = JSON.parse(await read("site/samples.json"));
 const sampleEvidence = {
   symmetry: {
-    result: `<dl class="tool-evidence-data"><div><dt>Left–right difference</dt><dd>${samples.studio.symmetry}</dd></div></dl>`,
+    result: `<dl class="tool-evidence-data"><div><dt>Left–right difference</dt><dd>${samples.studio.symmetry}</dd></div></dl>
+      <p class="symmetry-reading-tip">The average gap is ${samples.studio.symmetry} of the distance between Sofia’s eyes. <a href="#sym-example">See how the seven pairs add up</a></p>`,
     visual: '<img src="/assets/results/symmetry-overlay.webp" width="480" height="600" alt="Actual sample result showing Sofia’s fitted centerline and seven pairs of points">',
     caption: "Sofia sample · Centerline and measured points",
     next: '<a href="/guides/facial-symmetry/">Read the centerline and percentage</a>',
@@ -232,9 +233,10 @@ const faqHtml = [
 ].map(([key, label]) => {
   const entries = faq
     .filter(({ group }) => group === key)
-    .map(({ id, question, answer }) =>
-      `<dt id="${escapeText(id)}">${escapeText(question)}</dt><dd>${escapeText(answer)}</dd>`,
-    );
+    .map(({ id, question, answer, sample }) => {
+      const example = sample ? ' <a class="text-link" href="#try-samples-title">Try a sample</a>' : "";
+      return `<dt id="${escapeText(id)}">${escapeText(question)}</dt><dd>${escapeText(answer)}${example}</dd>`;
+    });
   return `<section class="faq-group"><h3>${label}</h3><dl>${entries.join("\n")}</dl></section>`;
 }).join("\n");
 const band = ({ low, high }) => low.toFixed(1) + "–" + high.toFixed(1);
@@ -431,6 +433,8 @@ for (const [route, file, title, description] of releaseRoutes) {
       .replace("{{OUTLINE_FORMATS}}", guided
         ? "Drag and drop on desktop · JPG, PNG, WebP or compatible HEIC · up to 10 MB"
         : '<span class="psl-drag-note">Drop a photo · </span>JPG, PNG, WebP or compatible HEIC · Up to 10 MB')
+      .replace("{{OUTLINE_MANUAL}}", guided
+        ? '<a class="shape-manual-entry" href="#measure-face-shape">Measure by hand without a photo</a>' : "")
       .replace("\n{{OUTLINE_LOOKUP}}", route === pslPath ? "\n" + pslLookupTemplate.trimEnd() : "")
       .replace("{{SHAPE_PREVIEW}}", guided ? shapePreview : "")
       .replace("{{OUTLINE_HAIRCUTS}}", guided ? shapeHaircuts : "")

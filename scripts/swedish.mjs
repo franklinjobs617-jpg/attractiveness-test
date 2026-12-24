@@ -141,9 +141,13 @@ export async function hairPage(dist,base,alternates) {
   const initial=finder.replace('aria-labelledby="cut-question" hidden','aria-labelledby="cut-question"')
     .replace('<button class="button primary">','<button class="button primary" disabled>');
   page=page.replace(anchor,initial+anchor);
+  const round=page.indexOf('<article class="hair-shape" id="round">');
+  const end=page.indexOf("</article>",round);
+  if(round<0 || end<0) throw Error("Missing the Swedish round-face example");
+  page=page.slice(0,end)+await read("sv-short-fringe.html")+page.slice(end);
   const noScript='<noscript><style>#cut-finder{display:none}</style></noscript>';
   await mkdir(join(dist,sv),{recursive:true});
-  await writeFile(routeFile(sv),top+tags+data+noScript+'<meta property="og:locale" content="sv_SE"><link rel="stylesheet" href="/assets/cut-finder.css?v=34"><script type="module" src="/assets/cut-finder.js?v=392"></script></head>'+page);
+  await writeFile(routeFile(sv),top+tags+data+noScript+'<meta property="og:locale" content="sv_SE"><link rel="stylesheet" href="/assets/cut-finder.css?v=398"><script type="module" src="/assets/cut-finder.js?v=398"></script></head>'+page);
   for (const path of [en,it,"/sv/","/sv/ansiktsform/","/sv/ansiktssymmetri/"]) {
     let html=await readFile(routeFile(path),"utf8");
     if(path===en||path===it) html=html.replace("</head>",tags+"</head>")

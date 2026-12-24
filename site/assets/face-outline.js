@@ -79,6 +79,13 @@ export const pslBands = [
   { min: 7, label: "7.0–8.0", title: "Upper band", text: "The upper band represents close fit to this tool’s references. Eight is the scale ceiling." },
 ];
 
+// Validate the typed value before numeric conversion can round or coerce it.
+export function parsePslInput(value, allowComma = false) {
+  const text = value.trim();
+  const normalized = allowComma ? text.replace(",", ".") : text;
+  return /^\d(?:\.\d)?$/.test(normalized) ? Number(normalized) : NaN;
+}
+
 export function lookupPsl(score) {
   if (!Number.isFinite(score) || score < 1 || score > 8) return null;
   const rounded = Math.round(score * 10) / 10;

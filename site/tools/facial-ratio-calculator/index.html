@@ -15,6 +15,50 @@
     <button class="text-button" type="button">Restore example</button>
     <p>At 1.25×, the gap spans one and a quarter average eye widths in this image. This ratio describes a photo. It cannot tell you the pupil distance in millimeters for glasses.</p>
   </section>
+  <details class="esr-check" id="eye-separation">
+    <summary>Measuring from pupil to pupil? Check the eye separation ratio (ESR)</summary>
+    <div class="esr-body">
+      <figure>
+        <svg viewBox="0 0 352 194" width="352" height="194" role="img" aria-labelledby="esr-diagram">
+          <title id="esr-diagram">The two pupil centers are 72 pixels apart. The face measures 160 pixels across the cheekbones.</title>
+          <path d="M18 64 Q2 98 24 149 M334 64 Q350 98 328 149" stroke="#8e7c70" fill="none" stroke-width="2"/>
+          <g stroke="#624937" fill="#fff" stroke-width="2">
+            <path d="M74 82 Q100 54 134 82 Q106 110 74 82Z"/>
+            <path d="M214 82 Q248 54 282 82 Q248 110 214 82Z"/>
+          </g>
+          <g fill="#96b3a6"><circle cx="104" cy="82" r="13"/><circle cx="248" cy="82" r="13"/></g>
+          <g fill="#213830"><circle cx="104" cy="82" r="6"/><circle cx="248" cy="82" r="6"/></g>
+          <g stroke-width="2" fill="none">
+            <path d="M104 40V77 M248 40V77" stroke="#3e3284" stroke-dasharray="4 4"/>
+            <path d="M104 44V32 M104 38H248 M248 44V32" stroke="#3e3284"/>
+            <path d="M16 94V151 M336 94V151" stroke="#8b4223" stroke-dasharray="4 4"/>
+            <path d="M16 143V157 M16 150H336 M336 143V157" stroke="#8b4223"/>
+          </g>
+          <g font-size="17" font-weight="700" text-anchor="middle">
+            <text x="176" y="23" fill="#3e3284">Pupil centers · 72 px</text>
+            <text x="176" y="179" fill="#8b4223">Cheekbone width · 160 px</text>
+          </g>
+        </svg>
+        <figcaption>Worked example · 72 ÷ 160 × 100 = <strong>45%</strong></figcaption>
+      </figure>
+      <div>
+        <p>The calculator above uses the gap between the inner corners of your eyes. ESR uses the distance between your pupil centers as a share of face width.</p>
+        <p>Measure both spans on the same straight-on photo at the same zoom. Take the width at the cheekbones, leaving out the ears and hair.</p>
+        <form id="esr-form" hidden novalidate>
+          <div class="spacing-fields">
+            <label>Pupil centers (px)<input type="number" id="esr-distance" inputmode="decimal" step="any" min="0" max="100000" required value="72"></label>
+            <label>Cheekbone width (px)<input type="number" id="esr-width" inputmode="decimal" step="any" min="0" max="100000" required value="160"></label>
+          </div>
+          <div class="field-links">
+            <button type="submit" class="button secondary">Calculate ESR</button>
+            <button type="reset" class="text-button">Restore 72 and 160</button>
+          </div>
+          <output for="esr-distance esr-width" aria-live="polite" aria-atomic="true"></output>
+        </form>
+        <p class="esr-limit">This describes one photo. It cannot give you a glasses prescription or a pupillary distance in millimeters.</p>
+      </div>
+    </div>
+  </details>
   <section class="field-section" aria-labelledby="ratio-reading">
     <h2 id="ratio-reading">Four ratios and the spans behind them</h2>
     <table class="field-table">
@@ -49,7 +93,7 @@
   <section class="field-section">
     <h2>What each ratio can explain</h2>
     <dl class="field-faq">
-      <dt id="eye-spacing">How can I check my eye spacing by hand?</dt><dd>On a front-facing photo, mark the inner and outer corners of each eye. Measure both eye widths and the gap between the inner corners in the same units. Divide the gap by the average width. If both eyes are 32 pixels wide and the gap is 32 pixels, the ratio is 1.00. Moving one inner mark two pixels into the gap changes both the numerator and denominator to 30 ÷ 33, about 0.91. Check the marks before interpreting a small difference. This ratio cannot give you a glasses prescription or pupil distance in millimetres.</dd>
+      <dt id="eye-spacing-faq">How can I check my eye spacing by hand?</dt><dd>On a front-facing photo, mark the inner and outer corners of each eye. Measure both eye widths and the gap between the inner corners in the same units. Divide the gap by the average width. If both eyes are 32 pixels wide and the gap is 32 pixels, the ratio is 1.00. Moving one inner mark two pixels into the gap changes both the numerator and denominator to 30 ÷ 33, about 0.91. Check the marks before interpreting a small difference. This ratio cannot give you a glasses prescription or pupil distance in millimetres.</dd>
       <dt>Does a ratio have a unit?</dt><dd>Each divides one length by another. The eye result is expressed in average eye widths and the lower-face result as a percentage. Resizing an image evenly preserves geometric proportions; moving the camera changes perspective.</dd>
       <dt>How do you calculate facial width-to-height ratio?</dt><dd>This photo version divides the upper face outline width by brow midpoint-to-upper-lip height. Other fWHR definitions can use eyelids or a different width. Compare the landmark definitions first.</dd>
       <dt>How is the midface ratio different from the middle facial third?</dt><dd>Our midface ratio divides a horizontal eye span by a vertical height to the upper lip. A facial third is one vertical segment as a share of face height.</dd>

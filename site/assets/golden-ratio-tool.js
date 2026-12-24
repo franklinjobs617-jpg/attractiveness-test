@@ -28,6 +28,7 @@ let generation = 0;
 let state;
 
 function track(event, attributes = {}) {
+  if (window.fscAnalyticsAllowed !== true) return;
   window.dataLayer ??= [];
   window.dataLayer.push({ event, tool_id: "golden_ratio_face", ...attributes });
 }

@@ -46,6 +46,7 @@ let queue = Promise.resolve();
 
 const toolId = { symmetry: "facial_symmetry_test", ratios: "facial_ratio_calculator", mirror: "photo_mirror" }[mode];
 function track(event, detail = {}) {
+  if (window.fscAnalyticsAllowed !== true) return;
   window.dataLayer ??= [];
   window.dataLayer.push({ event, tool_id: toolId, ...detail });
 }

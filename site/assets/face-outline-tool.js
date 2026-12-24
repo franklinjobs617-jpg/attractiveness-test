@@ -30,6 +30,7 @@ let generation = 0;
 let work = Promise.resolve();
 
 function track(event, detail = {}) {
+  if (window.fscAnalyticsAllowed !== true) return;
   window.dataLayer ??= [];
   window.dataLayer.push({ event, tool_id: tool, ...detail });
 }

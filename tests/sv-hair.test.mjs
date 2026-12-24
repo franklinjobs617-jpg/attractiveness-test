@@ -45,3 +45,18 @@ test("Swedish and Italian choices keep the same three ranked cuts for 1944 prefe
             }
   assert.equal(n,1944);
 });
+
+test("the Swedish short-hair comparison changes the stylist note for the same cut", () => {
+  const base={profile:"round",size:"short",texture:"curly",style:"any",routine:"quick"};
+  const choices=fringe=>ideas({...base,fringe},svHair);
+  for (const [i,title] of svHair.cuts.short.entries()) {
+    for (const fringe of ["yes","no"]) {
+      const cut=choices(fringe).find(item=>item.title===title);
+      assert.equal(cut.note,svHair.shortRoundFringes[fringe][i]+" "+svHair.routines.quick);
+    }
+  }
+  assert.ok(choices("maybe").every(c=>c.note.startsWith(svHair.fringes.maybe)));
+  for (const other of [{size:"medium"},{profile:"heart"}]) {
+    assert.ok(ideas({...base,...other,fringe:"yes"},svHair).every(c=>c.note.startsWith(svHair.fringes.yes)));
+  }
+});

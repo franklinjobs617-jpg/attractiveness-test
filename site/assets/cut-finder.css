@@ -17,3 +17,21 @@
 .cut-note {background:#fff;padding:1rem;border-radius:1rem;margin:1rem 0}
 .cut-note h3:first-child {margin:0!important}
 @media(min-width:900px){.cut-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.short-fringe {
+  grid-column: 1 / -1;
+  padding: clamp(.85rem, 2vw, 1.35rem);
+  background: #f1f4e9;
+  border: 1px solid #c8d2bb;
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}
+.short-fringe h3, .short-fringe h4 { margin: 0; }
+.short-fringe p { margin: .4rem 0 .8rem; line-height: 1.5; }
+.fringe-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .8rem; }
+.fringe-options > div { display: flex; flex-direction: column; background: white; padding: 1rem; border-radius: .7rem; }
+.fringe-options .button { margin-top: auto; min-height: 46px; white-space: normal; cursor: pointer; }
+.short-fringe [hidden] { display: none; }
+.short-fringe .fringe-hint { margin: .8rem 0 0; font-size: .92rem; }
+#cut-finder .fringe-switch { margin-right: .5rem; }
+.fringe-options .button, #cut-finder .fringe-switch { color: #233b2c; background: #fff; border: 1px solid #45634d; }
+.fringe-options .button:hover, #cut-finder .fringe-switch:hover { background: #233b2c; color: white; }

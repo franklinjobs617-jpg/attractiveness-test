@@ -61,3 +61,16 @@ test("research links to its published CSV and localized apps keep their own URLs
   assert.equal(app.publisher["@id"], data.publisher["@id"]);
   assert.equal(jsonLd({name: "</script>"}).match(/<\/script>/g)?.length, 1);
 });
+
+test("the guide, sample and reading links have matching targets", async () => {
+  const guide = await read("site/guides/facial-symmetry/index.html");
+  const tool = await read("site/tools/facial-symmetry-test/index.html");
+  const template = await read("templates/specialty-tool.html");
+  assert.ok(guide.includes('href="/tools/facial-symmetry-test/#specialty-sample"'));
+  assert.ok(template.includes('id="specialty-sample"'));
+  assert.ok(tool.includes('id="sym-example"'));
+  const { studio } = JSON.parse(await read("site/samples.json"));
+  assert.equal(studio.symmetry, "3%", "Refresh the 3-in-100 worked example when the portrait changes");
+  const sv = JSON.parse(await read("templates/locale/sv-symmetry.json"));
+  assert.ok(sv["The average gap is 3% of the distance between Sofia’s eyes."].includes("3 %"));
+});

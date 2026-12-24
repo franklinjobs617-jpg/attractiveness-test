@@ -25,6 +25,13 @@
   },
   {
     "group": "score",
+    "id": "faq-face-card",
+    "question": "What does a face card test measure?",
+    "answer": "Face Scorecard checks symmetry, eye spacing and lower-face proportions in one photo. A small turn of the head or a change in lighting can shift the result. The score can’t tell you how other people see you.",
+    "sample": true
+  },
+  {
+    "group": "score",
     "id": "faq-chatgpt",
     "question": "Is this the same as asking ChatGPT to rate my selfie?",
     "answer": "A general chatbot may describe a selfie in different ways depending on the prompt or model. Face Scorecard uses a local landmark detector and fixed geometric rules. Its result includes the measured lines and the two crop readings so you can inspect the inputs to the score."

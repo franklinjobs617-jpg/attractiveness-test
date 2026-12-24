@@ -12,6 +12,14 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
+.outline-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  font-weight: 650;
+}
+.outline-return::before { content: "↑"; }
 .outline-page .button.primary {
   background: #263823;
   color: #fff;

@@ -431,6 +431,8 @@ for (const [route, file, title, description] of releaseRoutes) {
       .replace("{{OUTLINE_FORMATS}}", guided
         ? "Drag and drop on desktop · JPG, PNG, WebP or compatible HEIC · up to 10 MB"
         : '<span class="psl-drag-note">Drop a photo · </span>JPG, PNG, WebP or compatible HEIC · Up to 10 MB')
+      .replace("{{OUTLINE_MANUAL}}", guided
+        ? '<a class="shape-manual-entry" href="#measure-face-shape">Measure by hand without a photo</a>' : "")
       .replace("\n{{OUTLINE_LOOKUP}}", route === pslPath ? "\n" + pslLookupTemplate.trimEnd() : "")
       .replace("{{SHAPE_PREVIEW}}", guided ? shapePreview : "")
       .replace("{{OUTLINE_HAIRCUTS}}", guided ? shapeHaircuts : "")

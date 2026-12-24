@@ -3,7 +3,7 @@ import { readPhoto, analyze } from "./analysis.js";
 import { PhotoIssue } from "./scoring.js";
 import { portrait } from "./portrait.js";
 import { setupCamera } from "./camera.js";
-import { formatPslReading, lookupPsl, matchOutline, measureOutline, outlineDemos, pslEstimate, shapeNames } from "./face-outline.js";
+import { formatPslReading, lookupPsl, matchOutline, measureOutline, outlineDemos, parsePslInput, pslEstimate, shapeNames } from "./face-outline.js";
 
 const id = (value) => document.getElementById(value);
 const studio = id("outline-studio");
@@ -305,6 +305,20 @@ id("outline-clear").addEventListener("click", () => {
 });
 setupCamera((photo) => run(() => photo), null, () => file.click());
 
+// Separate from the GTM tool events. Never include the entered score, band or photo.
+for (const [selector, eventName] of [
+  [".shape-manual-entry", "shape_manual_open"],
+  ['.psl-lookup-hint a[href="#psl-score-conversion"]', "psl_scale_help_open"],
+]) {
+  studio.querySelector(selector)?.addEventListener("click", () => {
+    if (window.fscAnalyticsAllowed !== true || typeof window.gtag !== "function" ||
+        document.querySelector('meta[name="robots"][content*="noindex"]')) return;
+    try {
+      window.gtag("event", eventName, { send_to: "G-98LJG0BNMW", tool_id: tool });
+    } catch { /* Navigation works without analytics. */ }
+  });
+}
+
 const form = id("psl-lookup");
 if (form) {
   const field = id("psl-number");
@@ -317,24 +331,28 @@ if (form) {
       else link.removeAttribute("aria-current");
     }
   };
+  function invalidScore() {
+    field.setAttribute("aria-invalid", "true");
+    highlightBand();
+    result.textContent = tr("Enter a score from 1 to 8, with up to one decimal place.");
+  }
   field.addEventListener("input", () => {
+    field.removeAttribute("aria-invalid");
     result.textContent = "";
     highlightBand();
   });
-  field.addEventListener("invalid", () => { result.textContent = tr("Enter a score from 1 to 8, with up to one decimal place."); });
+  field.addEventListener("invalid", invalidScore);
   example.hidden = false;
 
   function showBand(eventName) {
-    const raw = field.value.trim();
-    const score = italiano
-      ? (/^\d(?:[,.]\d)?$/.test(raw) ? Number(raw.replace(",", ".")) : NaN)
-      : field.valueAsNumber;
+    const score = parsePslInput(field.value, italiano);
     const band = lookupPsl(score);
     if (!band) {
-      result.textContent = tr(italiano ? "Enter a score from 1 to 8, with up to one decimal place." : "Enter a score from 1 to 8.");
+      invalidScore();
       field.focus();
       return;
     }
+    field.removeAttribute("aria-invalid");
     result.textContent = displayDecimal(score, 1) + " · " + tr(band.title) + " (" + (italiano ? band.label.replaceAll(".", ",") : band.label) + "). " + tr(band.text);
     highlightBand(band.min);
     track(eventName);

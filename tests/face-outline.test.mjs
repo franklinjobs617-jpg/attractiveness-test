@@ -1,6 +1,38 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lookupPsl, matchOutline, measureOutline, outlineDemos, pslEstimate, rankOutline } from "../site/assets/face-outline.js";
+import { readFile } from "node:fs/promises";
+import { lookupPsl, matchOutline, measureOutline, outlineDemos, parsePslInput, pslEstimate, rankOutline } from "../site/assets/face-outline.js";
+
+test("typed PSL scores use one decimal and accept the Italian comma without silently rounding", () => {
+  for (const it of [true, false]) {
+    for (const [value, band] of [["1", 1], ["4.9", 4], ["5.0", 5], ["8", 7]]) {
+      assert.equal(lookupPsl(parsePslInput(value, it))?.min, band);
+    }
+    for (const value of ["", " ", "0", "8.1", "10", "1e0", "4.99", "4,99", "4,5.0"]) {
+      assert.equal(lookupPsl(parsePslInput(value, it)), null, value);
+    }
+  }
+  assert.equal(lookupPsl(parsePslInput("4,7")), null);
+  assert.equal(parsePslInput(" 4,7 ", true), 4.7);
+});
+
+test("tool shortcuts have unique, stable section targets", async () => {
+  const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+  const shape = await read("site/tools/face-shape-detector/index.html");
+  const psl = await read("site/tools/psl-scale/index.html");
+  const ratio = await read("site/tools/facial-ratio-calculator/index.html");
+  const studio = await read("templates/face-outline-studio.html");
+  const lookup = await read("templates/psl-lookup.html");
+  for (const [page, target] of [[shape, "measure-face-shape"], [studio, "outline-studio"],
+    [psl, "psl-score-conversion"], [lookup, "look-up"], [ratio, "eye-spacing"]]) {
+    assert.equal(page.split('id="' + target + '"').length - 1, 1, target);
+    assert.match(page, new RegExp('<section [^>]*id="' + target + '"'));
+  }
+  assert.match(await read("scripts/build.mjs"), /class="shape-manual-entry" href="#measure-face-shape"/);
+  assert.match(shape, /href="#outline-studio"/);
+  assert.match(lookup, /href="#psl-score-conversion"/);
+  assert.match(psl, /href="#look-up"/);
+});
 
 test("PSL lookup accepts endpoints and places exact band boundaries correctly", () => {
   assert.equal(lookupPsl(1)?.min, 1);

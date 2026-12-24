@@ -220,7 +220,17 @@
   font-size: .94rem;
   line-height: 1.45;
 }
-.symmetry-reading-tip a { color: inherit; text-decoration: underline; text-underline-offset: .16em; }
+.symmetry-reading-tip a {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+  text-wrap: balance;
+}
 @media (min-width: 1080px) {
   #specialty-proof:not([hidden]):has(.symmetry-reading-tip) {
     display: grid;
@@ -230,7 +240,8 @@
     grid-column: 2;
     grid-row: 1 / span 2;
     align-self: center;
-    padding: .45rem .85rem .45rem .35rem;
+    padding: .2rem .85rem 0 .35rem;
+    line-height: 1.4;
   }
 }
 .tool-evidence-data dd {

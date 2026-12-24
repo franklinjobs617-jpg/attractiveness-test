@@ -25,10 +25,12 @@ export function retakePlan(){
     by("shot-heading").scrollIntoView({block:"center"});
   };
   by("quality").after(jump);
+  let saving;
   const panel=document.createElement("section");
   panel.className="retake-delta";
   by("compare-heading").after(panel);
   function paint(rows,active,own,issue) {
+    saving??=import("./photo-practice.js").then(m=>m.addRetake(document.documentElement.lang.slice(0,2))).catch(()=>{saving=null});
     panel.replaceChildren();
     panel.hidden=rows.length!==2;
     if(!panel.hidden){

@@ -106,5 +106,16 @@ export function setupPlay(useSample){
       frame.append(img);b.prepend(frame);
     }
   }
+  const practice=button({en:"This week’s photo practice",it:"L’esercizio fotografico della settimana",sv:"Veckans fotoövning"}[lang],async()=>{
+    const current=document.getElementById("weekly-practice");
+    if(current){current.remove();practice.setAttribute("aria-expanded","false");return}
+    practice.disabled=true;
+    try{(await import("./photo-practice.js")).exercise(practice,lang)}
+    catch{practice.textContent=({en:"Retry",it:"Riprova",sv:"Försök igen"})[lang]}
+    finally{practice.disabled=false}
+  },root);
+  practice.id="practice-open";
+  practice.setAttribute("aria-expanded","false");
+  area.before(practice);
   buttons.forEach((b,i)=>b.onclick=()=>{code="";stage("play");event(i?"style_start":"guess_start");round(i===1,0)});
 }

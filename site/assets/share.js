@@ -19,8 +19,8 @@ let panelSource;
 function measure(event,task) {
   if (window.fscAnalyticsAllowed!==true || typeof window.gtag!=="function" ||
       document.querySelector('meta[name="robots"][content*="noindex"]')) return false;
-  window.gtag?.("event",event,{send_to:"G-98LJG0BNMW",content_group:task,language:lang,...(panelSource && !["challenge_landing","challenge_complete"].includes(event) ? {report_source:panelSource} : {})});
-  return true;
+  try{window.gtag("event",event,{send_to:"G-98LJG0BNMW",content_group:task,language:lang,...(panelSource && !["challenge_landing","challenge_complete"].includes(event) ? {report_source:panelSource} : {})});
+  return true;}catch{return false}
 }
 export function setupChallenge(){
   const entry=document.querySelector("#upload");

@@ -5,7 +5,7 @@ import {join} from "node:path";
 // A change to any shared UI dependency must invalidate every importer,
 // including modules fetched only when the profile picker opens.
 export async function versionHome(dist,paths){
-  const modules=["manual-shape.js","challenge-qr.js","challenge-round.js","hair-guide.js","face-outline-tool.js","golden-ratio-tool.js","shape-atlas-view.js","locale/sv-shape.js","failure.js","invite-flow.js","specialty.js","eye-spacing.js","tool.js","profile.js","locale.js","locale/sv.js","locale/it.js",
+  const modules=["photo-practice.js","plan-entry.js","saved-cuts.js","cut-finder.js","barber.js","manual-shape.js","challenge-qr.js","challenge-round.js","hair-guide.js","face-outline-tool.js","golden-ratio-tool.js","shape-atlas-view.js","locale/sv-shape.js","failure.js","invite-flow.js","specialty.js","eye-spacing.js","tool.js","profile.js","locale.js","locale/sv.js","locale/it.js",
     "share.js","demo.js","photo-insights.js","retake-plan.js","portrait-play.js","report-controls.js","report-events.js","insights-mode.js","camera.js",
     "profile-lab/lab.js","profile-lab/personal.js","profile-lab/cloud.js",
     "profile-lab/how/guide.js","analytics-choice.js","studio.css"];
@@ -31,7 +31,7 @@ export async function versionHome(dist,paths){
   for(const route of paths){
     const file=join(dist,route,"index.html");
     const html=await readFile(file,"utf8");
-    const updated=html.replace(/\/assets\/(?:hair-guide\.js|face-outline-tool\.js|golden-ratio-tool\.js|shape-atlas-view\.js|specialty\.js|tool\.js|demo\.js|analytics-choice\.js|studio\.css|profile-lab\/how\/guide\.js)(?:\?v=[a-f0-9]+)?(?=")/g,suffix);
+    const updated=html.replace(/\/assets\/(?:cut-finder\.js|barber\.js|hair-guide\.js|face-outline-tool\.js|golden-ratio-tool\.js|shape-atlas-view\.js|specialty\.js|tool\.js|demo\.js|analytics-choice\.js|studio\.css|profile-lab\/how\/guide\.js)(?:\?v=[a-f0-9]+)?(?=")/g,suffix);
     if(html!==updated)await writeFile(file,updated);
   }
 }

@@ -42,3 +42,12 @@ document.getElementById("hair-copy-button").addEventListener("click", async () =
 });
 updateBrief();
 form.hidden = false;
+
+// Localised pages offer saving inside the three-choice finder instead.
+if(document.documentElement.lang.slice(0,2)==="en"){
+  import("./plan-entry.js").then(({offerPlans})=>offerPlans({
+    tool:"hair_brief",anchor:form,fields:[shape,length,texture,routine],
+    title:(_slot,[profile,size])=>document.getElementById(profile).querySelector('[data-cut="'+size+'"]').previousElementSibling.textContent,
+    restore:()=>{updateBrief();shape.focus()}
+  })).catch(()=>{});
+}

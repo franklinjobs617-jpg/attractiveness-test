@@ -1,6 +1,7 @@
 import {tr,swedish} from "./locale.js";
-import {enableSpacing} from "./eye-spacing.js";
+import {enableSeparation,enableSpacing} from "./eye-spacing.js";
 enableSpacing(document.getElementById("eye-spacing"));
+enableSeparation(document.getElementById("eye-separation"));
 const labels={
   "Sample photo":"Exempelbild","Photo only":"Endast foto","Sample results":"Exempelresultat",
   "Your results":"Dina resultat","Inspect the same crop without the measurement lines.":"Se samma utsnitt utan mätlinjer.",

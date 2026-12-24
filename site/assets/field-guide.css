@@ -6,6 +6,18 @@
   --field-accent: #3e3284;
 }
 .field-guide { max-width: 1060px; }
+.esr-check { margin-top: .7rem; border: 1px solid var(--field-border); border-radius: 12px; background: #fffdf8; }
+.esr-check summary { padding: .9rem 1rem; font-weight: 700; color: var(--field-accent); cursor: pointer; }
+.esr-body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.3rem; padding: .3rem 1rem 1rem; }
+.esr-body figure { margin: 0; align-self: start; text-align: center; background: #f7f2ec; border-radius: .65rem; padding: .7rem; }
+.esr-body svg { width: 100%; height: auto; max-width: 390px; }
+.esr-body p { margin: 0 0 .8rem; }
+.esr-body .esr-limit, .esr-body figcaption { font-size: .92rem; color: var(--field-muted); }
+.esr-body button { min-height: 44px; }
+.esr-body input[aria-invalid="true"] { border-color: #9c382d; }
+.esr-body output:not(:empty) { display: block; padding: .8rem; margin-bottom: .75rem; border-radius: .4rem; background: var(--field-wash); font-weight: 680; overflow-wrap: anywhere; }
+.esr-body form:has([aria-invalid="true"]) output { background: #ffeee5; color: #882e15; }
+@media (max-width: 760px) { .esr-body { grid-template-columns: minmax(0, 1fr); } }
 .field-guide .field-intro { padding: clamp(.8rem, 3vw, 2rem) 0; }
 .field-guide h1 { max-width: 22ch; }
 .field-guide .field-intro .lede, .field-guide .field-intro > p { max-width: 68ch; }

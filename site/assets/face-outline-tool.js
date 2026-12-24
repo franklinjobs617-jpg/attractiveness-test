@@ -323,9 +323,20 @@ const form = id("psl-lookup");
 if (form) {
   const field = id("psl-number");
   const result = id("psl-lookup-result");
-  const example = id("psl-lookup-example");
+  const examples = id("psl-examples");
+  const presets = [...examples.querySelectorAll("[data-example]")];
+  const chart = id("psl-lookup-chart");
+  let selectedExample = null;
+  let selectedRow = null;
+  function selectExample(button) {
+    selectedExample = button;
+    for (const item of presets) item.setAttribute("aria-pressed", String(item === button));
+  }
   const links = [...document.querySelectorAll("[data-psl-band]")];
   const highlightBand = (min) => {
+    selectedRow?.removeAttribute("aria-current");
+    selectedRow = min ? id("psl-band-" + min) : null;
+    selectedRow?.setAttribute("aria-current", "true");
     for (const link of links) {
       if (link.dataset.pslBand === String(min)) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
@@ -337,12 +348,13 @@ if (form) {
     result.textContent = tr("Enter a score from 1 to 8, with up to one decimal place.");
   }
   field.addEventListener("input", () => {
+    selectExample(null);
     field.removeAttribute("aria-invalid");
     result.textContent = "";
     highlightBand();
   });
   field.addEventListener("invalid", invalidScore);
-  example.hidden = false;
+  examples.hidden = false;
 
   function showBand(eventName) {
     const score = parsePslInput(field.value, italiano);
@@ -358,12 +370,23 @@ if (form) {
     track(eventName);
   }
 
-  example.addEventListener("click", () => {
-    field.value = italiano ? "4,5" : "4.5";
-    showBand("psl_lookup_sample_complete");
+  for (const button of presets) {
+    button.addEventListener("click", () => {
+      field.value = displayDecimal(Number(button.dataset.example), 1);
+      selectExample(button);
+      showBand("psl_lookup_sample_complete");
+    });
+  }
+  chart.addEventListener("click", (event) => {
+    if (!selectedRow || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Keep the selected band out of the URL and any analytics page location.
+    event.preventDefault();
+    selectedRow.tabIndex = -1;
+    selectedRow.focus({preventScroll:true});
+    selectedRow.scrollIntoView({block:"center"});
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    showBand("psl_lookup_complete");
+    showBand(selectedExample ? "psl_lookup_sample_complete" : "psl_lookup_complete");
   });
 }

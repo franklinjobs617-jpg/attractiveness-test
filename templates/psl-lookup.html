@@ -12,8 +12,12 @@
     </div>
     <p id="psl-lookup-result" role="status" aria-atomic="true"></p>
     <div class="psl-lookup-links">
-      <button type="button" class="text-button psl-example-button" id="psl-lookup-example" hidden>Try 4.5 as an example</button>
-      <a href="#psl-chart">See all score bands</a>
+      <span id="psl-examples" hidden>
+        <span>Examples</span>
+        <button type="button" id="psl-lookup-example" data-example="4.5" aria-label="Try 4.5 as an example" aria-pressed="false">4.5</button>
+        <button type="button" data-example="6.5" aria-label="Try 6.5 as an example" aria-pressed="false">6.5</button>
+      </span>
+      <a id="psl-lookup-chart" href="#psl-chart">See all score bands</a>
     </div>
   </form>
 </section>
